@@ -1,0 +1,8 @@
+title: Systems
+nav:
+  - Overview: index.md
+  - Dashboard: dashboard.md
+  - Energy: energy.md
+  - IoT network: iot-network.md
+  - Mobility: mobility.md
+  - Safety: safety.md
