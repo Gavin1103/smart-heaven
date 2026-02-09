@@ -1,12 +1,12 @@
-# Feature: <Feature name>
+# Feature: Feature name
 
-> One-liner: <What this feature does in the city, in 1 sentence.>
+> One-liner: Describe what this feature does in the city, in 1 sentence.
 
 ## Status
-- **Owner:** <name>
-- **Tile:** <T1–T5 / district name>
+- **Owner:** TBD
+- **Tile:** T1–T5 / district name
 - **Build stage:** Idea / Designing / Prototyping / Working / Polishing
-- **Last updated:** <YYYY-MM-DD>
+- **Last updated:** YYYY-MM-DD
 
 ---
 
@@ -14,9 +14,9 @@
 What problem does it solve or what experience does it create?
 
 **Success looks like:**
-- [ ] <clear measurable outcome 1>
-- [ ] <clear measurable outcome 2>
-- [ ] <clear measurable outcome 3>
+- [ ] clear measurable outcome 1
+- [ ] clear measurable outcome 2
+- [ ] clear measurable outcome 3
 
 ---
 
@@ -24,46 +24,46 @@ What problem does it solve or what experience does it create?
 What will people see when this runs?
 
 **Trigger:**
-- <button press / sensor detects / timer / remote command>
+- button press / sensor detects / timer / remote command
 
 **What happens:**
-1. <step 1>
-2. <step 2>
-3. <step 3>
+1. step 1
+2. step 2
+3. step 3
 
 **Fail-safe behavior:**
-- <what it does if something goes wrong>
+- describe what it does if something goes wrong
 
 ---
 
 ## Inputs (sensors / events)
 | Input | Type | Purpose | Notes |
 |------|------|---------|------|
-| <name> | <IR / ultrasonic / LDR / reed switch / button> | <why> | <mounting / placement> |
+| name | IR / ultrasonic / LDR / reed switch / button | why | mounting / placement |
 
 ---
 
 ## Outputs (actuators / UI)
 | Output | Type | Purpose | Notes |
 |------|------|---------|------|
-| <name> | <LED / servo / motor / display / buzzer> | <why> | <movement range / brightness> |
+| name | LED / servo / motor / display / buzzer | why | movement range / brightness |
 
 ---
 
 ## Hardware (BOM)
-**Microcontroller:** <ESP32 / Arduino / Raspberry Pi Pico / etc.>  
-**Power:** <5V / 12V / USB> (+ estimated current)  
+**Microcontroller:** ESP32 / Arduino / Raspberry Pi Pico / etc.  
+**Power:** 5V / 12V / USB (+ estimated current)  
 **Parts list:**
-- <part 1>
-- <part 2>
-- <part 3>
+- part 1
+- part 2
+- part 3
 
 **Mounting & mechanics:**
-- <how it attaches to the tile>
-- <moving parts + safety stops / limit switches>
+- how it attaches to the tile
+- moving parts + safety stops / limit switches
 
 **Wiring notes:**
-- <connector type, cable length limits, label scheme>
+- connector type, cable length limits, label scheme
 
 ---
 
@@ -75,32 +75,32 @@ What will people see when this runs?
 
 **Communication (if any):**
 - Local only / Serial / MQTT / HTTP
-- Topic/endpoint naming (if used): `<example>`
+- Topic/endpoint naming (if used): `example/topic`
 
 **Config values:**
-- timing: <ms/s>
-- thresholds: <sensor threshold>
-- servo angles: <min/max>
+- timing: ms/s
+- thresholds: sensor threshold
+- servo angles: min/max
 
 ---
 
 ## Physical design (3D print / laser)
 **Files:**
-- CAD: `<link or folder path>`
-- STL/DXF: `<link or folder path>`
+- CAD: link or folder path
+- STL/DXF: link or folder path
 
 **Design constraints:**
-- max footprint: <mm x mm>
-- max height: <mm>
-- tolerances: <e.g. 0.2mm>
-- material: <PLA/PETG/wood/acrylic>
+- max footprint: mm x mm
+- max height: mm
+- tolerances: e.g. 0.2mm
+- material: PLA/PETG/wood/acrylic
 
 ---
 
 ## Placement on tile
-- **Location:** <near road / corner / center>
-- **Green space impact:** <still ≥10%? yes/no>
-- **Cable routing:** <under tile / channel / edge>
+- **Location:** near road / corner / center
+- **Green space impact:** still ≥10%? yes/no
+- **Cable routing:** under tile / channel / edge
 
 ---
 
@@ -116,20 +116,20 @@ What will people see when this runs?
 - [ ] Movement hits limit safely
 
 **Reset procedure (IMPORTANT)**
-1. <how to reset to safe state>
-2. <how to restart software>
-3. <how to verify it’s ready>
+1. describe how to reset to safe state
+2. describe how to restart software
+3. describe how to verify it’s ready
 
 ---
 
 ## Risks & open questions
 **Risks**
-- <risk 1 + mitigation>
-- <risk 2 + mitigation>
+- risk 1 + mitigation
+- risk 2 + mitigation
 
 **Open questions**
-- [ ] <question 1>
-- [ ] <question 2>
+- [ ] question 1
+- [ ] question 2
 
 ---
 

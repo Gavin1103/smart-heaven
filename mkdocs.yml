@@ -1,4 +1,5 @@
-site_name: "City Sim"
+site_name: "Smart Heaven"
+site_description: "A solarpunk–futuristic smart city built by our learning group: embedded/robotics + backend working together."
 
 theme:
     name: material
@@ -6,8 +7,21 @@ theme:
     sidebar_color: '#f1f5f9'
     logo: assets/logo.svg
     favicon: "data:image/x-icon;base64,AAABAAEAEBAQAAAAAAAoAQAAFgAAACgAAAAQAAAAIAAAAAEABAAAAAAAgAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAPT09ADg4OACKiYgA////AGtrawDU1NQAlJSUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACIAVQIiIAAAIgBVAiIgAAAiAFUCEiAAACIAVQIiIAAAcABVAANgAABwAFUAA2AAB3AAYAADYAAHcABgAANgAAdwAGAAA2B3B3AAYAADAHcHcABgAAMAdwd3BmAAAAAHAHAAAAAAAAAAAAAAAAAABAAAAAAAAABEAAAAAAAABEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAgQAAAIEEAACBDAAAgQwAAIkeAADfHwAA/74AAP/8AAD/+AAA"
+    palette:
+        - scheme: default
+          primary: teal
+          accent: lime
+          toggle:
+              icon: material/weather-night
+              name: Switch to dark mode
+        - scheme: slate
+          primary: teal
+          accent: lime
+          toggle:
+              icon: material/weather-sunny
+              name: Switch to light mode
     features:
-        - navigation.sections
+        - navigation.indexes
         - navigation.top
         - content.tabs.link
         - content.code.copy
