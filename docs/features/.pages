@@ -1,0 +1,8 @@
+title: Features
+nav:
+  - Overview: index.md
+  - Smart traffic lights: traffic-lights.md
+  - Smart bridge: bridge.md
+  - Railway barrier: railway-barrier.md
+  - Smart parking: parking.md
+  - Template: _template.md
