@@ -1,0 +1,59 @@
+# Smart Traffic light.
+
+## Introduction 
+
+Why do we need smarter traffic lights? Traffic jams are a real problem in cities. It’s not only annoying for people and stressful, but it also increases air pollution, and poorly timed traffic lights can create dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to real-time conditions.
+What is a smart traffic light? A smart traffic light uses real-time data and makes decisions based on what its environment demands. Traditional lights work on fixed schedules, which can cause traffic jams or waste green lights when no one is waiting, stopping traffic unnecessarily. In contrast, a smart traffic light adapts to traffic demands by communicating with its environment. For example, if it detects a long line of traffic, it can give more green time, or if it senses a pedestrian, it can activate a timer for safe crossing.
+
+## The main question:
+What are smart traffic lights?
+## Sub-questions:
+### 1.	How do “normal” traffic lights work?
+### 2.	How do we make a traffic light smart?
+### 3.	What kinds of ways are there to do this?
+
+#### 1.	How do “normal” traffic lights work?
+
+How do “normal” traffic lights work?
+One of the most common irritations in traffic is congestion. Jams are the reason people are late to work or experience stress. It’s not only annoying for people but also harmful to the environment. The longer cars are stuck in traffic, the longer their engines run and pollute the area, which is bad for everyone. A simple and relatively low-cost solution for this problem is traffic lights, which should help guide the traffic. But how do they work exactly? In short, a traffic light is a set of three lights (red, green, and orange) facing each lane of an intersection. A green light means the lane can cross the road, orange means it will soon turn red and the lane should stop if possible, and red means they cannot cross.
+Let’s look at an example of a standard four-lane intersection.
+
+![crossroad](../assets/traf1.png)
+
+At every approach to an intersection, there are three possible directions to go: right, left, and straight. In traffic light systems, right turns and left turns are often grouped into one movement. Because of this, this intersection has 8 vehicle movements and 4 pedestrian movements.
+
+![crossroad+movement](../assets/traf2.png)
+
+
+These movements are grouped into phases of traffic signals.
+If we look at the left-turn movements on opposite sides of the intersection, they can be grouped into one phase because both directions can turn left at the same time without conflicts. In the diagram, you can see the four phases.
+![phases](../assets/traf3.png)
+
+(This is called a ring-and-barrier diagram.)
+
+Each phase consists of a green, orange (yellow), and red light, each with its own duration. First, the green light turns on for a certain amount of time. This is followed by the orange light for a short duration, and then the red light turns on, signaling the end of the phase.
+
+The duration of each light is fixed and cannot be changed. This can cause situations where a light stays green even when there are no cars, while traffic builds up in another lane.
+
+
+
+Smart traffic light 
+
+
+Why do we need smarter traffic lights? 
+Traffic jams are a real problem in cities. Its not only  nothing for People and can cause a lot of stress but it also increases air pollution and bad traffic lights can also cause Dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to wheel time conditions.
+What is a smart traffic light 
+
+
+#### 2. How do we make a traffic light smart?
+ 
+
+
+
+ 
+
+Sourses 
+https://www.youtube.com/watch?v=DP62ogEZgkI
+https://www.sciencedirect.com/science/article/abs/pii/S014829632100847X
+
+chatGPT
