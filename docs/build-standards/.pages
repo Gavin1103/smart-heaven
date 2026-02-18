@@ -5,3 +5,4 @@ nav:
   - Electronics standard: electronics-standard.md
   - Software standard: software-standard.md
   - District standard: tile-standard.md
+  - Embedded system components: embedded-components.md
