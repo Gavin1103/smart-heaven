@@ -3,7 +3,7 @@
  * Author:  Mats Otten
  * Date:    29 august 2023
  */
-
+#define LED_BUILTIN 5
  void setup() {
     pinMode(LED_BUILTIN, OUTPUT);
   }
