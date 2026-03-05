@@ -27,6 +27,7 @@ At every approach to an intersection, there are three possible directions to go:
 
 These movements are grouped into phases of traffic signals.
 If we look at the left-turn movements on opposite sides of the intersection, they can be grouped into one phase because both directions can turn left at the same time without conflicts. In the diagram, you can see the four phases.
+
 ![phases](../assets/traf3.png)
 
 (This is called a ring-and-barrier diagram.)
@@ -46,6 +47,19 @@ What is a smart traffic light
 
 
 #### 2. How do we make a traffic light smart?
+
+Now we know how a traffic light works, it is time to look at how we can make a traffic light smart.
+
+But what is “smart”? There is no single standard answer for this. The meaning of “smart” can vary depending on the context, the type of technology, and the perspective of the user.
+
+Many times, an object is called smart when it is more than a normal object with one basic function. Smart objects can often sense their environment, collect data, and respond to what is happening around them. Smart objects use sensors that measure different things, depending on what the object is used for. These objects also contain a microcontroller and are often connected to the internet or a local network.
+
+So, if I had to give a definition of a smart object, I would say:
+“A smart object is an object that consists of a microcontroller and sensors that collect data and makes changes on its own based on the collected data and the wishes of the user.”
+
+If we look at how we make a traffic light smart, we mainly look at ways to improve the flow of traffic. One way to do this is by detecting where traffic is. We can use sensors to determine if there are vehicles waiting in front of the traffic light, or if pedestrians are waiting to cross the road.
+
+Smart traffic lights can also be used to help maintain the speed limit. For example, the traffic light system could change its behavior when a vehicle approaches while driving over the speed limit.
  
 
 
