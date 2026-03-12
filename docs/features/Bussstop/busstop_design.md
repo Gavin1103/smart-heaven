@@ -35,11 +35,12 @@ People will see a bus stop with a small digital display that updates when a bus 
 
 | Part number| Manufacturer | Description| Quantity | Price (incl VAT) | Subtotal (incl VAT) | Example url:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| ESP32-S3-DevKitC-1 | Espressif Systems | ESP32-S3 DevKitC-1 WiFi & Bluetooth development board | 1 | euro 12,50 | euro 12,50 |https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1-n32r16v-32mb-flash-16mb-psram |
-| SSD1306-0.96-I2C | Solomon Systech | 0.96 inch OLED display module 128x64 I2C SSD1306| 2 | euro 5,95 | euro 5,95 |  https://www.tinytronics.nl/en/displays/oled/oled-display-0.96-inch-i2c|
-| HC-SR04 | ElecFreaks | HC-SR04 ultrasonic distance sensor module | 1 | euro 3,50 | euro 3,50 | https://www.tinytronics.nl/en/sensors/distance/ultrasonic-distance-sensor-hc-sr04 |
-| MB-102 | HW Group | MB-102 solderless breadboard power supply module | 1 | euro 4,25 | euro 4,25 | https://www.tinytronics.nl/en/power/power-supplies/breadboard-power-supply-mb102 |
-| DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~10 | euro 0,15 | euro 1,50 | https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html |
+| ESP32-S3-DevKitC-1 | Espressif Systems | ESP32-S3 DevKitC-1 WiFi & Bluetooth development board | 1 | euro 12,50 | euro 12,50 |[ESP32-S3](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1-n32r16v-32mb-flash-16mb-psram) |
+| SSD1306-0.96-I2C | Solomon Systech | 0.96 inch OLED display module 128x64 I2C SSD1306| 2 | euro 5,95 | euro 5,95 | [OLED-Display](https://www.tinytronics.nl/en/displays/oled/oled-display-0.96-inch-i2c)|
+| HC-SR04 | ElecFreaks | HC-SR04 ultrasonic distance sensor module | 1 | euro 3,50 | euro 3,50 |[Sensor](https://www.tinytronics.nl/en/sensors/distance/ultrasonic-distance-sensor-hc-sr04) |
+| MB-102 | HW Group | MB-102 solderless breadboard power supply module | 1 | euro 4,25 | euro 4,25 | [Breadboard](https://www.tinytronics.nl/en/power/power-supplies/breadboard-power-supply-mb102) |
+| DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~10 | euro 0,15 | euro 1,50 | [Jumpwires](https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html) |
+
 
 **Trigger:**
 - button press / sensor detects / timer / remote command
