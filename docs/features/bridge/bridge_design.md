@@ -1,6 +1,6 @@
 # Feature: Smart Drawbridge (Ophaalbrug)
 
-A smart automated bridge that detects boats from both directions, manages road traffic with dual barriers/lights, and lifts the deck using a winch system.
+A high-precision automated bridge using feedback-loop sensors to manage boat and road traffic safely.
 
 ## Status
 - **Owner:** Rocco Reus
@@ -11,61 +11,44 @@ A smart automated bridge that detects boats from both directions, manages road t
 ---
 
 ## Goal
-To simulate a Dutch "Ophaalbrug" using asynchronous Rust (Embassy) to manage multi-sensor inputs and coordinated actuator outputs for a 360-degree safety perimeter.
+To simulate a Dutch "Ophaalbrug" that uses a feedback-loop (Rotary Encoder) and safety interlocks (IR/Reed) to ensure 100% reliable movement.
 
 **Success looks like:**
-- Boats detected from both East and West directions via ultrasonic sensors.
-- Dual road barriers (North/South) synchronized to block car traffic.
-- Under-bridge clearance check via IR beam prevents deck movement while a boat is underneath.
-- Status LEDs reflect Dutch nautical signal standards (Red, Red+Green, Green).
+- [ ] Bridge position is tracked via **KY-040 Encoder** to prevent motor stall.
+- [ ] **KY-025 Reed Sensor** confirms "Safe-to-Drive" closed state for cars.
+- [ ] **KY-032 Obstacle Sensor** prevents closing on boats.
+- [ ] Full "Red + Green" preparation sequence for waterway traffic.
 
 ---
 
-## Demo experience
-People will see a bridge with a red light. When a boat approaches from either side of the canal, a buzzer sounds and road lights flash. Two barrier arms drop to block cars. The boat light changes to Red+Green as the bridge deck rises. Once fully open, the boat light turns Green.
+## Bill of materials
 
-# Bill of materials
-
-| Part                  | Quantity | Purpose                         | GPIO (ESP32-S3)        |
-|:----------------------|:---------|:--------------------------------|:-----------------------|
-| **ESP32-S3 DevKit**   | 1        | Main Controller                 | -                      |
-| **28BYJ-48 Stepper**  | 1        | Main Bridge Lift (shared axle)  | 15, 16, 17, 18         |
-| **MG90S Micro Servo** | 2        | Road Barriers (North & South)   | 5, 10                  |
-| **HC-SR04 Sensor**    | 2        | Boat Detection (East & West)    | Trig: 21, Echo: 4 / 39 |
-| **IR Beam Break**     | 1 set    | Under-bridge clearance safety   | 11                     |
-| **Nautical LEDs**     | 4        | Red/Green sets (Boat signals)   | 7, 8                   |
-| **Traffic LEDs**      | 4        | Red/Yellow sets (Car signals)   | 6, 9                   |
-| **Active Buzzer**     | 1        | Audible warning for pedestrians | 12                     |
+| Part | Quantity | Purpose | GPIO (ESP32-S3) |
+| :--- | :--- | :--- | :--- |
+| **ESP32-S3** | 1 | Main Controller | - |
+| **28BYJ-48 Stepper** | 1 | Lift Mechanism | 15, 16, 17, 18 |
+| **MG90S Servo** | 2 | Road Barriers | 5, 10 |
+| **HC-SR04** | 2 | Approach Detection | 21, 4 / 39 |
+| **KY-040 Rotary Encoder** | 1 | Position Feedback | 1, 2 |
+| **KY-025 Reed Module** | 1 | "Home" Limit Switch | 40 |
+| **KY-032 IR Obstacle** | 1 | Under-bridge Clearance | 11 |
+| **Nautical/Car LEDs** | 8 | Traffic UI | 6, 7, 8, 9 |
+| **Active Buzzer** | 1 | Warning Alarm | 12 |
 
 ---
 
 ## Software (Rust / Embassy)
 **Behavior/state machine:**
-- **State: Idle** -> Road open (Servos 90°). Boat light: **Red**.
-- **State: Warning** -> Boat detected. Car lights flash, Buzzer starts.
-- **State: Securing Road** -> Servos rotate to 0° (Barriers down).
-- **State: Preparing** -> Boat lights: **Red + Green**. Logic checks IR Beam; if clear, proceed.
-- **State: Opening** -> Stepper rotates deck to `FULL_ROTATION`.
-- **State: Open (Pass)** -> Boat lights: **Green**. Waits 30s. If any sensor (E, W, or IR) is active, timer resets.
-- **State: Closing** -> Checks IR Beam. If clear, Stepper reverses.
-- **Fail-safe:** If IR beam breaks during `Closing`, immediately return to `Opening`.
-
----
-
-## Placement on tile
-- **Location:** Central canal crossing.
-- **Sensors:** HC-SR04s mounted on canal banks at 45° angles. IR Beam mounted 2cm above water level between pillars.
-- **Cable routing:** Routed through a central channel under the tile to the main controller.
+- **Idle:** Road open. Bridge deck verified "Closed" via **KY-025**.
+- **Warning:** Boat detected. Car signals flash.
+- **Securing:** Barriers drop. Boat light: **Red + Green**.
+- **Opening:** Stepper raises deck; **KY-040** confirms the exact angle.
+- **Open:** Boat light: **Green**. 30s timer.
+- **Closing:** Checks **KY-032** for clearance. If clear, lowers until **KY-025** triggers.
 
 ---
 
 ## Test plan (demo-ready)
-**Basic test**
-- [ ] Boat detected from East triggers sequence.
-- [ ] Boat detected from West triggers sequence.
-- [ ] Both barriers drop simultaneously.
-- [ ] Red + Green light shows during lift.
-
-**Failure tests**
-- [ ] Break IR beam during closure: Bridge must re-open.
-- [ ] Sensor blocked: Bridge stays in safe (closed) state.
+- [ ] **Encoder Test:** Manually push bridge; Stepper must correct or stop.
+- [ ] **Reed Test:** Bridge stops precisely when the magnet hits the sensor.
+- [ ] **Obstacle Test:** Block the bridge path; movement must halt immediately.
