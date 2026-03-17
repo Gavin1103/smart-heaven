@@ -1,5 +1,9 @@
 title: Bridge
 nav:
-  - Overview: bridge.md
-  - Design: bridge_design.md
+  - Overview: index.md
   - Research: bridge_research.md
+  - Technical Specs: bridge_components_list.md
+  - Wiring & Power: bridge_wiring_and_power.md
+  - Architecture: bridge_architecture.md
+  - Design & Logic: bridge_design.md
+  - References: references.md

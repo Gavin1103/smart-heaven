@@ -1,23 +1,60 @@
 # Research: Dutch Bridge Infrastructure and Safety
 
-Public transport and infrastructure in the Netherlands are managed by regional authorities and Rijkswaterstaat.
+In the Netherlands, movable bridges (*beweegbare bruggen*) are critical components of the national "Smart City" grid,
+managed by regional authorities and **Rijkswaterstaat**. This project implements a scaled automation system that mirrors
+the safety and signaling logic used in these real-world systems.
 
-# Management of Bridges
-Bridges (*Beweegbare bruggen*) are critical nodes in the Dutch "Smart City" grid.
-- **Priority:** Municipalities decide bridge placement and maintenance. While waterways are vital, bridge software must balance boat flow with road congestion by implementing "cooldown" periods between openings.
-- **Safety:** Bridges include barriers, sound signals (buzzers), and light signals to ensure no pedestrians or vehicles are on the deck during movement.
+---
 
-# Nautical Light Signals
-In the Netherlands, bridge lights follow specific inland maritime standards:
-- **Single Red:** Stop; passage prohibited.
-- **Red + Green:** Prepare to sail; the bridge is currently being prepared for opening (motors engaged).
-- **Green:** Passage permitted; bridge is fully secured in the open position.
+## 1. Management and Traffic Philosophy
 
-# Application in This Project
-This project simulates a simplified version of these systems.
-- **Asynchronous Logic:** Using the Rust **Embassy** framework, the ESP32-S3 can monitor safety sensors (IR Beam Break) even while driving a stepper motor. This mimics the "Interlock" safety systems used in real Dutch infrastructure to prevent the bridge from closing on a vessel.
-- **Smart Detection:** The use of dual ultrasonic sensors and an under-bridge clearance sensor ensures 360-degree coverage, preventing the common "stuck in the middle" hazard for unpowered or slow-moving boats.
+Bridge software in the Netherlands must balance two competing priorities:
 
-# Sources
-1. Ministerie van Infrastructuur en Waterstaat. (2025). Organisation of public transport. Government.nl.
-2. Bochen, N. (2024). Public transportation in the Netherlands – What you need to know. Adams Multilingual Recruitment.
+- **Waterway Vitality:** Ensuring vessels can pass without unnecessary delay.
+- **Road Congestion:** Implementing "cooldown" periods between openings to prevent gridlock in urban
+  North-South/East-West corridors.
+
+**Design Justification:** Our system uses a `CLEARANCE_TIMEOUT` and boat approach detection to ensure the bridge stays
+open only as long as necessary, returning priority to road traffic immediately after passage.
+
+---
+
+## 2. Nautical Light Signals
+
+To maintain safety on Dutch waterways, signals follow strict inland maritime standards:
+
+| Signal          | Meaning                                     | Project Implementation                                      |
+|:----------------|:--------------------------------------------|:------------------------------------------------------------|
+| **Single Red**  | Stop; passage prohibited.                   | Default state when the bridge is closed or closing.         |
+| **Red + Green** | Prepare to sail; bridge is engaging motors. | Active during the `WaterPrepRedGreen` and `Opening` states. |
+| **Green**       | Passage permitted; bridge is fully secured. | Active only when the stepper confirms `FULL_ROTATION`.      |
+
+---
+
+## 3. Safety Interlocks & Fail-Safes
+
+Real-world Dutch bridges utilize "Interlock" systems to prevent mechanical movement while the deck or waterway is
+occupied.
+
+### 3.1 Under-Bridge Clearance
+
+Just as Rijkswaterstaat uses sensors to prevent closing on a vessel, this project utilizes a **KY-032 IR Obstacle sensor
+** mounted 2cm above the water line. If this beam is broken during the `Closing` phase, the FSM triggers an immediate
+re-opening to the `OpenMonitoring` state.
+
+### 3.2 Deck Occupancy
+
+To ensure no vehicles or pedestrians are trapped on the movable section, real bridges use weight sensors or induction
+loops. We mimic this using **half-bridge weight pads and the HX711** to verify the deck is clear before the `Opening`
+sequence begins.
+
+---
+
+## 4. Technical Framework Choice: Rust & Embassy
+
+The decision to use **Rust (Embassy)** on an **ESP32-S3** was driven by the need for "Timing-Safe" architecture.
+
+- **Asynchronous Logic:** Allows the system to monitor safety sensors (like the IR Beam) in real-time even while driving
+  high-precision stepper motors.
+- **Memory Safety:** Prevents common software faults that could lead to "Lost Logic," ensuring the bridge always
+  defaults to a safe "Bridge Closed / Road Open" state upon reboot.
