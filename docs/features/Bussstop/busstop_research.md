@@ -11,7 +11,8 @@ Examples of transport companies in the Netherlands include:
 - RET
 
 These companies operate buses according to the rules set by the regional authorities. (Ministerie van Infrastructuur en Waterstaat, 2018)
----
+
+
 
 # Management of Bus Stops
 
@@ -37,17 +38,27 @@ This database contains information such as:
 
 The data is updated regularly so passengers can see when the next bus will arrive.
 
-# Public Transport Data and Databases
+#  How does Public Transport Data and Databases be regulated 
 
-In the Netherlands, public transport data is often shared through open data systems. One well-known system is 9292,
+De databank Nationale Data Openbaar Vervoer (NDOV) is een centrale database waarin alle belangrijke informatie over het openbaar vervoer in Nederland wordt verzameld. Deze database bevat zowel statische informatie als actuele reisinformatie. 
 
-The 9292 system combines data from multiple transport companies and provides travel advice for users.
+De statische informatie bestaat uit geplande dienstregelingen, terwijl de actuele informatie bijvoorbeeld gaat over vertragingen, uitgevallen ritten en de huidige status van voertuigen. Hierdoor kan het systeem altijd de meest recente informatie geven aan reizigers.
 
-Another commonly used system is the GTFS standard (General Transit Feed Specification). This is an international format for public transport data.
+De NDOV database bevat gegevens voor verschillende vormen van openbaar vervoer, zoals bussen, trams en metro’s. Voor deze vervoersmiddelen wordt verschillende soorten data opgeslagen en gedeeld.
 
-Application in This Project
+Zo bevat de database onderanderen 
+- de geplande dienstregeling, waarin staat wanneer voertuigen volgens planning moeten rijden
+- actuele informatie over punctualiteit, zoals vertragingen
+- informatie per halte, zoals meldingen of extra tekstinformatie
+- updates over veranderingen in het operationele proces
+- tariefinformatie, zoals prijzen van reizen dit is onderandere voor apps zoals 9292.nl 
 
-In the Smart Bus Stop project, a simplified version of this system will be created. (Bochen, 2024)
+Deze gegevens worden door vervoersbedrijven aangeleverd en vervolgens centraal opgeslagen via NDOV. Andere systemen, zoals reisapps en digitale schermen bij bushaltes, gebruiken deze data om reizigers te informeren. (NDOV, z.d.-b) 
+
+
+
+
+# Conclusion
 
 The bus stop has three main components:
 
@@ -62,7 +73,10 @@ A second screen can show advertisements or additional information.
 
 The microcontroller (ESP32) processes the sensor data and controls the displays.
 
+
 # sources
 1. Ministerie van Infrastructuur en Waterstaat. (2018, 23 februari). Organisation of public transport. Mobility, Public Transport And Road Safety | Government.nl. https://www.government.nl/topics/mobility-public-transport-and-road-safety/public-transport/organisation-of-public-transport
 
 2. Bochen, N. (2024, 20 maart). Public transportation in the Netherlands – What you need to know to get around. Adams Multilingual Recruitment. https://adamsrecruitment.com/blog/public-transportation-in-the-netherlands-what-you-need-to-know-to-get-around
+
+3. NDOV. (z.d.). Vervoerregio Amsterdam. https://vervoerregio.nl/artikel/20181119-ndov

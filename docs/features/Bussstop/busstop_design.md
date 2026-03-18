@@ -1,37 +1,8 @@
 # Feature: Busstop
 
-A digital bus stop that detects an approaching bus and displays bus arrival information on an OLED screen.
+dit project beschrijf het ontwerp van een slime bushalte met een ESP32. De bushalte toont bustijden op een oled scherm en kan detecteren wanneer een bus nadert met een sensor. daarnaast haalt de backend actuele data op zoals, de huidige tijd en aankomst van de bus.
 
-## Status
-- **Owner:** Denzel
-- **Tile:** T1
-- **Build stage:** Idea / research
-- **Last updated:** 5-3-2026
-
----
-
-## Goal
-The goal of this feature is to simulate a smart bus stop that can detect when a bus is approaching and display information to passengers.
-
-**Success looks like:**
--  Bus is detected using a distance sensor
--  OLED screen displays bus arrival information
--  System runs continuously without errors
-
----
-
-## Demo experience
-People will see a bus stop with a small digital display that updates when a bus approaches.
-
-# Bill of materials
-
-- ESP32 S3
-- OLED Display 2x
-- HC-SR04 Ultrasonic sensor
-- Breadboard
-- Jumper wires
-- Power supply
-
+For the realisation for the bus stop these materials are needed to complete it:
 
 | Part number| Manufacturer | Description| Quantity | Price (incl VAT) | Subtotal (incl VAT) | Example url:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -41,116 +12,91 @@ People will see a bus stop with a small digital display that updates when a bus 
 | MB-102 | HW Group | MB-102 solderless breadboard power supply module | 1 | euro 4,25 | euro 4,25 | [Breadboard](https://www.tinytronics.nl/en/power/power-supplies/breadboard-power-supply-mb102) |
 | DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~10 | euro 0,15 | euro 1,50 | [Jumpwires](https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html) |
 
+# The goal of the busstop
 
-**Trigger:**
-- button press / sensor detects / timer / remote command
 
-**What happens:**
-1. step 1
-2. step 2
-3. step 3 
+Het doel van dit ontwerp is om een realistische bushalte simulatie te maken die lijkt op echte bushaltes in Nederland.
 
-**Fail-safe beha1vior:**
-- describe what it does if something goes wrong
+De bushalte moet:
+- de huidige tijd tonen
+- laten zien over hoeveel minuten de bus arriveert (bijvoorbeeld: “Bus komt over 7 min”)
+- reageren wanneer een bus wordt gedetecteerd
 
----
+voorbeeld op display
+```
+Bus 42 
 
-## Inputs (sensors / events)
-| Input | Type | Purpose | Notes |
-|------|------|---------|------|
-| name | IR / ultrasonic / LDR / reed switch / button | why | mounting / placement |
+14:23
+Arrives in 7 min
+```
 
----
+Het systeem bestaat uit drie hoofdonderdelen:
 
-## Outputs (actuators / UI)
-| Output | Type | Purpose | Notes |
-|------|------|---------|------|
-| name | LED / servo / motor / display / buzzer | why | movement range / brightness |
+- ESP32 (microcontroller)
+- Verwerkt alle data en stuurt de sensoren en displays aan
+- Backend (server / database)
+- Levert de actuele tijd en bustijden
 
----
+Hardware componenten
+Sensoren en displays bij de bushalte
 
-## Hardware (BOM)
-**Microcontroller:** ESP32 / Arduino / Raspberry Pi Pico / etc.  
-**Power:** 5V / 12V / USB (+ estimated current)  
-**Parts list:**
-- part 1
-- part 2
-- part 3
+# how does the system work?
 
-**Mounting & mechanics:**
-- how it attaches to the tile
-- moving parts + safety stops / limit switches
 
-**Wiring notes:**
-- connector type, cable length limits, label scheme
+Het systeem bestaat uit drie lagen:
 
----
+1. Hardware laag
+- ESP32 (microcontroller)
+- OLED display
+- Ultrasonic sensor
 
-## Software
-**Behavior/state machine (short):**
-- State A: ...
-- State B: ...
-- State C: ...
+2. Software laag
+- Programma op ESP32
+- State machine (gedrag van systeem)
 
-**Communication (if any):**
-- Local only / Serial / MQTT / HTTP
-- Topic/endpoint naming (if used): `example/topic`
+3. Backend laag
+- Server / API
+- Database met bustijden
 
-**Config values:**
-- timing: ms/s
-- thresholds: sensor threshold
-- servo angles: min/max
+# ERD
 
----
+![ERD](/docs/assets/denzel/ERD.png)
 
-## Physical design (3D print / laser)
-**Files:**
-- CAD: link or folder path
-- STL/DXF: link or folder path
+The database for the smart bus stop is designed to store information about bus stops, bus lines, schedules, and real-time updates. All tables work together to provide the correct bus information to the system.
 
-**Design constraints:**
-- max footprint: mm x mm
-- max height: mm
-- tolerances: e.g. 0.2mm
-- material: PLA/PETG/wood/acrylic
+First, there is the bus_stops table. This table contains all bus stops in the system. Each bus stop has an ID, a name, and a location. For example, a bus stop could be “Central Station” with its location.
 
----
+for exemple:
+```
+id: 1
+Name: Denzelstraat
+Location: Tile from Denzel
+```
 
-## Placement on tile
-- **Location:** near road / corner / center
-- **Green space impact:** still ≥10%? yes/no
-- **Cable routing:** under tile / channel / edge
+Next, there is the bus_lines table. This table stores information about bus lines. Each bus line has a line number and a destination. For example
+```
+id: 1
+lineNumber: 42
+destination: Tile from Roco
+```
+The most important table is the schedules table. This table connects bus lines and bus stops. It stores the planned arrival time of a specific bus line at a specific bus stop. This means that one bus line can appear at multiple bus stops, and one bus stop can have multiple bus lines.
 
----
+The schedules table has relationships with both the bus_lines table and the bus_stops table. This is done using foreign keys:
+```
+bus_line_id links to the bus_lines table
 
-## Test plan (demo-ready)
-**Basic test**
-- [ ] Trigger works 10 times in a row
-- [ ] Output behaves correctly
-- [ ] No loose wires / no snagging parts
+bus_stop_id links to the bus_stops table
+```
+This creates a many-to-many relationship between bus lines and bus stops, which is solved using the schedules table.
 
-**Failure tests**
-- [ ] Sensor blocked / noisy input
-- [ ] Power unplug/replug
-- [ ] Movement hits limit safely
+Finally, there is the realtime_updates table. This table stores delays or updates for a specific schedule. For example, if a bus is 2 minutes late, this information is stored here. Each realtime update is linked to one schedule using the schedule_id.
 
-**Reset procedure (IMPORTANT)**
-1. describe how to reset to safe state
-2. describe how to restart software
-3. describe how to verify it’s ready
+When the system is running, the backend uses these tables together. It looks at the schedules, checks if there are any delays in realtime_updates, and combines this with the bus line information. Then it calculates how many minutes are left until the bus arrives.
 
----
+This final result is sent to the ESP32, which displays the information on the OLED screen.
 
-## Risks & open questions
-**Risks**
-- risk 1 + mitigation
-- risk 2 + mitigation
 
-**Open questions**
-- [ ] question 1
-- [ ] question 2
 
----
 
-## Notes / decisions
-Add anything important so we don’t forget later.
+
+
