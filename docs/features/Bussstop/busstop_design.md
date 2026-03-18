@@ -52,7 +52,7 @@ Het systeem bestaat uit drie lagen:
 
 2. Software laag
 - Programma op ESP32
-- State machine (gedrag van systeem)
+
 
 3. Backend laag
 - Server / API

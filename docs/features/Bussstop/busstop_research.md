@@ -55,11 +55,13 @@ Zo bevat de database onderanderen
 
 Deze gegevens worden door vervoersbedrijven aangeleverd en vervolgens centraal opgeslagen via NDOV. Andere systemen, zoals reisapps en digitale schermen bij bushaltes, gebruiken deze data om reizigers te informeren. (NDOV, z.d.-b) 
 
+![ndov](/docs/assets/denzel/NDOV.png)
+(image: ndov en dienstregelingen beschickbaarheid)
 
 
 
-# Conclusion
 
+# advice 
 The bus stop has three main components:
 
 Digital Time Table (OLED display)
@@ -80,3 +82,5 @@ The microcontroller (ESP32) processes the sensor data and controls the displays.
 2. Bochen, N. (2024, 20 maart). Public transportation in the Netherlands – What you need to know to get around. Adams Multilingual Recruitment. https://adamsrecruitment.com/blog/public-transportation-in-the-netherlands-what-you-need-to-know-to-get-around
 
 3. NDOV. (z.d.). Vervoerregio Amsterdam. https://vervoerregio.nl/artikel/20181119-ndov
+
+4. NDOV loket. (z.d.). https://ndovloket.nl/  
