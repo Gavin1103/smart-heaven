@@ -62,16 +62,39 @@ Deze gegevens worden door vervoersbedrijven aangeleverd en vervolgens centraal o
 
 
 # advice 
-The bus stop has three main components:
 
-Digital Time Table (OLED display)
-The OLED screen shows the bus timetable. The times can come from a database or be simulated in the software.
+De informatie uit de NDOV database wordt in dit project gebruikt als inspiratie voor het ontwerp van de backend.
 
-Bus Detection Sensor (Sonar / IR sensor)
-A sensor detects when a bus is approaching the stop.
+In echte systemen:
+- wordt data centraal opgeslagen (zoals in NDOV)
+- wordt deze data verwerkt door een backend
+- en daarna doorgestuurd naar displays bij bushaltes
 
-Digital Advert Screen (OLED – extra)
-A second screen can show advertisements or additional information.
+In dit project wordt een vereenvoudigde versie van dit systeem gebouwd.
+
+De database in dit project bevat:
+- bushaltes
+- buslijnen
+- realtime updates (zoals vertragingen) Optioneel
+
+De backend gebruikt deze data om te berekenen:
+- hoe laat de bus komt
+- hoeveel minuten het nog duurt
+
+De ESP32 ontvangt vervolgens alleen de verwerkte informatie, zoals:
+- lijnnummer
+- bestemming
+- wachttijd (bijvoorbeeld: “over 7 minuten”)
+
+The bus stop iself has three main components:
+- Digital Time Table (OLED display)
+  The OLED screen shows the bus timetable. The times can come from a database or be simulated in the software.
+
+- Bus Detection Sensor (Sonar / IR sensor)
+  A sensor detects when a bus is approaching the stop.
+
+- Digital Advert Screen (OLED – extra)
+ A second screen can show advertisements or additional information.
 
 The microcontroller (ESP32) processes the sensor data and controls the displays.
 
