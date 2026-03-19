@@ -6,16 +6,18 @@
 **Target audience:** Mayor of Smart Heaven City / Project Evaluator
 
 <!-- TOC -->
+
 * [Technical Recommendation: Bridge Deck Occupancy Detection](#technical-recommendation-bridge-deck-occupancy-detection)
-  * [1. Executive Summary](#1-executive-summary)
-  * [2. Decision Context](#2-decision-context)
-  * [3. Options Considered](#3-options-considered)
-  * [4. Evidence and Analysis](#4-evidence-and-analysis)
-    * [4.1 External evidence](#41-external-evidence)
-  * [5. Recommendation](#5-recommendation)
-  * [6. Expected Impact](#6-expected-impact)
-  * [7. Conclusion](#7-conclusion)
-  * [8. References](#8-references)
+    * [1. Executive Summary](#1-executive-summary)
+    * [2. Decision Context](#2-decision-context)
+    * [3. Options Considered](#3-options-considered)
+    * [4. Evidence and Analysis](#4-evidence-and-analysis)
+        * [4.1 External evidence](#41-external-evidence)
+    * [5. Recommendation](#5-recommendation)
+    * [6. Expected Impact](#6-expected-impact)
+    * [7. Conclusion](#7-conclusion)
+    * [8. References](#8-references)
+
 <!-- TOC -->
 
 ---
@@ -28,7 +30,8 @@ sources and the current Smart Drawbridge design, I recommend using **HX711 + loa
 occupancy check**.
 
 This recommendation is the strongest fit for the project because it provides a direct physical measurement of deck load,
-fits the current hardware stack, and integrates well with the Rust/Embassy software architecture. [1],[4],[5],[I1],[I2],[I3]
+fits the current hardware stack, and integrates well with the Rust/Embassy software
+architecture. [1],[4],[5],[I1],[I2],[I3]
 
 ---
 
@@ -111,7 +114,8 @@ If this recommendation is implemented, the project will gain a more defensible a
 
 - the bridge opening decision will be based on **physical deck-clearance evidence**;
 - the recommendation will match the documented role of the **HX711 + load-cell subsystem**;
-- the project will demonstrate that the final advice is based on **both external research and internal design evidence**;
+- the project will demonstrate that the final advice is based on **both external research and internal design evidence
+  **;
 - the prototype will better reflect how real infrastructure projects combine sensing, control logic, and separate safety
   interlocks for different hazards. [2],[3],[I2],[I3],[I4]
 
@@ -130,21 +134,47 @@ the bridge deck is clear before opening. The IR beam still plays an important ro
 
 ---
 
-## 8. References
+## 8. Use of AI.
 
-- Avia Semiconductor. *HX711: 24-Bit Analog-to-Digital Converter (ADC) for Weigh Scales*. Available via SparkFun mirror: <https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf>
-- Federal Highway Administration. *Traffic Detector Handbook: Third Edition, Chapter 4 – In-Roadway Sensor Design*. <https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm>
+This document was prepared with the assistance of an AI writing collaborator. The AI was utilized
+strictly as an assistant to perform the following tasks:
+
+- **Drafting and Formatting:** Organizing raw engineering notes into a professional memo format.
+- **Editorial Review:** Improving grammatical clarity, tone consistency, and spelling.
+- **Structural Optimization:** Ensuring the document follows a logical flow suitable for a municipal evaluator.
+
+Note on Research: All technical conclusions, hardware selections (HX711, Load Cells, ESP32/Rust), and safety logic are
+the result of human research. The AI did not generate the underlying technical data or the final recommendation; it
+served only to refine the presentation of that information.
+
+---
+
+## 9. References
+
+- Avia Semiconductor. *HX711: 24-Bit Analog-to-Digital Converter (ADC) for Weigh Scales*. Available via SparkFun
+  mirror: <https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf>
+- Federal Highway Administration. *Traffic Detector Handbook: Third Edition, Chapter 4 – In-Roadway Sensor
+  Design*. <https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm>
 - Smart Patrol. *Detectie op de brug*. <https://smartpatrol.nl/detectie-op-de-brug>
 - Embassy. *embassy-executor documentation*. <https://docs.embassy.dev/>
-- Espressif. *Async – The Rust on ESP Book*. <https://docs.espressif.com/projects/rust/book/application-development/async.html>
+- Espressif. *Async – The Rust on ESP
+  Book*. <https://docs.espressif.com/projects/rust/book/application-development/async.html>
+- Gemini. (2026). Gemini (3 PRO). https://gemini.google.com
 
 [1]: https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf>
+
 [2]: https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm>
+
 [3]: https://smartpatrol.nl/detectie-op-de-brug>
+
 [4]: https://docs.embassy.dev/>
+
 [5]: https://docs.espressif.com/projects/rust/book/application-development/async.html>
 
 [I1]: bridge_architecture.md
+
 [I2]: bridge_components_list.md
+
 [I3]: bridge_research.md
+
 [I4]: index.md
