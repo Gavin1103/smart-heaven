@@ -17,7 +17,7 @@ The following table defines the logic that drives the bridge cycle:
 |:--------------------|:------------------|:------------------------------------------------------|
 | **Homing**          | **IdleClosed**    | Reed sensor confirms "Zero" position.                 |
 | **IdleClosed**      | **BoatDetected**  | HC-SR04 detects approach > threshold.                 |
-| **WaitBridgeClear** | **WaterPrep**     | HX711 confirms 0kg on deck & IR beam is clear.        |
+| **WaitBridgeClear** | **WaterPrep**     | HX711 confirms 0kg on deck                            |
 | **Opening**         | **Open**          | Stepper reaches `FULL_ROTATION` steps.                |
 | **Closing**         | **RaiseBarriers** | Reed sensor confirms deck is fully seated.            |
 | **ANY**             | **Fault**         | Timeout expired or Encoder/Stepper mismatch detected. |

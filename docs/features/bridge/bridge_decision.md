@@ -1,84 +1,137 @@
-# Technical Advice: Vehicle Occupancy Detection
+# Technical Recommendation: Bridge Deck Occupancy Detection
 
-**Project:** Smart Drawbridge (Canal Crossing) <br>
-**Author:** Rocco Reus – Embedded & Robotics Engineer <br>
-**Date:** March 18, 2026, <br>
-**Target Audience:** Mayor of Smart Heaven city (Project Evaluator)
+**Project:** Smart Drawbridge (Canal Crossing)  
+**Author:** Rocco Reus – Embedded & Robotics Engineer  
+**Date:** March 19, 2026  
+**Target audience:** Mayor of Smart Heaven City / Project Evaluator
 
 ---
 
 ## 1. Executive Summary
 
-The safety of the Canal Crossing depends on the absolute reliability of its occupancy detection system. To transition
-safely from `WaitBridgeClear` to `Opening`, the system must confirm the deck is empty. This document evaluates four
-distinct
-methodologies—Computer Vision, Ultrasonic, IR Arrays, and Weight Pads—to determine the optimal "Fail-Safe" solution for
-**Smart Heaven**. I advise the implementation of **Half-Bridge Weight Pads (Load Cells)**.
+This memo evaluates four options for verifying that the movable bridge deck is clear before the opening sequence starts:
+**computer vision, ultrasonic sensing, IR beam detection, and load-cell weight sensing**. Based on external technical
+sources and the current Smart Drawbridge design, I recommend using **HX711 + load cells as the primary bridge-deck
+occupancy check**.
 
-## 2. Problem Statement
+This recommendation is the strongest fit for the project because it provides a direct physical measurement of deck load,
+fits the current hardware stack, and integrates well with the Rust/Embassy software architecture. [1],[4],[5],[I1],[I2],[I3]
 
-The central safety hazard of an automated drawbridge is the accidental lifting of the deck while occupied by road
-traffic. The detection system must be immune to environmental noise (wind/light) and have zero "blind spots" where a
-vehicle could be missed.
+---
 
-## 3. Options Analysis for Mayor
+## 2. Decision Context
 
-| Methodology                 | Technical Implementation          | Pros                                                                           | Cons                                                                                                |
-|-----------------------------|-----------------------------------|--------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| Option A: Computer Vision   | Top-down Camera + AI Processing   | Highly detailed; can distinguish between cars/people.                          | High processing overhead for the ESP32-S3; privacy concerns; fails in heavy fog/darkness.           |
-| Option B: Ultrasonic Sonar  | HC-SR04 mounted above the deck    | Simple distance measurement; low cost.                                         | Narrow "cone" of detection; prone to "ghost echoes" from weather; can miss objects between sensors. |
-| Option C: IR Obstacle Array | KY-032 beams across the deck      | High speed; digital "True/False" logic.                                        | The Blind Spot Problem: A vehicle stopping between sensors becomes "invisible" to the system.       |
-| Option D: Weight Pads       | HX711 + Load Cells under the deck | Absolute physical confirmation; no blind spots; works in all lighting/weather. | Requires specific structural integration into the bridge landing.                                   |
+The central safety risk of an automated drawbridge is simple: **the bridge must never begin opening while a vehicle,
+cyclist, or pedestrian is still on the movable deck**. For that reason, the detection method should be judged on
+criteria that are common in traffic-sensor selection, including:
 
-## 4. Technical Substantiation (The Evidence)
+1. **Coverage of the deck area**
+2. **Quality of the safety confirmation**
+3. **Integration effort in the current prototype**
+4. **Installation and maintenance impact**
 
-### 4.1 Industrial "Fail-Safe" Logic
+These criteria are consistent with traffic-detector guidance, which evaluates sensor technologies by factors such as
+data accuracy, spatial resolution, detection area, installation requirements, and maintenance burden. [2]
 
-In safety-critical systems, we prioritize "Positive Confirmation." While Cameras and IR sensors rely on observing an
-object, Weight Pads rely on the physical laws of gravity. If a vehicle is present, the mass must exert pressure on the
-landing abutment. This makes Option D the only true "Fail-Safe" method for Smart Heaven.
+---
 
-### 4.2 Real-World Alignment: Rijkswaterstaat
+## 3. Options Considered
 
-Real-world Dutch infrastructure managed by Rijkswaterstaat utilizes induction loops and weight-sensing technology (
-Weigh-In-Motion) to verify deck occupancy. By choosing Load Cells, we align our project with national maritime and road
-safety standards, moving from "Hobbyist" automation to "Industrial" engineering.
+| Option | Method             | Strengths                                                               | Limitations                                                                  |
+|:-------|:-------------------|:------------------------------------------------------------------------|:-----------------------------------------------------------------------------|
+| **A**  | Computer Vision    | Rich scene information; can distinguish different object types          | Depends on image quality, camera placement, and added software complexity    |
+| **B**  | Ultrasonic Sensors | Cheap and easy to prototype                                             | Limited beam pattern; reflective surfaces and geometry can reduce confidence |
+| **C**  | IR Beam / Array    | Fast binary detection and simple logic                                  | Coverage depends on beam placement; does not directly measure deck load      |
+| **D**  | HX711 + Load Cells | Direct physical load measurement; strong fit for clearance verification | Requires mechanical integration, calibration, and threshold tuning           |
 
-### 4.3 Integration with Rust/Embassy
+---
 
-The ESP32-S3's asynchronous Embassy framework allows the "Sensor Task" to continuously monitor the 24-bit output of the
-HX711. This high-resolution data ensures that even a 1 kg change in load acts as a "Guard Condition," instantly halting
-the Opening sequence in the Finite State Machine (FSM).
+## 4. Evidence and Analysis
+
+### 4.1 External evidence
+
+**Computer vision is a realistic bridge-safety technology, but mainly as operator support.** Rijkswaterstaat’s Smart
+Patrol project describes bridge-deck detection based on existing camera feeds and AI, with the goal of recognising
+unsafe situations during bridge operation. The same source also states that the notification supports the operator and
+that operation remains a human decision.[3] This makes camera-based detection a credible option, but it also suggests
+that vision systems are often used as a support layer rather than the sole automatic safety interlock.
+
+**Traffic engineering treats sensor selection as a trade-off between coverage, accuracy, and maintenance.** The FHWA
+Traffic Detector Handbook explains that sensor choice depends on parameters such as accuracy, spatial resolution,
+detection area, installation requirements, and maintenance burden.[2] For this project, the most important question is
+not “what object is on the deck?” but “is the deck physically clear enough to open safely?”
+
+**The HX711 is technically suited to load-cell based occupancy sensing.** The HX711 datasheet describes it as a
+precision 24-bit ADC for weigh scales and industrial control applications, designed to interface directly with bridge
+sensors, with a low-noise programmable gain amplifier and simple digital control interface. [1] That makes it a
+technically appropriate choice for a prototype that uses load cells to detect whether the bridge deck is still carrying
+weight.
+
+**Embassy supports the concurrent control style used by this project.** Embassy’s executor documentation describes async
+tasks and task spawning, while Espressif’s Rust on ESP documentation describes Embassy as an async framework for
+embedded Rust and notes executor support for interrupt-mode and thread-mode use. [4],[5] That supports the project
+approach of monitoring sensors continuously while separately handling motion and signalling tasks.
+
+---
 
 ## 5. Recommendation
 
-**I advise the City of Smart Heaven to implement Option D (Weight Pads / Load Cells).**
+**I recommend that the City of Smart Heaven use HX711 + load cells as the primary bridge-deck occupancy detection
+method.**
 
-While Options A, B, and C provide useful data for traffic flow, they lack the physical certainty required for a safety
-interlock. The Load Cell system provides:
+This is the strongest option for this project because it:
 
-1. **Zero Blind Spots:** The entire bridge deck becomes a sensor.
-2. **Environmental Immunity:** Reliability is unaffected by darkness, fog, or electromagnetic noise.
-3. **Logical Integrity:** Provides the "Measured Movement" and "Occupancy Verification" layers required by our Layered
-   Trust philosophy.
+- provides **direct physical measurement** rather than only visual or beam-based observation;
+- fits the project’s chosen **hardware stack**;
+- is consistent with the project documents that describe **weight pads as the deck-clearance mechanism**;
+- is supported by external technical sources on load-cell sensing and embedded async control. [1],[4],[5],[I2],[I3],[I4]
 
-## 6. Societal & Ethical Impact
-
-The implementation of weight-based detection demonstrates a commitment to Inclusion and Safety. It ensures that even
-non-reflective or low-profile objects—which might be missed by IR or Ultrasonic sensors—are detected by their mass. This
-builds citizen trust in the city's automated systems.
-
-## 7. Supplemental Research Sources
-
-- ISO 13849-1:2023. (z.d.). ISO. https://www.iso.org/standard/73481.html
-- alldatasheet.com. (z.d.-b). HX711 Datasheet(PDF). Avia Semiconductor Co., Ltd. https://www.alldatasheet.com/datasheet-pdf/pdf/1132222/AVIA/HX711.html
-- Limited, E. R. E. P. (2023, 29 mei). Bridge Monitoring Sensors: Types and Applications | Encardio Rite. Encardio Rite. https://www.encardio.com/blog/bridge-monitoring-sensors-types-and-applications
-- Rijkswaterstaat. (2026, 23 januari). Detectie op de brug - Smart Patrol. Smart Patrol. https://smartpatrol.nl/detectie-op-de-brug
-- 
-
+A separate note is that the **IR safety beam remains valuable elsewhere in the bridge system**, specifically for
+**under-bridge clearance during open and closing phases**, but that is a different safety function from the
+deck-occupancy decision addressed in this memo. [I2],[I4]
 
 ---
-https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf
-_Page 1 of 1_
+
+## 6. Expected Impact
+
+If this recommendation is implemented, the project will gain a more defensible and better-structured safety argument:
+
+- the bridge opening decision will be based on **physical deck-clearance evidence**;
+- the recommendation will match the documented role of the **HX711 + load-cell subsystem**;
+- the project will demonstrate that the final advice is based on **both external research and internal design evidence**;
+- the prototype will better reflect how real infrastructure projects combine sensing, control logic, and separate safety
+  interlocks for different hazards. [2],[3],[I2],[I3],[I4]
 
 ---
+
+## 7. Conclusion
+
+Weight-based occupancy detection is not the only possible detection method, but it is the **best-supported choice for
+this project context**. Camera-based detection is relevant in real bridge operations, ultrasonic and IR sensing are
+useful supporting technologies, and traffic engineering shows that detector choice should be based on coverage,
+accuracy, and maintenance criteria. [2],[3]
+
+For the Smart Drawbridge specifically, **HX711 + load cells** are the most suitable primary method for checking whether
+the bridge deck is clear before opening. The IR beam still plays an important role in the wider system, but as an
+**under-bridge clearance interlock**, not as the main detector for cars on the bridge. [1],[I2],[I3],[I4]
+
+---
+
+## 8. References
+
+- Avia Semiconductor. *HX711: 24-Bit Analog-to-Digital Converter (ADC) for Weigh Scales*. Available via SparkFun mirror: <https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf>
+- Federal Highway Administration. *Traffic Detector Handbook: Third Edition, Chapter 4 – In-Roadway Sensor Design*. <https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm>
+- Smart Patrol. *Detectie op de brug*. <https://smartpatrol.nl/detectie-op-de-brug>
+- Embassy. *embassy-executor documentation*. <https://docs.embassy.dev/>
+- Espressif. *Async – The Rust on ESP Book*. <https://docs.espressif.com/projects/rust/book/application-development/async.html>
+
+[1]: https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf>
+[2]: https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm>
+[3]: https://smartpatrol.nl/detectie-op-de-brug>
+[4]: https://docs.embassy.dev/>
+[5]: https://docs.espressif.com/projects/rust/book/application-development/async.html>
+
+[I1]: bridge_architecture.md
+[I2]: bridge_components_list.md
+[I3]: bridge_research.md
+[I4]: index.md
