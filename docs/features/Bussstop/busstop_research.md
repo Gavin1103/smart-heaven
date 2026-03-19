@@ -14,7 +14,7 @@ These companies operate buses according to the rules set by the regional authori
 
 
 
-# Management of Bus Stops
+## Management of Bus Stops
 
 Bus stops are usually managed by the municipality. The municipality decides where bus stops are placed and is responsible for maintaining the infrastructure.
 
@@ -26,7 +26,7 @@ A typical bus stop often includes:
 
 Some modern bus shelters also include extra features such as lighting, green roofs, or digital information screens.
 
-# Digital Bus Timetables
+## Digital Bus Timetables
 
 Many modern bus stops have a digital display that shows the arrival times of buses. This information usually comes from a database with public transport data.
 
@@ -38,66 +38,59 @@ This database contains information such as:
 
 The data is updated regularly so passengers can see when the next bus will arrive.
 
-#  How does Public Transport Data and Databases be regulated 
+## How does Public Transport Data and Databases be regulated 
 
-De databank Nationale Data Openbaar Vervoer (NDOV) is een centrale database waarin alle belangrijke informatie over het openbaar vervoer in Nederland wordt verzameld. Deze database bevat zowel statische informatie als actuele reisinformatie. 
+The "databank Nationale Data Openbaar Vervoer" (NDOV) is a central database in which all important information about public transport in the Netherlands is collected. This database contains both static information and real-time travel information.
 
-De statische informatie bestaat uit geplande dienstregelingen, terwijl de actuele informatie bijvoorbeeld gaat over vertragingen, uitgevallen ritten en de huidige status van voertuigen. Hierdoor kan het systeem altijd de meest recente informatie geven aan reizigers.
+The static information consists of scheduled timetables, while the real-time information includes, for example, delays, cancelled trips, and the current status of vehicles. As a result, the system can always provide travelers with the most up-to-date information.
 
-De NDOV database bevat gegevens voor verschillende vormen van openbaar vervoer, zoals bussen, trams en metro’s. Voor deze vervoersmiddelen wordt verschillende soorten data opgeslagen en gedeeld.
+The NDOV database contains data for various forms of public transport, such as buses, trams, and metros. Different types of data are stored and shared for these modes of transport.
 
-Zo bevat de database onderanderen 
-- de geplande dienstregeling, waarin staat wanneer voertuigen volgens planning moeten rijden
-- actuele informatie over punctualiteit, zoals vertragingen
-- informatie per halte, zoals meldingen of extra tekstinformatie
-- updates over veranderingen in het operationele proces
-- tariefinformatie, zoals prijzen van reizen dit is onderandere voor apps zoals 9292.nl 
+For example, the database includes:
+- scheduled timetables, indicating when vehicles are planned to operate
+- real-time information about punctuality, such as delays
+- information per stop, such as notifications or additional text information
+- updates about changes in the operational process
+- fare information, such as travel prices, used for applications like 9292.nl
 
-Deze gegevens worden door vervoersbedrijven aangeleverd en vervolgens centraal opgeslagen via NDOV. Andere systemen, zoals reisapps en digitale schermen bij bushaltes, gebruiken deze data om reizigers te informeren. (NDOV, z.d.-b) 
+These data are provided by transport companies and then centrally stored via NDOV. Other systems, such as travel apps and digital displays at bus stops, use this data to inform travelers. (NDOV, n.d.-b)
 
 ![ndov](/docs/assets/denzel/NDOV.png)
-(image: ndov en dienstregelingen beschickbaarheid)
+(image: who works with NDOV)
 
 
 
 
-# advice 
+# advice raport: smart bus stop
 
-De informatie uit de NDOV database wordt in dit project gebruikt als inspiratie voor het ontwerp van de backend.
+This report explains why the Smart Bus Stop  should be included in the project. The concept is based on real public transport systems in the Netherlands and combines embedded systems with backend data processing. By doing this, the project reflects how modern smart city infrastructure works in practice.
 
-In echte systemen:
-- wordt data centraal opgeslagen (zoals in NDOV)
-- wordt deze data verwerkt door een backend
-- en daarna doorgestuurd naar displays bij bushaltes
+## how will the database work?
 
-In dit project wordt een vereenvoudigde versie van dit systeem gebouwd.
+Public transport systems in the Netherlands use centralized databases such as NDOV to manage both static and real-time data. This data is used by applications and digital displays at bus stops to inform passengers.
 
-De database in dit project bevat:
-- bushaltes
-- buslijnen
-- realtime updates (zoals vertragingen) Optioneel
+The proposed Smart Bus Stop is directly based on this real-world system. It simulates how:
+- transport data is stored in a database
+- a backend processes this data
+- and a display shows the result to users
 
-De backend gebruikt deze data om te berekenen:
-- hoe laat de bus komt
-- hoeveel minuten het nog duurt
+## Embedded value
+The Smart Bus Stop combines several important technical concepts within one system. The ESP32 functions as an embedded system that reads sensor input, processes data, and controls output devices such as OLED displays. At the same time, a backend system is used to store and process transport data, similar to real systems like NDOV.
 
-De ESP32 ontvangt vervolgens alleen de verwerkte informatie, zoals:
-- lijnnummer
-- bestemming
-- wachttijd (bijvoorbeeld: “over 7 minuten”)
+The addition of a bus detection sensor makes the system interactive. Instead of only showing static information, the system can respond to real-world events by detecting when a bus is approaching and updating the display accordingly.(this is a nice to have) This interaction increases the technical depth of the project and demonstrates a clear understanding of embedded systems.
 
-The bus stop iself has three main components:
-- Digital Time Table (OLED display)
-  The OLED screen shows the bus timetable. The times can come from a database or be simulated in the software.
+## Added value to the project
 
-- Bus Detection Sensor (Sonar / IR sensor)
-  A sensor detects when a bus is approaching the stop.
+The Smart Bus Stop adds significant value to the overall project because it closely resembles real-world systems used in public transport. 
 
-- Digital Advert Screen (OLED – extra)
- A second screen can show advertisements or additional information.
+It also increases the technical complexity in a meaningful way. The integration of a backend, real-time logic, and sensor interaction shows a deeper understanding of system design. At the same time, the concept remains practical and relevant, as it is based on existing smart city solutions.
 
-The microcontroller (ESP32) processes the sensor data and controls the displays.
+## What are the cost?
+The project is technically achievable within the available time and resources. All required components, such as the ESP32, OLED displays, and sensors, are already available. The backend can be implemented in a simple way, which makes the system manageable while still demonstrating the core concepts of real transport systems.
 
+## Conclusion
+
+The Smart Bus Stop is a valuable addition to the project because it is realistic and technically meaningful,It demonstrates how modern public transport systems work by combining databases, backend processing, and embedded systems. For these reasons, it is strongly recommended to include this feature in the project.
 
 # sources
 1. Ministerie van Infrastructuur en Waterstaat. (2018, 23 februari). Organisation of public transport. Mobility, Public Transport And Road Safety | Government.nl. https://www.government.nl/topics/mobility-public-transport-and-road-safety/public-transport/organisation-of-public-transport

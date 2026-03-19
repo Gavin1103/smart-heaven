@@ -1,8 +1,7 @@
-# Feature: Busstop
+# Busstop design
+This project describes the design of a smart bus stop using an ESP32. The bus stop displays bus times on an OLED screen and can detect when a bus is approaching using a sensor. In addition, the backend retrieves real-time data such as the current time and bus arrival times.
 
-dit project beschrijf het ontwerp van een slime bushalte met een ESP32. De bushalte toont bustijden op een oled scherm en kan detecteren wanneer een bus nadert met een sensor. daarnaast haalt de backend actuele data op zoals, de huidige tijd en aankomst van de bus.
-
-For the realisation for the bus stop these materials are needed to complete it:
+For the realization of the bus stop, the following materials are needed to complete it:
 
 | Part number| Manufacturer | Description| Quantity | Price (incl VAT) | Subtotal (incl VAT) | Example url:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -12,53 +11,50 @@ For the realisation for the bus stop these materials are needed to complete it:
 | MB-102 | HW Group | MB-102 solderless breadboard power supply module | 1 | euro 4,25 | euro 4,25 | [Breadboard](https://www.tinytronics.nl/en/power/power-supplies/breadboard-power-supply-mb102) |
 | DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~10 | euro 0,15 | euro 1,50 | [Jumpwires](https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html) |
 
-# The goal of the busstop
+## The goal of the busstop
 
 
-Het doel van dit ontwerp is om een realistische bushalte simulatie te maken die lijkt op echte bushaltes in Nederland.
+The goal of this design is to create a realistic bus stop simulation that resembles real bus stops in the Netherlands.
 
-De bushalte moet:
-- de huidige tijd tonen
-- laten zien over hoeveel minuten de bus arriveert (bijvoorbeeld: “Bus komt over 7 min”)
-- reageren wanneer een bus wordt gedetecteerd
-
-voorbeeld op display
+The bus stop must:
+- display the current time
+- show in how many minutes the bus will arrive (for example: “Bus arrives in 7 min”)
+- respond when a bus is detected
 ```
 Bus 42 
 
 14:23
 Arrives in 7 min
 ```
-
-Het systeem bestaat uit drie hoofdonderdelen:
-
+The system consists of three main components:
 - ESP32 (microcontroller)
-- Verwerkt alle data en stuurt de sensoren en displays aan
+  
+  Processes all data and controls the sensors and displays
+
 - Backend (server / database)
-- Levert de actuele tijd en bustijden
 
-Hardware componenten
-Sensoren en displays bij de bushalte
+  Provides the current time and bus schedules
 
-# how does the system work?
+## how does the system work?
 
+The system consists of three layers:
 
-Het systeem bestaat uit drie lagen:
+1. **Hardware layer**
 
-1. Hardware laag
-- ESP32 (microcontroller)
-- OLED display
-- Ultrasonic sensor
+* ESP32 (microcontroller)
+* OLED display
+* Ultrasonic sensor
 
-2. Software laag
-- Programma op ESP32
+2. **Software layer**
 
+* Program running on the ESP32
 
-3. Backend laag
-- Server / API
-- Database met bustijden
+3. **Backend layer**
 
-# ERD
+* Server / API
+* Database with bus schedules
+
+## ERD
 
 ![ERD](/docs/assets/denzel/ERD.png)
 
@@ -95,7 +91,20 @@ When the system is running, the backend uses these tables together. It looks at 
 
 This final result is sent to the ESP32, which displays the information on the OLED screen.
 
+## The 3d busmodel and tile design
 
+![busstop](/docs/assets/denzel/busstop.png)
+
+The 3D model of the bus stop will be designed to closely resemble a real ABRI bus shelter, with a simple but realistic structure that includes a roof, side panels, and a front-facing display area. The OLED screen will be placed at the front where passengers can easily read the bus information, while the ultrasonic sensor will be positioned facing the road to detect incoming buses. The ESP32 and wiring will be hidden inside or underneath the structure to keep the design clean and safe. This design is chosen because it balances realism and practicality, making the model easy to build while still clearly demonstrating how real bus stops are structured and how the technology is integrated into the environment.
+
+![tiledisgn](/docs/assets/denzel/tiledisingbusstop.png)
+
+
+## embedded design
+
+The OLED display is connected to the ESP32 using four jumper wires through the I2C interface. The VCC pin of the OLED is connected to the 3.3V pin on the ESP32 to supply power. The GND pin is connected to the GND pin of the ESP32 to complete the circuit. For communication, the SDA pin (data line) of the OLED is connected to GPIO 21 on the ESP32. These two wires allow the ESP32 to send data to the display.
+
+![wiring](/docs/assets/denzel/wiring.png)
 
 
 
