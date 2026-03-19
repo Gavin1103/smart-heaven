@@ -1,16 +1,49 @@
-/*
- * Description: This is a basic sketch about blinking an LED on your Arduino device.
- * Author:  Mats Otten
- * Date:    29 august 2023
- */
-#define LED_BUILTIN 5
- void setup() {
-    pinMode(LED_BUILTIN, OUTPUT);
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+void setup() {
+  Serial.begin(115200);
+
+  // OLED starten
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println("OLED not found");
+    while (true);
   }
-  
-  void loop() {
-    digitalWrite(LED_BUILTIN, HIGH);  // turn the LED on (HIGH is the voltage level)
-    delay(1000);                      // wait for a second
-    digitalWrite(LED_BUILTIN, LOW);   // turn the LED off by making the voltage LOW
-    delay(1000);                      // wait for a second
-  }  
+
+  display.clearDisplay();
+}
+
+void loop() {
+  // Simulated data (later vervang je dit met backend data)
+  String line = "Bus 42";
+  String destination = "Centrum";
+  int minutes_left = 7;
+
+  display.clearDisplay();
+
+  display.setTextSize(1);
+  display.setTextColor(WHITE);
+
+  // Bus info
+  display.setCursor(0, 0);
+  display.println(line);
+
+  display.setCursor(0, 10);
+  display.println(destination);
+
+  // Tijd info
+  display.setCursor(0, 30);
+  display.print("Arrives in ");
+  display.print(minutes_left);
+  display.println(" min");
+
+  display.display();
+
+  delay(2000);
+}
