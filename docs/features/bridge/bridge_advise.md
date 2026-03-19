@@ -6,18 +6,17 @@
 **Target audience:** Mayor of Smart Heaven City / Project Evaluator
 
 <!-- TOC -->
-
 * [Technical Recommendation: Bridge Deck Occupancy Detection](#technical-recommendation-bridge-deck-occupancy-detection)
-    * [1. Executive Summary](#1-executive-summary)
-    * [2. Decision Context](#2-decision-context)
-    * [3. Options Considered](#3-options-considered)
-    * [4. Evidence and Analysis](#4-evidence-and-analysis)
-        * [4.1 External evidence](#41-external-evidence)
-    * [5. Recommendation](#5-recommendation)
-    * [6. Expected Impact](#6-expected-impact)
-    * [7. Conclusion](#7-conclusion)
-    * [8. References](#8-references)
-
+  * [1. Executive Summary](#1-executive-summary)
+  * [2. Decision Context](#2-decision-context)
+  * [3. Options Considered](#3-options-considered)
+  * [4. Evidence and Analysis](#4-evidence-and-analysis)
+    * [4.1 External evidence](#41-external-evidence)
+  * [5. Recommendation](#5-recommendation)
+  * [6. Expected Impact](#6-expected-impact)
+  * [7. Conclusion](#7-conclusion)
+  * [8. Use of AI.](#8-use-of-ai)
+  * [9. References](#9-references)
 <!-- TOC -->
 
 ---
