@@ -6,4 +6,6 @@ nav:
   - Wiring & Power: bridge_wiring_and_power.md
   - Architecture: bridge_architecture.md
   - Design & Logic: bridge_design.md
+  - Advise: bridge_advice.md
+  - Safety & timing: bridge_safety_and_timing_spec.md
   - References: references.md

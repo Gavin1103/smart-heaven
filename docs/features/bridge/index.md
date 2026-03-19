@@ -25,13 +25,15 @@ that neither road nor water traffic is ever at risk.
 
 Select a section below to dive into the technical specifics of the build:
 
-| Section                                        | Description                                                               |
-|------------------------------------------------|---------------------------------------------------------------------------|
-| [Architecture](./bridge_architecture.md)       | The software "brain": Async tasks, FSM logic, and the Rust/Embassy stack. |
-| [Technical Specs](./bridge_components_list.md) | Master Pinout table, 5V/3.3V power rails, and the full Bill of Materials. |
-| [Wiring & power](./bridge_wiring_and_power.md) | Electrical diagrams, sensor modules, and high-current actuator isolation. |
-| [Design & Safety](./bridge_design)             | Finite State Machine (FSM) diagrams and the core safety "guards".         |
-| [Research](./bridge_research)                  | Real-world Dutch infrastructure standards and design justifications.      |
+| Section                                                | Description                                                                 |
+|--------------------------------------------------------|-----------------------------------------------------------------------------|
+| [Architecture](./bridge_architecture.md)               | The software "brain": Async tasks, FSM logic, and the Rust/Embassy stack.   |
+| [Technical Specs](./bridge_components_list.md)         | Master Pinout table, 5V/3.3V power rails, and the full Bill of Materials.   |
+| [Wiring & power](./bridge_wiring_and_power.md)         | Electrical diagrams, sensor modules, and high-current actuator isolation.   |
+| [Design & Safety](./bridge_design.md)                  | Finite State Machine (FSM) diagrams and the core safety "guards".           |
+| [Bridge occupancy dicision](./bridge_advise.md)        | Document to advise major on which bridge occupancy detection system to use. |
+| [Safety & Timeing](./bridge_safety_and_timing_spec.md) | How to measure safety goals and prototype hardware limitations.             |
+| [Research](./bridge_research.md)                       | Real-world Dutch infrastructure standards and design justifications.        |
 
 ## 🚦 The Demo Experience
 
