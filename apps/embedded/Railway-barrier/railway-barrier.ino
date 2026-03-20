@@ -285,11 +285,11 @@ void loop() {
 
     case ERROR_STATE:
       buzzerOff();
-
       digitalWrite(redLightPin, HIGH);
       digitalWrite(whiteLightPin, LOW);
       delay(200);
 
+      buzzerOn();
       digitalWrite(redLightPin, LOW);
       digitalWrite(whiteLightPin, HIGH);
       delay(200);
