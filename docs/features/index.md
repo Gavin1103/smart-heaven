@@ -39,7 +39,7 @@ Copy the template and start filling it out as soon as you begin building.
 
   Onderzoek naar slimme bushaltes (sensoren, UX, etc.)
 
-  [:material-arrow-right: Open](busstop/busstop_research.md)
+  [:material-arrow-right: Open](busstop_research.md)
 
 </div>
 
