@@ -35,6 +35,12 @@ Copy the template and start filling it out as soon as you begin building.
   
   [:material-arrow-right: Open](parking.md)
 
+  :material-bus: **Bus Stop Research**
+
+  Onderzoek naar slimme bushaltes (sensoren, UX, etc.)
+
+  [:material-arrow-right: Open](busstop/busstop_research.md)
+
 </div>
 
 ---
