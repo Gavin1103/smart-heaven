@@ -1,52 +1,15 @@
-## State machine overview
-
-The railway barrier is designed as a finite state machine (FSM).  
-This ensures predictable behavior and prevents unstable switching between states.  
-The system moves from `Idle` to `Approaching`, `Closing`, `Closed`, and `Opening`, depending on sensor input and system
-conditions.  
-If an error occurs, the system transitions to the `Error` state and defaults to the fail-safe position.
-
-Mermaid diagram:
-
-[*] --> Idle
-
+stateDiagram-v2
+    [*] --> Idle
     Idle --> Approaching: Train detected by Sensor A
     Approaching --> Closing: Minimum warning time passed
     Closing --> Closed: Barrier reached closed position
     Closed --> Opening: Train passed Sensor B
     Opening --> Idle: Barrier reached open position
-
     Idle --> Closing: Manual override close
     Closed --> Opening: Manual override open
-
     Idle --> Error: System error
     Approaching --> Error: System error
     Closing --> Error: System error
     Closed --> Error: System error
     Opening --> Error: System error
-
     Error --> Closed: Fail-safe mode
-
-ACII version:
-
-````
-[Idle]
-|
-v
-[Approaching]
-|
-v
-[Closing]
-|
-v
-[Closed]
-|
-v
-[Opening]
-|
-v
-[Idle]
-
-Any state --> [Error] --> [Closed]
-
-````
