@@ -35,11 +35,11 @@ Copy the template and start filling it out as soon as you begin building.
   
   [:material-arrow-right: Open](parking.md)
 
-  :material-bus: **Bus Stop Research**
-
-  Onderzoek naar slimme bushaltes (sensoren, UX, etc.)
-
-  [:material-arrow-right: Open](busstop_research.md)
+  :material-bus-stop: **Busstop**
+  
+A realistic bus stop simulation that shows the current time and bus arrival information and responds to detected buses.
+  
+[:material-arrow-right: Open](Busstop/busstop_design.md)
 
 </div>
 
