@@ -40,21 +40,21 @@ Copy the template and start filling it out as soon as you begin building.
 
 Technical design of the smart bus stop, including hardware layout, sensors, and system structure.
 
-[:material-arrow-right: Open](Busstop/busstop_design.md)
+[:material-arrow-right: Open](busstop_design.md)
 
 
 :material-lightbulb-on: **Busstop – Advice**
 
 Design decisions, improvements, and recommendations for building a reliable smart bus stop module.
 
-[:material-arrow-right: Open](Busstop/busstop_advice.md)
+[:material-arrow-right: Open](busstop_advice.md)
 
 
 :material-magnify: **Busstop – Research**
 
 Background research on requirements, technologies, and data sources used for the smart bus stop.
 
-[:material-arrow-right: Open](Busstop/busstop_research.md)
+[:material-arrow-right: Open](busstop_research.md)
 
 </div>
 
