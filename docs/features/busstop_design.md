@@ -56,7 +56,7 @@ The system consists of three layers:
 
 ## ERD
 
-![ERD](/docs/assets/denzel/ERD.png)
+![ERD](../../assets/denzel/ERD.png)
 
 The database for the smart bus stop is designed to store information about bus stops, bus lines, schedules, and real-time updates. All tables work together to provide the correct bus information to the system.
 
@@ -93,18 +93,18 @@ This final result is sent to the ESP32, which displays the information on the OL
 
 ## The 3d busmodel and tile design
 
-![busstop](/docs/assets/denzel/busstop.png)
+![busstop](../../assets/denzel/busstop.png)
 
 The 3D model of the bus stop will be designed to closely resemble a real ABRI bus shelter, with a simple but realistic structure that includes a roof, side panels, and a front-facing display area. The OLED screen will be placed at the front where passengers can easily read the bus information, while the ultrasonic sensor will be positioned facing the road to detect incoming buses. The ESP32 and wiring will be hidden inside or underneath the structure to keep the design clean and safe. This design is chosen because it balances realism and practicality, making the model easy to build while still clearly demonstrating how real bus stops are structured and how the technology is integrated into the environment.
 
-![tiledisgn](/docs/assets/denzel/tiledisingbusstop.png)
+![tiledesign](../../assets/denzel/tiledisingbusstop.png)
 
 
 ## embedded design
 
 The OLED display is connected to the ESP32 using four jumper wires through the I2C interface. The VCC pin of the OLED is connected to the 3.3V pin on the ESP32 to supply power. The GND pin is connected to the GND pin of the ESP32 to complete the circuit. For communication, the SDA pin (data line) of the OLED is connected to GPIO 21 on the ESP32. These two wires allow the ESP32 to send data to the display.
 
-![wiring](/docs/assets/denzel/wiring.png)
+![wiring](../../assets/denzel/wiring.png)
 
 
 
