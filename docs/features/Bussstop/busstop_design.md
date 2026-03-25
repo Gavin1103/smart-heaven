@@ -35,6 +35,9 @@ The system consists of three main components:
 
   Provides the current time and bus schedules
 
+## how does the system work?
+
+The system consists of three layers:
 
 1. **Hardware layer**
 

@@ -6,4 +6,4 @@ nav:
   - Railway barrier: railway-barrier.md
   - Smart parking: parking.md
   - Template: _template.md
-  - busstop: busstop_design.md 
+  - Busstop: Busstop/busstop_design.md
