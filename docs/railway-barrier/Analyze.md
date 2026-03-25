@@ -68,6 +68,111 @@ potentially be used in the system. The final selection will be justified in the 
   detect that an object (train) is passing (Agarwal, 2024). However, this setup is sensitive to ambient light and
   requires precise alignment.
 
+---
+
+## Detection methods analysis
+
+To determine the most reliable way to detect an approaching train, multiple detection methods were analyzed and compared
+based on reliability, complexity, and suitability for a small-scale Smart City prototype.
+
+### Ultrasonic sensor
+
+The ultrasonic sensor detects objects by measuring distance using sound waves (Sarraf, 2026).
+
+- **Advantages:**
+  - Simple to implement
+  - Works without precise alignment
+  - Suitable for detecting objects at short range
+
+- **Disadvantages:**
+  - Can detect unwanted objects (false positives)
+  - Accuracy depends on angle and surface of the object
+  - Limited reliability as a single source of detection
+
+---
+
+### Laser + LDR (beam-break sensor)
+
+A laser combined with an LDR detects when a light beam is interrupted by an object (Agarwal, 2024).
+
+- **Advantages:**
+  - Very precise (binary detection: blocked / not blocked)
+  - Reliable for detecting when a train passes a fixed point
+
+- **Disadvantages:**
+  - Requires precise alignment
+  - Sensitive to ambient light conditions
+  - Only detects at a single point (not distance-based)
+
+---
+
+### Track circuits (real-world railway systems)
+
+In real railway systems, trains are often detected using **track circuits**.  
+A track circuit works by sending an electrical current through the rails. When a train is present, its metal wheels and
+axles complete the circuit, allowing the system to detect that a section of track is occupied (Crump, 2024).
+
+- **Advantages:**
+  - Very high reliability
+  - Specifically designed for train detection
+  - Widely used in real railway infrastructure
+  - Fail-safe by design (loss of signal → system assumes track is occupied)
+
+- **Disadvantages:**
+  - Complex to implement
+  - Requires direct integration with railway infrastructure
+  - Not suitable for small-scale prototypes like this project
+
+---
+
+### Sound sensor
+
+A sound sensor detects noise levels, which could indicate an approaching train.
+
+- **Advantages:**
+  - Can detect objects from a distance
+  - Does not require physical alignment
+
+- **Disadvantages:**
+  - Highly unreliable due to environmental noise
+  - Difficult to distinguish train sounds from other sounds
+
+---
+
+### Motion sensor (PIR)
+
+A PIR sensor detects movement based on infrared radiation.
+
+- **Advantages:**
+  - Easy to use
+  - Detects movement without distance measurement
+
+- **Disadvantages:**
+  - Not specific to trains
+  - High chance of false positives (people, animals)
+
+---
+
+## Comparison
+
+| Method            | Reliability | Complexity | Accuracy | Suitability |
+|------------------|------------|------------|----------|------------|
+| Ultrasonic       | Medium     | Low        | Medium   | High       |
+| Laser + LDR      | High       | Medium     | High     | High       |
+| Track circuits   | Very High  | High       | Very High| Low        |
+| Sound sensor     | Low        | Low        | Low      | Low        |
+| PIR sensor       | Low        | Low        | Low      | Low        |
+
+---
+
+## Key insight
+
+- No single sensor provides fully reliable detection
+- Reliability is achieved by combining multiple sensors (redundancy)
+- Real-world systems use infrastructure-based detection, while prototypes rely on external sensors
+
+---
+
 ## Technical requirements
 
 The following technical requirements are derived from the functional and safety requirements described above (Crump,
