@@ -38,7 +38,8 @@ This database contains information such as:
 
 The data is updated regularly so passengers can see when the next bus will arrive.
 
-![busstopexample](/docs/assets/denzel/busstopexample.png)
+![busstop](../assets/denzel/busstopexample.png)
+image 1: busstop example
 
 ## How does Public Transport Data and Databases be regulated 
 
@@ -57,8 +58,8 @@ For example, the database includes:
 
 These data are provided by transport companies and then centrally stored via NDOV. Other systems, such as travel apps and digital displays at bus stops, use this data to inform travelers. (NDOV, n.d.-b)
 
-![ndov](/docs/assets/denzel/NDOV.png)
-(image: who works with NDOV)
+![NDOV](../assets/denzel/NDOV.png)
+(image2 : who works with NDOV)
 
 ## Cost of a busstop
 The cost of a bus stop (also called an ABRI) can vary depending on the size, materials, and extra features such as lighting or digital screens. Basic bus shelters can cost around €2,800 to €5,000 for standard models made of steel and glass.
