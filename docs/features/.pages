@@ -5,5 +5,8 @@ nav:
   - Smart bridge: bridge.md
   - Railway barrier: railway-barrier.md
   - Smart parking: parking.md
+  - Busstop:
+      - Design: busstop_design.md
+      - Advice: busstop_advice.md
+      - Research: busstop_research.md
   - Template: _template.md
-  - Busstop: busstop_design.md

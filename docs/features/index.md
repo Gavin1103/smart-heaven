@@ -36,11 +36,25 @@ Copy the template and start filling it out as soon as you begin building.
   [:material-arrow-right: Open](parking.md)
 
 
-:material-bus-stop: **Busstop**
-  
-A realistic bus stop simulation that shows the current time and bus arrival information and responds to detected buses.
-  
+:material-bus-stop: **Busstop – Design**
+
+Technical design of the smart bus stop, including hardware layout, sensors, and system structure.
+
 [:material-arrow-right: Open](busstop_design.md)
+
+
+:material-lightbulb-on: **Busstop – Advice**
+
+Design decisions, improvements, and recommendations for building a reliable smart bus stop module.
+
+[:material-arrow-right: Open](busstop_advice.md)
+
+
+:material-magnify: **Busstop – Research**
+
+Background research on requirements, technologies, and data sources used for the smart bus stop.
+
+[:material-arrow-right: Open](busstop_research.md)
 
 </div>
 
