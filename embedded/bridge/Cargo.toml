@@ -25,6 +25,7 @@ experimental = ["esp-idf-svc/experimental"]
 [dependencies]
 log = "0.4"
 anyhow = "1.0"
+futures = "0.3"
 
 embassy-time = { version = "0.4", features = ["generic-queue-8"] }
 embassy-sync = "0.6"
