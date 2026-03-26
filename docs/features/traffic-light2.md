@@ -18,17 +18,17 @@ How do “normal” traffic lights work?
 One of the most common irritations in traffic is congestion. Jams are the reason people are late to work or experience stress. It’s not only annoying for people but also harmful to the environment. The longer cars are stuck in traffic, the longer their engines run and pollute the area, which is bad for everyone. A simple and relatively low-cost solution for this problem is traffic lights, which should help guide the traffic. But how do they work exactly? In short, a traffic light is a set of three lights (red, green, and orange) facing each lane of an intersection. A green light means the lane can cross the road, orange means it will soon turn red and the lane should stop if possible, and red means they cannot cross.
 Let’s look at an example of a standard four-lane intersection.
 
-![crossroad](../assets/traf1.png)
+![crossroad](../assets/treffic/traf1.png)
 
 At every approach to an intersection, there are three possible directions to go: right, left, and straight. In traffic light systems, right turns and left turns are often grouped into one movement. Because of this, this intersection has 8 vehicle movements and 4 pedestrian movements.
 
-![crossroad+movement](../assets/traf2.png)
+![crossroad+movement](../assets/treffic/traf2.png)
 
 
 These movements are grouped into phases of traffic signals.
 If we look at the left-turn movements on opposite sides of the intersection, they can be grouped into one phase because both directions can turn left at the same time without conflicts. In the diagram, you can see the four phases.
 
-![phases](../assets/traf3.png)
+![phases](../assets/treffic/traf3.png)
 
 (This is called a ring-and-barrier diagram.)
 
