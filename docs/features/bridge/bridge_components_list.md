@@ -18,11 +18,11 @@ The bridge utilizes a modular set of components to balance precise movement with
 
 ### ⚙️ Actuators (Motion)
 
-| Part                  | Quantity | Purpose                                              |
-|:----------------------|:--------:|:-----------------------------------------------------|
-| **28BYJ-48 Stepper**  |    1     | Bridge deck lift mechanism (Precise positioning).    |
-| **ULN2003 Driver**    |    1     | Current Darlington array to drive the stepper motor. |
-| **MG90S Micro Servo** |    2     | North and South road barrier arms.                   |
+| Part                 | Quantity | Purpose                                              |
+|:---------------------|:--------:|:-----------------------------------------------------|
+| **28BYJ-48 Stepper** |    1     | Bridge deck lift mechanism (Precise positioning).    |
+| **ULN2003 Driver**   |    1     | Current Darlington array to drive the stepper motor. |
+| **SG90 Micro Servo** |    2     | North and South road barrier arms.                   |
 
 ### 👁️ Sensors (Feedback)
 
