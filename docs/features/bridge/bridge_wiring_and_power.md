@@ -92,3 +92,4 @@ For detailed pin-to-pin mapping, refer to the **[Technical Specs](./bridge_compo
 
 - [28BYJ-48 Stepper Motor Wiring, Speed, and Applications](https://www.ic-components.com/blog/28BYJ-48-Stepper-Motor-Wiring,Speed,and-Applications.jsp)
 - [SG90 Servo Datasheet](https://www.kjell.com/globalassets/mediaassets/701916_87897_datasheet_en.pdf)
+- [4.2] Keyestudio. (n.d.). KS0534 Keyestudio Power Module Wiki. https://wiki.keyestudio.com/KS0534_Keyestudio_Power_Module
