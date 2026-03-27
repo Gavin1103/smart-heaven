@@ -15,10 +15,10 @@ The sensors that are available for use are:
 List of sensors
 KY-001 Temperature sensor module
 The KY-001 module is a small sensor used to measure ambient temperature in electronics projects. It is commonly used with platforms such as Arduino, Raspberry Pi, and ESP32. The module is based on the DS18B20 digital temperature sensor, which communicates through a 1-Wire digital interface, meaning only one data wire is needed for communication
-![temperature](../assets/ky-001.png)
+![temperature](../assets/sens/ky-001.png)
 KY-002 Vibration switch module
 
-![vibrator](../assets/ky-002.png)
+![vibrator](../assets/sens/ky-002.png)
 KY-003 Hall magnetic sensor module
 KY-004 Key switch module
 KY-005 Infrared emission sensor module
