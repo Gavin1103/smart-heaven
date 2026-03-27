@@ -1,11 +1,12 @@
 services:
   mkdocs:
     image: python:3.11-slim
+    container_name: smart-heaven-mkdocs
     working_dir: /site
     ports:
       - "8000:8000"
     volumes:
-      - ./:/site
+      - .:/site
     command: >
       sh -lc "
         pip install --no-cache-dir -r requirements.txt &&
