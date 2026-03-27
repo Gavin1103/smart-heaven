@@ -1,2 +1,9 @@
 .idea
 docs/railway-barrier/video/
+
+/node_modules
+apps/web/.vscode/
+packages/shared-types/dist
+.env
+
+*.tsbuildinfo
