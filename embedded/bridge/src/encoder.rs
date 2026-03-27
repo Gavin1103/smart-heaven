@@ -1,17 +1,17 @@
 use esp_idf_hal::gpio::*;
 pub struct Encoder<'d> {
-    clk: PinDriver<'d, AnyInputPin, Input>,
-    dt: PinDriver<'d, AnyInputPin, Input>,
-    sw: PinDriver<'d, AnyInputPin, Input>,
+    clk: PinDriver<'d, AnyIOPin, Input>, // Changed
+    dt: PinDriver<'d, AnyIOPin, Input>,  // Changed
+    sw: PinDriver<'d, AnyIOPin, Input>,  // Changed
     last_clk: bool,
     position: i32,
 }
 
 impl<'d> Encoder<'d> {
     pub fn new(
-        clk: PinDriver<'d, AnyInputPin, Input>,
-        dt: PinDriver<'d, AnyInputPin, Input>,
-        sw: PinDriver<'d, AnyInputPin, Input>,
+        clk: PinDriver<'d, AnyIOPin, Input>, // Changed
+        dt: PinDriver<'d, AnyIOPin, Input>,  // Changed
+        sw: PinDriver<'d, AnyIOPin, Input>,  // Changed
     ) -> Self {
         let last_clk = clk.is_high();
         Self {

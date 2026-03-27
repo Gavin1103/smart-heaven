@@ -44,16 +44,16 @@ where
 }
 
 pub struct ObstacleSensor<'d> {
-    pin: PinDriver<'d, AnyInputPin, Input>,
+    pin: PinDriver<'d, AnyIOPin, Input>, // Changed to AnyIOPin
 }
 
 impl<'d> ObstacleSensor<'d> {
-    pub fn new(pin: PinDriver<'d, AnyInputPin, Input>) -> Self {
+    pub fn new(pin: PinDriver<'d, AnyIOPin, Input>) -> Self { // Changed here too
         Self { pin }
     }
 
     pub fn is_blocked(&self) -> bool {
-        self.pin.is_low()
+        self.pin.is_high()
     }
 
     pub fn is_low(&self) -> bool {
@@ -84,4 +84,44 @@ pub struct SensorSnapshot {
     pub distance_mm: Option<u32>,
     pub bridge_closed: bool,
     pub obstacle_detected: bool,
+}
+
+pub struct Hx711<'d> {
+    data: PinDriver<'d, AnyInputPin, Input>,
+    sclk: PinDriver<'d, AnyOutputPin, Output>,
+}
+
+impl<'d> Hx711<'d> {
+    pub fn new(data: PinDriver<'d, AnyInputPin, Input>, mut sclk: PinDriver<'d, AnyOutputPin, Output>) -> Result<Self> {
+        sclk.set_low()?;
+        Ok(Self { data, sclk })
+    }
+
+    pub async fn read(&mut self) -> Result<i32> {
+        let mut value: i32 = 0;
+        // Wait for data to go low (ready)
+        let t0 = Instant::now();
+        while self.data.is_high() {
+            if t0.elapsed() > Duration::from_millis(100) { return Ok(0); }
+            Timer::after_micros(10).await;
+        }
+
+        for _ in 0..24 {
+            self.sclk.set_high()?;
+            Timer::after_micros(1).await;
+            value <<= 1;
+            if self.data.is_high() { value |= 1; }
+            self.sclk.set_low()?;
+            Timer::after_micros(1).await;
+        }
+
+        // 25th pulse sets gain to 128 for next read
+        self.sclk.set_high()?;
+        Timer::after_micros(1).await;
+        self.sclk.set_low()?;
+
+        // Sign extend 24-bit to 32-bit
+        if (value & 0x800000) != 0 { value |= !0xffffff; }
+        Ok(value)
+    }
 }

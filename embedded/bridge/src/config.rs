@@ -37,6 +37,10 @@ pub const OBSTACLE_PIN: u32 = 11;
 // Active Buzzer
 pub const BUZZER_PIN: u32 = 12;
 
+// HX711 Load Cell
+pub const HX711_DATA_PIN: u32 = 41;
+pub const HX711_SCLK_PIN: u32 = 42;
+
 pub const FULL_ROTATION: i32 = 7096;
 pub const ENCODER_FULL_ROTATION: i32 = 400; // Placeholder value for calibration
 pub const ENCODER_STALL_THRESHOLD: i32 = 10; // Max allowed deviation in encoder counts

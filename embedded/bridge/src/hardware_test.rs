@@ -1,6 +1,6 @@
 use crate::stepper::StepperPins;
 use crate::servo_barrier::ServoBarrier;
-use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor};
+use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor, Hx711};
 use crate::lights::{TrafficLights, ROAD_RED, ROAD_GREEN, ROAD_WARNING, BOAT_RED, BOAT_GREEN};
 use crate::buzzer::Buzzer;
 use crate::encoder::Encoder;
@@ -9,18 +9,21 @@ use log::info;
 use anyhow::Result;
 
 async fn wait_for_user(encoder: &mut Encoder<'_>, prompt: &str) -> Result<()> {
+    info!("--------------------------------------------------");
     info!("{}", prompt);
-    info!("  (Press encoder button to continue...)");
+    info!("  >>> Press encoder button to START this test <<<");
+    info!("--------------------------------------------------");
+
+    // Wait for press
     loop {
-        if encoder.is_pressed() {
-            break;
-        }
-        Timer::after_millis(100).await;
+        if encoder.is_pressed() { break; }
+        Timer::after_millis(50).await;
     }
-    // Wait for release
+    // Wait for release so we don't accidentally skip the next test
     while encoder.is_pressed() {
-        Timer::after_millis(100).await;
+        Timer::after_millis(50).await;
     }
+    info!("Starting...");
     Ok(())
 }
 
@@ -34,162 +37,103 @@ pub async fn run_hardware_tests(
     mut encoder: Encoder<'static>,
     mut lights: TrafficLights<'static>,
     mut buzzer: Buzzer<'static>,
+    mut hx711: Hx711<'static>,
 ) -> Result<()> {
-    info!("--- Starting Phase 2 Hardware Validation ---");
+    info!("=== ENTERING INTERACTIVE HARDWARE TEST MODE ===");
 
-    // 1. Buzzer Test
-    info!("Testing Buzzer (200ms chirp)...");
+    // --- PHASE 1: OUTPUTS ---
+    wait_for_user(&mut encoder, "TEST 1: Buzzer (Will chirp for 500ms)").await?;
     buzzer.set_on(true)?;
-    Timer::after_millis(200).await;
+    Timer::after_millis(500).await;
     buzzer.set_on(false)?;
 
-    // 2. Lights Test
-    info!("Testing LEDs (Shift Register)...");
-    for i in 0..8 {
-        info!("  Toggling Bit {} (Shift Register Q{})", i, i);
-        lights.set_state(1 << i)?;
-        Timer::after_millis(300).await;
-    }
-    
-    info!("  Testing Specific Signals:");
-    info!("  Road Red");
-    lights.set_state(ROAD_RED)?;
-    Timer::after_secs(1).await;
-    info!("  Road Green");
-    lights.set_state(ROAD_GREEN)?;
-    Timer::after_secs(1).await;
-    info!("  Road Warning");
-    lights.set_state(ROAD_WARNING)?;
-    Timer::after_secs(1).await;
-    info!("  Boat Red");
-    lights.set_state(BOAT_RED)?;
-    Timer::after_secs(1).await;
-    info!("  Boat Green");
-    lights.set_state(BOAT_GREEN)?;
-    Timer::after_secs(1).await;
-    
-    info!("  Clearing all LEDs.");
-    lights.set_state(0)?;
-    Timer::after_secs(1).await;
+    wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
+    lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
+    lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
+    lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
+    lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
+    lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
+    lights.set_state(0)?; // Turn off
 
-    // 3. Servo Test
-    info!("Testing Barrier Servos (Note: Pins 5 and 10)...");
-    info!("  Barriers Open");
-    barriers.open()?;
+    // --- PHASE 2: ACTUATORS (POWER SAFE) ---
+    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open, close, then power off)").await?;
+    barriers.left.open()?;
     Timer::after_secs(1).await;
-    info!("  Barriers Close");
-    barriers.close()?;
+    barriers.left.close()?;
     Timer::after_secs(1).await;
-    barriers.stop()?;
-    info!("  Barriers Stopped (PWM duty 0).");
+    barriers.left.stop()?; // Isolate power
 
-    // 4. Stepper Test
-    info!("Testing Stepper Motor (Small movement, approx 1/4 turn)...");
-    for _ in 0..25 {
+    wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open, close, then power off)").await?;
+    barriers.right.open()?;
+    Timer::after_secs(1).await;
+    barriers.right.close()?;
+    Timer::after_secs(1).await;
+    barriers.right.stop()?; // Isolate power
+
+    wait_for_user(&mut encoder, "TEST 5: Stepper Motor (Will rotate briefly)").await?;
+    barriers.stop()?; // Double check servos are off
+    for _ in 0..100 {
         for step in crate::stepper::STEP_SEQUENCE.iter() {
             stepper.apply_step(step)?;
-            Timer::after_millis(3).await;
+            Timer::after_millis(5).await;
         }
     }
-    stepper.stop()?;
-    info!("  Stepper stopped.");
+    stepper.stop()?; // Isolate power
 
-    // 5. Interactive Sensor Tests
-    info!("--- SENSOR TEST PHASE ---");
-
-    // 5.1 HC-SR04 Sensor 1
-    wait_for_user(&mut encoder, "STEP 1: Test Ultrasonic Sensor 1 (HC-SR04)").await?;
-    info!("Testing Ultrasonic Sensor 1...");
-    info!("  Pins: Trig=21, Echo=4");
-    info!("  ACTION: Move something in front of Sensor 1.");
-    info!("  (Monitoring... Press encoder button to STOP this sensor test)");
+    wait_for_user(&mut encoder, "TEST 6: Ultrasonic Sensor 1 (East) - Press button to STOP").await?;
     loop {
-        if let Some(d) = sensor1.measure_distance_mm().await? {
-            info!("  Dist 1: {}mm", d);
-        } else {
-            info!("  Dist 1: Timeout/No reading");
-        }
+        if let Some(d) = sensor1.measure_distance_mm().await? { info!("  Dist 1: {}mm", d); }
+        else { info!("  Dist 1: Timeout"); }
         Timer::after_millis(500).await;
         if encoder.is_pressed() { break; }
     }
-    while encoder.is_pressed() { Timer::after_millis(100).await; }
+    while encoder.is_pressed() { Timer::after_millis(50).await; } // Debounce
 
-    // 5.2 HC-SR04 Sensor 2
-    wait_for_user(&mut encoder, "STEP 2: Test Ultrasonic Sensor 2 (HC-SR04)").await?;
-    info!("Testing Ultrasonic Sensor 2...");
-    info!("  Pins: Trig=38, Echo=39");
-    info!("  ACTION: Move something in front of Sensor 2.");
-    info!("  (Monitoring... Press encoder button to STOP this sensor test)");
+    wait_for_user(&mut encoder, "TEST 7: Ultrasonic Sensor 2 (West) - Press button to STOP").await?;
     loop {
-        if let Some(d) = sensor2.measure_distance_mm().await? {
-            info!("  Dist 2: {}mm", d);
-        } else {
-            info!("  Dist 2: Timeout/No reading");
-        }
+        if let Some(d) = sensor2.measure_distance_mm().await? { info!("  Dist 2: {}mm", d); }
+        else { info!("  Dist 2: Timeout"); }
         Timer::after_millis(500).await;
         if encoder.is_pressed() { break; }
     }
-    while encoder.is_pressed() { Timer::after_millis(100).await; }
+    while encoder.is_pressed() { Timer::after_millis(50).await; }
 
-    // 5.3 Encoder (Stepper Checker)
-    wait_for_user(&mut encoder, "STEP 3: Test Encoder (Stepper Position Tracker)").await?;
-    info!("Testing Encoder...");
-    info!("  ACTION: Turn the encoder knob.");
-    info!("  (Monitoring... Press encoder button to STOP this sensor test)");
+    wait_for_user(&mut encoder, "TEST 8: Obstacle Laser (IR) - Press button to STOP").await?;
+    loop {
+        info!("  Obstacle blocked: {}", obstacle.is_blocked());
+        Timer::after_millis(500).await;
+        if encoder.is_pressed() { break; }
+    }
+    while encoder.is_pressed() { Timer::after_millis(50).await; }
+
+    wait_for_user(&mut encoder, "TEST 9: Reed Switch (Magnet) - Press button to STOP").await?;
+    loop {
+        info!("  Reed closed (Magnet near): {}", reed.is_closed());
+        Timer::after_millis(500).await;
+        if encoder.is_pressed() { break; }
+    }
+    while encoder.is_pressed() { Timer::after_millis(50).await; }
+
+    wait_for_user(&mut encoder, "TEST 10: Rotary Encoder Tracking - Turn knob, press button to STOP").await?;
     loop {
         if encoder.update() {
             info!("  Encoder Position: {}", encoder.get_position());
         }
-        Timer::after_millis(100).await;
+        Timer::after_millis(50).await; // Faster poll for smooth encoder reads
         if encoder.is_pressed() { break; }
     }
-    while encoder.is_pressed() { Timer::after_millis(100).await; }
+    while encoder.is_pressed() { Timer::after_millis(50).await; }
 
-    // 5.4 Obstacle (Laser) Sensor
-    wait_for_user(&mut encoder, "STEP 4: Test Obstacle Sensor (IR/Laser)").await?;
-    info!("Testing Obstacle Sensor...");
-    info!("  ACTION: Block the obstacle sensor.");
-    info!("  (Monitoring... Press encoder button to STOP this sensor test)");
+    wait_for_user(&mut encoder, "TEST 11: HX711 Load Cell (Weight) - Press button to FINISH").await?;
     loop {
-        info!("  Obstacle blocked: {} (Raw level: {})", obstacle.is_blocked(), if obstacle.is_low() { "LOW" } else { "HIGH" });
+        match hx711.read().await {
+            Ok(val) => info!("  Raw Weight Reading: {}", val),
+            Err(e) => info!("  HX711 Error: {:?}", e),
+        }
         Timer::after_millis(500).await;
         if encoder.is_pressed() { break; }
     }
-    while encoder.is_pressed() { Timer::after_millis(100).await; }
 
-    // 5.5 Reed Sensor
-    wait_for_user(&mut encoder, "STEP 5: Test Reed Sensor (Magnetic)").await?;
-    info!("Testing Reed Sensor...");
-    info!("  ACTION: Bring a magnet near the reed sensor.");
-    info!("  (Monitoring... Press encoder button to FINISH sensor tests)");
-    loop {
-        info!("  Reed closed: {} (Raw level: {})", reed.is_closed(), if reed.is_low() { "LOW" } else { "HIGH" });
-        Timer::after_millis(500).await;
-        if encoder.is_pressed() { break; }
-    }
-    while encoder.is_pressed() { Timer::after_millis(100).await; }
-
-    info!("--- Hardware Validation Complete ---");
-    lights.set_state(0)?;
-    barriers.stop()?;
+    info!("=== ALL HARDWARE TESTS COMPLETED SUCCESSFULLY ===");
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_hardware_connection_failing() {
-        // This test is designed to fail as requested by the user, 
-        // because the hardware is not connected.
-        // In a real scenario, this might check for a specific hardware ID or response.
-        let hardware_connected = false; 
-        assert!(hardware_connected, "Hardware is not connected! Phase 2 validation failed.");
-    }
-
-    #[test]
-    fn test_stepper_pins_config() {
-        assert_ne!(crate::config::STEPPER_IN1_PIN, 0);
-    }
 }

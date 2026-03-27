@@ -35,7 +35,7 @@ use crate::buzzer::Buzzer;
 use crate::encoder::Encoder;
 use crate::tasks::*;
 
-const TEST_MODE: bool = false;
+const TEST_MODE: bool = true;
 
 fn main() {
     esp_idf_svc::sys::link_patches();
@@ -81,13 +81,20 @@ async fn run_bridge() -> Result<()> {
     );
 
     let reed = ReedSensor::new(PinDriver::input(peripherals.pins.gpio40.downgrade_input())?);
-    let obstacle = ObstacleSensor::new(PinDriver::input(peripherals.pins.gpio11.downgrade_input())?);
+
+    let mut obs_pin = PinDriver::input(peripherals.pins.gpio11.downgrade())?; // Changed downgrade_input() to downgrade()
+    obs_pin.set_pull(esp_idf_hal::gpio::Pull::Up)?;
+    let obstacle = ObstacleSensor::new(obs_pin);
+
     let buzzer = Buzzer::new(PinDriver::output(peripherals.pins.gpio12.downgrade_output())?)?;
 
+    let mut sw_pin = PinDriver::input(peripherals.pins.gpio3.downgrade())?; // Changed
+    sw_pin.set_pull(esp_idf_hal::gpio::Pull::Up)?;
+
     let encoder = Encoder::new(
-        PinDriver::input(peripherals.pins.gpio1.downgrade_input())?,
-        PinDriver::input(peripherals.pins.gpio2.downgrade_input())?,
-        PinDriver::input(peripherals.pins.gpio3.downgrade_input())?,
+        PinDriver::input(peripherals.pins.gpio1.downgrade())?, // Changed
+        PinDriver::input(peripherals.pins.gpio2.downgrade())?, // Changed
+        sw_pin,
     );
 
     // --- SERVO INITIALIZATION ---
@@ -118,9 +125,14 @@ async fn run_bridge() -> Result<()> {
         ),
     );
 
+    let hx711 = crate::sensors::Hx711::new(
+        PinDriver::input(peripherals.pins.gpio41.downgrade_input())?,
+        PinDriver::output(peripherals.pins.gpio42.downgrade_output())?,
+    )?;
+
     if TEST_MODE {
         crate::hardware_test::run_hardware_tests(
-            stepper, barriers, distance_sensor1, distance_sensor2, reed, obstacle, encoder, lights, buzzer
+            stepper, barriers, distance_sensor1, distance_sensor2, reed, obstacle, encoder, lights, buzzer, hx711
         ).await?;
         return Ok(());
     }
