@@ -60,6 +60,15 @@ So, if I had to give a definition of a smart object, I would say:
 If we look at how we make a traffic light smart, we mainly look at ways to improve the flow of traffic. One way to do this is by detecting where traffic is. We can use sensors to determine if there are vehicles waiting in front of the traffic light, or if pedestrians are waiting to cross the road.
 
 Smart traffic lights can also be used to help maintain the speed limit. For example, the traffic light system could change its behavior when a vehicle approaches while driving over the speed limit.
+
+### 3.	What kinds of ways are there to do this?
+
+1. loop induction 
+induction loops are one of the most commen methods to used in traffick light systems to detect the presence of a vehicle. they consist out of wire loops embedded in the pavement that create a magnetic field. when a an driving object made out of metal dives over or stops above it the magnetic field, this change is detected by the system. a signal is sent to the system that a car is waiting 
+
+2. ultrasoonsensors 
+3. camera detection 
+4. laser and photoresistor (LDR)
  
 
 
