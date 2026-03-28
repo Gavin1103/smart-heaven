@@ -13,9 +13,9 @@ impl<'d> Buzzer<'d> {
 
     pub fn set_on(&mut self, on: bool) -> Result<()> {
         if on {
-            self.pin.set_low()?; // Active low buzzer: Low = ON
+            self.pin.set_high()?; // KY-012: High = ON
         } else {
-            self.pin.set_high()?; // Active low buzzer: High = OFF
+            self.pin.set_low()?;  // KY-012: Low = OFF
         }
         Ok(())
     }

@@ -53,7 +53,7 @@ impl<'d> ObstacleSensor<'d> {
     }
 
     pub fn is_blocked(&self) -> bool {
-        self.pin.is_high()
+        self.pin.is_low()
     }
 
     pub fn is_low(&self) -> bool {

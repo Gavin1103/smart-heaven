@@ -113,7 +113,7 @@ async fn run_bridge() -> Result<()> {
                 &timer_driver,
                 peripherals.pins.gpio5,
             )?,
-            crate::servo_barrier::BarrierCalibration::default(),
+            crate::servo_barrier::BarrierCalibration::new(820, 1400),
         ),
         ServoBarrier::new(
             LedcDriver::new(
@@ -121,10 +121,10 @@ async fn run_bridge() -> Result<()> {
                 &timer_driver,
                 peripherals.pins.gpio10,
             )?,
-            crate::servo_barrier::BarrierCalibration::default(),
+            crate::servo_barrier::BarrierCalibration::new(500, 1300),
         ),
     );
-
+    
     let hx711 = crate::sensors::Hx711::new(
         PinDriver::input(peripherals.pins.gpio41.downgrade_input())?,
         PinDriver::output(peripherals.pins.gpio42.downgrade_output())?,

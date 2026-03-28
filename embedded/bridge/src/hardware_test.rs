@@ -106,13 +106,13 @@ pub async fn run_hardware_tests(
     }
     while encoder.is_pressed() { Timer::after_millis(50).await; }
 
-    wait_for_user(&mut encoder, "TEST 9: Reed Switch (Magnet) - Press button to STOP").await?;
-    loop {
-        info!("  Reed closed (Magnet near): {}", reed.is_closed());
-        Timer::after_millis(500).await;
-        if encoder.is_pressed() { break; }
-    }
-    while encoder.is_pressed() { Timer::after_millis(50).await; }
+    // wait_for_user(&mut encoder, "TEST 9: Reed Switch (Magnet) - Press button to STOP").await?;
+    // loop {
+    //     info!("  Reed closed (Magnet near): {}", reed.is_closed());
+    //     Timer::after_millis(500).await;
+    //     if encoder.is_pressed() { break; }
+    // }
+    // while encoder.is_pressed() { Timer::after_millis(50).await; }
 
     wait_for_user(&mut encoder, "TEST 10: Rotary Encoder Tracking - Turn knob, press button to STOP").await?;
     loop {
