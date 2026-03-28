@@ -64,9 +64,11 @@ Smart traffic lights can also be used to help maintain the speed limit. For exam
 ### 3.	What kinds of ways are there to do this?
 
 1. loop induction 
-induction loops are one of the most commen methods to used in traffick light systems to detect the presence of a vehicle. they consist out of wire loops embedded in the pavement that create a magnetic field. when a an driving object made out of metal dives over or stops above it the magnetic field, this change is detected by the system. a signal is sent to the system that a car is waiting 
+induction loops are one of the most commen methods to used in traffick light systems to detect the presence of a vehicle. they consist out of wire loops embedded in the pavement that create a magnetic field. when a an driving object made out of metal dives over or stops above it the magnetic field, this change is detected by the system. a signal is sent to the system that a car is waiting. They are reliable, widely used, and form an important part of many intelligent traffic control systems.
 
-2. ultrasoonsensors 
+2. ultrasoonsensors
+Ultrasonic sensors are not really commomly used in traffic light systems to detect the presence and distance of vehicles. They work by sending out high-frequency sound waves and measuring the time it takes for the echo to return after bouncing off an object, such as a car. Based on the time it takes for the sound to get back, the system can calculate how far away the object is. In traffic light systems, ultrasonic sensors are often mounted above or beside the road to monitor traffic flow without the need need to be instaled in the pavement. The data collected is sent to a microcontroller, which can then adjust the traffic lights in real time, for example by extending a green light when vehicles are detected or switching signals when no traffic is present. Ultrasonic sensors are relatively low-cost, easy to install, and well-suited for prototypes and smart traffic systems.
+
 3. camera detection 
 4. laser and photoresistor (LDR)
  
