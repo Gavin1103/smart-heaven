@@ -124,4 +124,20 @@ impl<'d> Hx711<'d> {
         if (value & 0x800000) != 0 { value |= !0xffffff; }
         Ok(value)
     }
+
+    pub async fn read_weight(&mut self) -> Result<f32> {
+        // These are the numbers we just calculated
+        const OFFSET: f32 = -798915.0;
+        const SCALE: f32 = 2.932;
+
+        match self.read().await {
+            Ok(raw) => {
+                // Your bridge pulls more negative as weight is added
+                // So we take the difference and get the absolute value
+                let diff = (raw as f32 - OFFSET).abs();
+                Ok(diff / SCALE)
+            }
+            Err(e) => Err(e),
+        }
+    }
 }
