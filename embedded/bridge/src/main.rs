@@ -80,7 +80,9 @@ async fn run_bridge() -> Result<()> {
         PinDriver::input(peripherals.pins.gpio39.downgrade_input())?,
     );
 
-    let reed = ReedSensor::new(PinDriver::input(peripherals.pins.gpio40.downgrade_input())?);
+    let mut reed_pin = PinDriver::input(peripherals.pins.gpio40.downgrade_input())?;
+    reed_pin.set_pull(Pull::Up)?;
+    let reed = ReedSensor::new(reed_pin);
 
     let mut obs_pin = PinDriver::input(peripherals.pins.gpio11.downgrade())?; // Changed downgrade_input() to downgrade()
     obs_pin.set_pull(esp_idf_hal::gpio::Pull::Up)?;

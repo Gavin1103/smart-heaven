@@ -71,9 +71,17 @@ pub async fn sensor_task(
     const CAR_THRESHOLD: f32 = 90.0;
     const SCALE_FACTOR: f32 = 0.76;
 
+    let mut reed_samples: u8 = 0;
     loop {
         let obs_blocked = obstacle.is_blocked();
-        let reed_is_closed = reed.is_closed();
+        let current_reed = reed.is_closed();
+        if current_reed {
+            reed_samples = reed_samples.saturating_add(1);
+        } else {
+            reed_samples = 0;
+        }
+        let reed_is_closed = reed_samples >= 2;
+
         let mut boat_detected = false;
 
         if let Some(dist) = ds1.measure_distance_mm().await? {
@@ -154,22 +162,12 @@ pub async fn motion_task(
         }
 
         match state {
-            BridgeState::Startup | BridgeState::IdleClosed | BridgeState::BoatDetected(_) | 
-            BridgeState::WarningRoadTraffic(_) | BridgeState::WaterPrepRedGreen(_) |
-            BridgeState::WaitBridgeClear(_) |
-            BridgeState::Open(_) | BridgeState::ClosingCheckClearance(_) | BridgeState::Fault(_) => {
-                stepper.stop()?;
-                barriers.stop()?;
-            }
             BridgeState::Homing(_) => {
                 stepper.apply_step(&STEP_SEQUENCE[seq_idx])?;
                 seq_idx = if seq_idx == 0 { 7 } else { seq_idx - 1 };
                 let mut s = shared.sensors.lock().await;
                 s.stepper_pos -= 1;
                 barriers.stop()?;
-            }
-            BridgeState::LowerBarriers(_) => {
-                barriers.close()?;
             }
             BridgeState::Opening(_) => {
                 stepper.apply_step(&STEP_SEQUENCE[seq_idx])?;
@@ -185,8 +183,17 @@ pub async fn motion_task(
                 s.stepper_pos -= 1;
                 barriers.stop()?;
             }
+            BridgeState::LowerBarriers(_) => {
+                stepper.stop()?;
+                barriers.close()?;
+            }
             BridgeState::RaiseBarriers(_) => {
+                stepper.stop()?;
                 barriers.open()?;
+            }
+            _ => {
+                stepper.stop()?;
+                barriers.stop()?;
             }
         }
 
@@ -315,7 +322,10 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
             }
 
             BridgeState::BoatDetected(start_time) => {
-                if start_time.elapsed() >= BOAT_DETECTION_CONFIRMATION {
+                if !sensors.boat_detected {
+                    info!("Boat disappeared, returning to Idle.");
+                    next_state = BridgeState::IdleClosed;
+                } else if start_time.elapsed() >= BOAT_DETECTION_CONFIRMATION {
                     next_state = BridgeState::WarningRoadTraffic(Instant::now());
                 }
             }

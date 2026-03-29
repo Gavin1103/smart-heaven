@@ -46,7 +46,7 @@ pub const FULL_ROTATION: i32 = 7096;
 // TODO calibrate following placeholder to actual bridge opening value.
 
 pub const ENCODER_FULL_ROTATION: i32 = 400; // Placeholder value for calibration
-pub const ENCODER_STALL_THRESHOLD: i32 = 10; // Max allowed deviation in encoder counts
+pub const ENCODER_STALL_THRESHOLD: i32 = 20; // Max allowed deviation in encoder counts
 
 pub const FLASH_TICK_MS: u64 = 250;
 pub const BARRIER_MOVE_DURATION: Duration = Duration::from_millis(200);
