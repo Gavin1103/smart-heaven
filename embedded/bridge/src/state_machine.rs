@@ -29,6 +29,7 @@ pub enum BridgeState {
     BoatDetected(Instant),
     WarningRoadTraffic(Instant),
     LowerBarriers(Instant),
+    WaitBridgeClear(Instant),
     WaterPrepRedGreen(Instant),
     Opening(Instant),
     Open(Instant),

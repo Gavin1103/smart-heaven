@@ -6,7 +6,7 @@ use embassy_time::{Duration, Instant, Timer};
 use log::{info, error};
 
 use crate::state_machine::{BridgeState, FaultReason};
-use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor};
+use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor, Hx711};
 use crate::encoder::Encoder;
 use crate::stepper::{StepperPins, STEP_SEQUENCE};
 use crate::servo_barrier::BarrierPair;
@@ -19,6 +19,7 @@ pub struct SharedSensors {
     pub boat_detected: bool,
     pub obstacle_detected: bool,
     pub reed_closed: bool,
+    pub car_detected: bool,
     pub encoder_pos: i32,
     pub stepper_pos: i32,
     pub encoder_sw_pressed: bool,
@@ -31,6 +32,7 @@ impl Default for SharedSensors {
             boat_detected: false,
             obstacle_detected: false,
             reed_closed: false,
+            car_detected: false,
             encoder_pos: 0,
             stepper_pos: 0,
             encoder_sw_pressed: false,
@@ -49,13 +51,31 @@ pub async fn sensor_task(
     mut obstacle: ObstacleSensor<'_>,
     mut ds1: DistanceSensor<'_, impl esp_idf_hal::gpio::Pin, impl esp_idf_hal::gpio::Pin>,
     mut ds2: DistanceSensor<'_, impl esp_idf_hal::gpio::Pin, impl esp_idf_hal::gpio::Pin>,
+    mut hx711: Hx711<'_>,
     shared: &SharedState,
 ) -> Result<()> {
+
+    let mut baseline: f32 = 0.0;
+    let mut samples = 0;
+    while samples < 30 {
+        if let Ok(val) = hx711.read().await {
+            if val != 0 && val != -1 && val != 8388607 {
+                baseline += val as f32;
+                samples += 1;
+            }
+        }
+        Timer::after(Duration::from_millis(10)).await;
+    }
+    baseline /= 30.0;
+    let mut car_counter = 0;
+    const CAR_THRESHOLD: f32 = 90.0;
+    const SCALE_FACTOR: f32 = 0.76;
+
     loop {
         let obs_blocked = obstacle.is_blocked();
         let reed_is_closed = reed.is_closed();
-
         let mut boat_detected = false;
+
         if let Some(dist) = ds1.measure_distance_mm().await? {
             if dist > 0 && dist < BOAT_DETECTION_DISTANCE_MM {
                 boat_detected = true;
@@ -69,11 +89,33 @@ pub async fn sensor_task(
             }
         }
 
+        let mut car_detected = false;
+        if let Ok(val) = hx711.read().await {
+            if val != 0 && val != -1 && val != 8388607 {
+                let current_raw = val as f32;
+                let diff = (current_raw - baseline).abs();
+                let grams = diff / SCALE_FACTOR;
+
+                if grams > CAR_THRESHOLD {
+                    car_counter += 1;
+                } else {
+                    car_counter = 0;
+                    // The Drift Killer: constantly pull baseline to current if empty
+                    baseline = (baseline * 0.8) + (current_raw * 0.2);
+                }
+
+                if car_counter >= 3 {
+                    car_detected = true;
+                }
+            }
+        }
+
         {
             let mut sensors = shared.sensors.lock().await;
             sensors.boat_detected = boat_detected;
             sensors.obstacle_detected = obs_blocked;
             sensors.reed_closed = reed_is_closed;
+            sensors.car_detected = car_detected;
             sensors.last_sensor_update = Instant::now();
         }
 
@@ -113,7 +155,8 @@ pub async fn motion_task(
 
         match state {
             BridgeState::Startup | BridgeState::IdleClosed | BridgeState::BoatDetected(_) | 
-            BridgeState::WarningRoadTraffic(_) | BridgeState::WaterPrepRedGreen(_) | 
+            BridgeState::WarningRoadTraffic(_) | BridgeState::WaterPrepRedGreen(_) |
+            BridgeState::WaitBridgeClear(_) |
             BridgeState::Open(_) | BridgeState::ClosingCheckClearance(_) | BridgeState::Fault(_) => {
                 stepper.stop()?;
                 barriers.stop()?;
@@ -170,7 +213,8 @@ pub async fn light_task(
             BridgeState::Startup | BridgeState::IdleClosed | BridgeState::BoatDetected(_) => {
                 lights.set_idle()?;
             }
-            BridgeState::Homing(_) | BridgeState::WarningRoadTraffic(_) | BridgeState::LowerBarriers(_) | 
+            BridgeState::Homing(_) | BridgeState::WarningRoadTraffic(_) | BridgeState::LowerBarriers(_) |
+            BridgeState::WaitBridgeClear(_) |
             BridgeState::Opening(_) | BridgeState::ClosingCheckClearance(_) | BridgeState::Closing(_) | 
             BridgeState::RaiseBarriers(_) => {
                 lights.set_warning(should_be_on)?;
@@ -199,7 +243,7 @@ pub async fn buzzer_task(
         let should_be_on = (Instant::now().as_millis() / FLASH_TICK_MS) % 2 == 0;
 
         match state {
-            BridgeState::WarningRoadTraffic(_) => {
+            BridgeState::WarningRoadTraffic(_) | BridgeState::LowerBarriers(_) | BridgeState::WaitBridgeClear(_) => {
                 buzzer.set_on(should_be_on)?;
             }
             BridgeState::Fault(_) => {
@@ -285,8 +329,19 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
 
             BridgeState::LowerBarriers(start_time) => {
                 if start_time.elapsed() >= BARRIER_MOVE_DURATION {
-                    info!("Barriers closed. Preparing water lights.");
+                    info!("Barriers closed. Checking for cars on bridge...");
+                    next_state = BridgeState::WaitBridgeClear(Instant::now());
+                }
+            }
+
+            BridgeState::WaitBridgeClear(start_time) => {
+                if !sensors.car_detected {
+                    info!("Bridge clear! Preparing water lights.");
                     next_state = BridgeState::WaterPrepRedGreen(Instant::now());
+                } else if start_time.elapsed() >= Duration::from_secs(30) {
+                    // Fail-safe: If a car is stuck for 30s, go to fault
+                    error!("Bridge blocked by weight for too long!");
+                    next_state = BridgeState::Fault(FaultReason::SafetyCheckFailed);
                 }
             }
 

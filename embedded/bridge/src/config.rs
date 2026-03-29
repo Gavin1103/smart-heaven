@@ -42,6 +42,9 @@ pub const HX711_DATA_PIN: u32 = 41;
 pub const HX711_SCLK_PIN: u32 = 42;
 
 pub const FULL_ROTATION: i32 = 7096;
+
+// TODO calibrate following placeholder to actual bridge opening value.
+
 pub const ENCODER_FULL_ROTATION: i32 = 400; // Placeholder value for calibration
 pub const ENCODER_STALL_THRESHOLD: i32 = 10; // Max allowed deviation in encoder counts
 

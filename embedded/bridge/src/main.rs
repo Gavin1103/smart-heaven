@@ -147,7 +147,7 @@ async fn run_bridge() -> Result<()> {
 
     // --- LAUNCH TASKS ---
     let (res_s, res_m, res_l, res_b, res_c) = join!(
-        sensor_task(reed, obstacle, distance_sensor1, distance_sensor2, &shared),
+        sensor_task(reed, obstacle, distance_sensor1, distance_sensor2, hx711, &shared),
         motion_task(stepper, barriers, encoder, &shared),
         light_task(lights, &shared),
         buzzer_task(buzzer, &shared),
