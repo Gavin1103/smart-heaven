@@ -27,7 +27,7 @@ Examples of SQL statements and functions that are commonly used in queries inclu
 
 Data in relational databases can be stored, retrieved, and modified. These functions are performed through an RDBMS (Relational Database Management System).
 
-### 2.1 What does such a table look like?
+### 2.1 how does such table look like?
 
 For example, imagine that as a team we want to monitor when a traffic light should change from green to red. In a relational database, this information can be stored in a table with structured columns. For example, each row represents one traffic light event. The id column is the unique key, the traffic_light_id identifies the device, the current_color shows the current state, the next_color shows the upcoming state, and change_time indicates when the change will happen.
 
@@ -41,12 +41,101 @@ For example, imagine that as a team we want to monitor when a traffic light shou
 
 This structure makes it easy to store, retrieve, and analyse timing data for smart city traffic control systems.
 
-## 2.2 voordelen en nadelen van rationele databases
+## 2.2 Advantages and disadvantages of relational databases
+Relational databases are widely used because they store data in structured tables, which makes data easy to organize, manage, and retrieve. They ensure high data accuracy and integrity through keys, constraints, and ACID transactions, which keep data consistent even during system failures. They also provide strong security features, support complex SQL queries, and include backup and recovery options to protect data. In addition, normalization reduces redundancy, and performance optimization techniques help systems handle large datasets efficiently. 
+
+However, relational databases also have some limitations. They use a fixed schema, which makes changes difficult when requirements evolve. Performance can decrease with very large datasets or complex joins, and scaling across multiple servers can be challenging. Designing and maintaining relational databases can also be complex and costly, especially for large systems. Furthermore, they are less suitable for unstructured data and real-time analytics, and concurrency control may slow performance when many users access the database at the same time. (GeeksforGeeks, 2025)
+
+## 2.3 funcional requirment
+
+Functional requirements describe what the system must do. 
+
+The system consists of smart tiles with an ESP32 microcontroller that collect and send city infrastructure data (for example traffic lights and bridges) to a backend database. The system must also allow operators to manually control infrastructure using a dashboard interface.
+
+The functional requirements are:
+1. Data collection
+
+The ESP32 must collect status data from infrastructure components such as traffic lights and bridges.
+Each tile must send sensor data to the backend system.
+The system must log timestamps together with each event.
+
+2. Data storage
+
+The backend must store all received infrastructure data in a structured database.
+Historical data must remain available for later analysis.
+
+3. Real-time monitoring
+
+The system must display current infrastructure status on a dashboard.
+Operators must be able to see which traffic lights are active.
+Operators must be able to see whether a bridge is open or closed.
+
+4. Manual control
+
+Authorized users must be able to change infrastructure states manually via the dashboard.
+The system must send control commands from the dashboard to the ESP32 devices.
+Changes must be logged in the database.
+
+5. Device identification
+
+Each smart tile must have a unique ID.
+The backend must recognize which tile sends which data.
+
+6. Communication
+
+ESP32 devices must communicate with the backend through Wi-Fi or another network connection.
+The backend must confirm receipt of data packets.
+## 2.4 Non-Functional Requirements
+
+Non-functional requirements describe how well the system must perform.(Masters, 2020) 
+
+These requirements are important for selecting the correct database and backend architecture.
+
+1. Performance
+
+The system must process incoming data with minimal delay.
+Status updates should appear on the dashboard in near real time.
+
+2. Scalability
+
+The system must support many tiles distributed across the city.
+The database must handle large volumes of incoming sensor data.
+
+3. Reliability
+
+The system must continue operating even if some tiles temporarily disconnect.
+Data loss must be minimized during transmission.
+
+4. Security
+
+Only authorized users may control infrastructure components.
+Communication between ESP32 devices and backend must be secured.
+Stored infrastructure data must be protected from unauthorized access.
+
+5. Compatibility
+
+The backend must support integration with a web dashboard.
+The system must support communication with embedded ESP32 hardware.
+## 2.4 Project Constraints
+
+There are also some technical limits that influence the system design.
+The system uses ESP32 microcontrollers, so the solution must support embedded devices. The tiles communicate wirelessly with the backend system. The system must support real-time monitoring through a dashboard. It must also store structured data such as device IDs, timestamps, and infrastructure status changes.
+
+These constraints help decide which database is the best choice for the project.
+
+# 3 Comparison of Relational Databases
+
+In this chapter, several relational databases are described and compared. The goal is to decide which relational database is the most suitable for the smart city tile system with ESP32 devices and a monitoring dashboard.
 
 
 
-## .. sources
+# 4. sources
 1. Wat is een relationele database? (z.d.). https://www.oracle.com/nl/database/what-is-a-relational-database/
 
+2. GeeksforGeeks. (2025, 23 juli). RDBMS Benefits and Limitations. GeeksforGeeks. http://geeksforgeeks.org/dbms/rdbms-benefits-and-limitations/
+
+3. Staff, R. (2024, 12 juli). What are Functional Requirements? Requirements.com. https://requirements.com/Content/What-is/what-are-functional-requirements
+
+4. Masters, M. (2020, 20 september). What are Non Functional Requirements? Requirements.com. https://requirements.com/Content/What-is/what-are-non-functional-requirements
 
 
