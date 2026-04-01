@@ -123,7 +123,7 @@ async fn run_bridge() -> Result<()> {
             crate::servo_barrier::BarrierCalibration::new(500, 1300),
         ),
     );
-    
+
     let hx711 = crate::sensors::Hx711::new(
         PinDriver::input(peripherals.pins.gpio41.downgrade_input())?,
         PinDriver::output(peripherals.pins.gpio42.downgrade_output())?,
