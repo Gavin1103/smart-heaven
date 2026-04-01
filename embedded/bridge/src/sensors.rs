@@ -2,21 +2,15 @@ use esp_idf_hal::gpio::*;
 use embassy_time::{Duration, Instant, Timer};
 use anyhow::Result;
 
-pub struct DistanceSensor<'d, TTrig, TEcho>
-where
-    TTrig: Pin,
-    TEcho: Pin,
+pub struct DistanceSensor<'d>
 {
-    trig: PinDriver<'d, TTrig, Output>,
-    echo: PinDriver<'d, TEcho, Input>,
+    trig: PinDriver<'d, AnyIOPin, Output>,
+    echo: PinDriver<'d, AnyIOPin, Input>,
 }
 
-impl<'d, TTrig, TEcho> DistanceSensor<'d, TTrig, TEcho>
-where
-    TTrig: Pin,
-    TEcho: Pin,
+impl<'d> DistanceSensor<'d>
 {
-    pub fn new(trig: PinDriver<'d, TTrig, Output>, echo: PinDriver<'d, TEcho, Input>) -> Self {
+    pub fn new(trig: PinDriver<'d, AnyIOPin, Output>, echo: PinDriver<'d, AnyIOPin, Input>) -> Self {
         Self { trig, echo }
     }
 
@@ -62,11 +56,12 @@ impl<'d> ObstacleSensor<'d> {
 }
 
 pub struct ReedSensor<'d> {
-    pin: PinDriver<'d, AnyInputPin, Input>,
+    pin: PinDriver<'d, AnyIOPin, Input>,
 }
 
+
 impl<'d> ReedSensor<'d> {
-    pub fn new(pin: PinDriver<'d, AnyInputPin, Input>) -> Self {
+    pub fn new(pin: PinDriver<'d, AnyIOPin, Input>) -> Self {
         Self { pin }
     }
 

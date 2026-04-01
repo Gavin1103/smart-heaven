@@ -12,9 +12,7 @@ mod hardware_test;
 mod tasks;
 
 use anyhow::Result;
-use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::mutex::Mutex;
-use embassy_time::{Duration, Instant, Timer};
 use esp_idf_hal::ledc::*;
 use esp_idf_hal::prelude::*;
 use esp_idf_hal::gpio::*;
@@ -24,9 +22,8 @@ use esp_idf_hal::ledc::config::TimerConfig;
 use log::info;
 use futures::join;
 
-use crate::config::*;
-use crate::state_machine::{BridgeState, FaultReason};
-use crate::stepper::{StepperPins, STEP_SEQUENCE};
+use crate::state_machine::BridgeState;
+use crate::stepper::StepperPins;
 use crate::servo_barrier::ServoBarrier;
 use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor};
 use crate::lights::TrafficLights;
@@ -71,16 +68,16 @@ async fn run_bridge() -> Result<()> {
     let lights = TrafficLights::new(shift_reg);
 
     let distance_sensor1 = DistanceSensor::new(
-        PinDriver::output(peripherals.pins.gpio21.downgrade_output())?,
-        PinDriver::input(peripherals.pins.gpio4.downgrade_input())?,
+        PinDriver::output(peripherals.pins.gpio21.downgrade())?,
+        PinDriver::input(peripherals.pins.gpio4.downgrade())?,
     );
 
     let distance_sensor2 = DistanceSensor::new(
-        PinDriver::output(peripherals.pins.gpio38.downgrade_output())?,
-        PinDriver::input(peripherals.pins.gpio39.downgrade_input())?,
+        PinDriver::output(peripherals.pins.gpio38.downgrade())?,
+        PinDriver::input(peripherals.pins.gpio39.downgrade())?,
     );
 
-    let mut reed_pin = PinDriver::input(peripherals.pins.gpio40.downgrade_input())?;
+    let mut reed_pin = PinDriver::input(peripherals.pins.gpio40.downgrade())?;
     reed_pin.set_pull(Pull::Up)?;
     let reed = ReedSensor::new(reed_pin);
 

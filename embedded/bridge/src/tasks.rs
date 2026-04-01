@@ -1,5 +1,4 @@
 use anyhow::Result;
-use esp_idf_hal::gpio::Pin;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::mutex::Mutex;
 use embassy_time::{Duration, Instant, Timer};
@@ -47,10 +46,10 @@ pub struct SharedState {
 }
 
 pub async fn sensor_task(
-    mut reed: ReedSensor<'_>,
-    mut obstacle: ObstacleSensor<'_>,
-    mut ds1: DistanceSensor<'_, impl esp_idf_hal::gpio::Pin, impl esp_idf_hal::gpio::Pin>,
-    mut ds2: DistanceSensor<'_, impl esp_idf_hal::gpio::Pin, impl esp_idf_hal::gpio::Pin>,
+    reed: ReedSensor<'_>,
+    obstacle: ObstacleSensor<'_>,
+    mut ds1: DistanceSensor<'_>,
+    mut ds2: DistanceSensor<'_>,
     mut hx711: Hx711<'_>,
     shared: &SharedState,
 ) -> Result<()> {

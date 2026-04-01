@@ -1,5 +1,4 @@
 use crate::stepper::StepperPins;
-use crate::servo_barrier::ServoBarrier;
 use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor, Hx711};
 use crate::lights::{TrafficLights, ROAD_RED, ROAD_GREEN, ROAD_WARNING, BOAT_RED, BOAT_GREEN};
 use crate::buzzer::Buzzer;
@@ -30,8 +29,8 @@ async fn wait_for_user(encoder: &mut Encoder<'_>, prompt: &str) -> Result<()> {
 pub async fn run_hardware_tests(
     mut stepper: StepperPins<'static>,
     mut barriers: crate::servo_barrier::BarrierPair<'static>,
-    mut sensor1: DistanceSensor<'static, impl esp_idf_hal::gpio::Pin, impl esp_idf_hal::gpio::Pin>,
-    mut sensor2: DistanceSensor<'static, impl esp_idf_hal::gpio::Pin, impl esp_idf_hal::gpio::Pin>,
+    mut sensor1: DistanceSensor<'static>,
+    mut sensor2: DistanceSensor<'static>,
     reed: ReedSensor<'static>,
     obstacle: ObstacleSensor<'static>,
     mut encoder: Encoder<'static>,
@@ -47,37 +46,52 @@ pub async fn run_hardware_tests(
     Timer::after_millis(500).await;
     buzzer.set_on(false)?;
 
-    wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
-    lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
-    lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
-    lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
-    lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
-    lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
-    lights.set_state(0)?; // Turn off
+    // wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
+    // lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
+    // lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
+    // lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
+    // lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
+    // lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
+    // lights.set_state(0)?; // Turn off
+    //
+    // // --- PHASE 2: ACTUATORS (POWER SAFE) ---
+    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open, close, then power off)").await?;
+    // barriers.left.open()?;
+    // Timer::after_secs(1).await;
+    // barriers.left.close()?;
+    // Timer::after_secs(1).await;
+    // barriers.left.stop()?; // Isolate power
+    //
+    // wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open, close, then power off)").await?;
+    // barriers.right.open()?;
+    // Timer::after_secs(1).await;
+    // barriers.right.close()?;
+    // Timer::after_secs(1).await;
+    // barriers.right.stop()?; // Isolate power
 
-    // --- PHASE 2: ACTUATORS (POWER SAFE) ---
-    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open, close, then power off)").await?;
-    barriers.left.open()?;
-    Timer::after_secs(1).await;
-    barriers.left.close()?;
-    Timer::after_secs(1).await;
-    barriers.left.stop()?; // Isolate power
-
-    wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open, close, then power off)").await?;
-    barriers.right.open()?;
-    Timer::after_secs(1).await;
-    barriers.right.close()?;
-    Timer::after_secs(1).await;
-    barriers.right.stop()?; // Isolate power
-
-    wait_for_user(&mut encoder, "TEST 5: Stepper Motor (Will rotate briefly)").await?;
+    wait_for_user(&mut encoder, "TEST 5: Stepper Motor (Will open, then close)").await?;
     barriers.stop()?; // Double check servos are off
-    for _ in 0..100 {
+
+    let loops = 800; // Tune this value for the desired opening range
+
+    info!("  Opening bridge...b");
+    for _ in 0..loops {
+        for step in crate::stepper::STEP_SEQUENCE.iter().rev() {
+            stepper.apply_step(step)?;
+            Timer::after_millis(5).await;
+        }
+    }
+
+    Timer::after_secs(1).await;
+
+    info!("  Closing bridge...");
+    for _ in 0..loops {
         for step in crate::stepper::STEP_SEQUENCE.iter() {
             stepper.apply_step(step)?;
             Timer::after_millis(5).await;
         }
     }
+
     stepper.stop()?; // Isolate power
 
     wait_for_user(&mut encoder, "TEST 6: Ultrasonic Sensor 1 (East) - Press button to STOP").await?;
