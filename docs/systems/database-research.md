@@ -1,16 +1,16 @@
 # relational database
 
 ## 1. Introduction
-This research is intended to determine which type of database is most suitable for this project. Different relational databases will be analysed in order to reach a conclusion about which relational database fits the project best.
+    This research is intended to determine which type of database is most suitable for this project. Different relational databases will be analysed in order to reach a conclusion about which relational database fits the project best.
 
-The selection will be based on both functional and non-functional requirements, such as what data needs to be stored, how the data will be logged, and how fast the database needs to be. In addition, the requirements of the mayor will also be considered, for example whether the database needs to be connected to a front-end application.
+    The selection will be based on both functional and non-functional requirements, such as what data needs to be stored, how the data will be logged, and how fast the database needs to be. In addition, the requirements of the mayor will also be considered, for example whether the database needs to be connected to a front-end application.
 
 ![relationele DB](../assets/denzel/reldb.png)
 (image 1: relational databse options)
 
-## 2. What relational database are there?
+## 2. What is a relational database?
 
-A relational database is a type of database in which data points are stored and accessed in relation to each other. Relational databases are based on the relational model and provide a structured way to represent data in tables. In a relational database, each row in a table represents a record with a unique ID, which is also called a key. The columns in the table contain attributes of the data, and each record usually has a value for each attribute. This makes it easier to identify relationships between different data points. (What is a Relational Database?, n.d.)
+A relational database is a collection of information that organizes data in predefined relationships where data is stored in one or more tables (or "relations") of columns and rows, making it easy to see and understand how different data structures relate to each other. Relationships are a logical connection between different tables, established on the basis of interaction among these tables. (What is a Relational Database?, n.d.)
 
 Examples of relational databases include PostgreSQL, MySQL, MariaDB, Microsoft SQL Server, Oracle, and SQLite. these type of databases will be discussed in later chapter. Relational databases retrieve information using SQL queries. SQL (Structured Query Language) is used to store, retrieve, update, and manage data in relational database systems.
 
@@ -32,7 +32,33 @@ Data in relational databases can be stored, retrieved, and modified. These funct
 
 ### 2.1 How does such table look like?
 
-For example, imagine that as a team we want to monitor when a traffic light should change from green to red. In a relational database, this information can be stored in a table with structured columns. For example, each row represents one traffic light event. The id column is the unique key, the traffic_light_id identifies the device, the current_color shows the current state, the next_color shows the upcoming state, and change_time indicates when the change will happen.
+Think of the relational database as a collection of spreadsheet files that help businesses organize, manage, and relate data. In the relational database model, each “spreadsheet” is a table that stores information, represented as columns (attributes) and rows (records or tuples). 
+
+Attributes (columns) specify a data type, and each record (or row) contains the value of that specific data type. All tables in a relational database have an attribute known as the primary key, which is a unique identifier of a row, and each row can be used to create a relationship between different tables using a foreign key—a reference to a primary key of another existing table.
+Say we have a trafic light system:
+
+The TrafficLight table contains data about each traffic light device:
+
+TrafficLight ID (primary key)
+Location
+Current color
+Next color
+
+In the TrafficLight table, the TrafficLight ID is the primary key that uniquely identifies each traffic light in the relational database. No other traffic light has the same ID.
+
+The TrafficLightEvent table contains status change information about traffic lights:
+
+Event ID (primary key)
+TrafficLight ID (foreign key)
+Current color
+Next color
+Change time
+
+Here, the primary key that identifies a specific event is the Event ID. The system connects a traffic light to its status change events by using a foreign key that links the TrafficLight ID from the TrafficLight table.
+
+The two tables are now related based on the shared TrafficLight ID, which means you can query both tables together to monitor infrastructure behavior. For example, a city operator could generate a report showing when a specific traffic light changed color during the day or detect unusual timing patterns in traffic light activity.
+
+This structure makes it possible to store and analyse infrastructure data from multiple smart tiles with ESP32 devices in a structured and reliable way. Because the relationships between the tables are predefined, the system can retrieve information efficiently using SQL queries. (What Is A Relational Database (RDBMS)? | Google Cloud, z.d.)
 
 
 | ID | current state | current_color | next color | Time |
@@ -40,16 +66,16 @@ For example, imagine that as a team we want to monitor when a traffic light shou
 | 1 | TL_01 | green | Red | 14:30|
 | 2 | TL_02 | green | Red | 14:30 |
 | 3 | TL_03 | Red | Green | 14:30 |
+
+## 2.2 Relational database management system (RDBMS) 
+Relatioan datavase managemant systems (RDBMS) is a program used to create, update, and manage relational databases. Some of the most well-known RDBMSs include MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, and Oracle Database.(What Is A Relational Database (RDBMS)? | Google Cloud, z.d.)
     
-
-This structure makes it easy to store, retrieve, and analyse timing data for smart city traffic control systems.
-
-## 2.2 Advantages and disadvantages of relational databases
-Relational databases are widely used because they store data in structured tables, which makes data easy to organize, manage, and retrieve. They ensure high data accuracy and integrity through keys, constraints, and ACID transactions, which keep data consistent even during system failures. They also provide strong security features, support complex SQL queries, and include backup and recovery options to protect data. In addition, normalization reduces redundancy, and performance optimization techniques help systems handle large datasets efficiently. 
+## 2.3 Advantages and disadvantages of relational databases
+Relational databases are flexible because tables and relationships can be added, updated, or removed without changing the whole system. They support ACID n(Atomicity, Consistency, Isolation, Durability) properties, which ensure data remains correct even if errors occur. SQL makes it easy to perform complex queries, and multiple users can access the database at the same time. They also include role-based security to control access and use normalization to reduce duplicate data and improve data integrity. (What Is A Relational Database (RDBMS)? | Google Cloud, z.d.)
 
 However, relational databases also have some limitations. They use a fixed schema, which makes changes difficult when requirements evolve. Performance can decrease with very large datasets or complex joins, and scaling across multiple servers can be challenging. Designing and maintaining relational databases can also be complex and costly, especially for large systems. Furthermore, they are less suitable for unstructured data and real-time analytics, and concurrency control may slow performance when many users access the database at the same time. (GeeksforGeeks, 2025)
 
-## 2.3 funcional requirment
+## 2.4 funcional requirment
 
 Functional requirements describe what the system must do. 
 
@@ -88,7 +114,7 @@ The backend must recognize which tile sends which data.
 
 ESP32 devices must communicate with the backend through Wi-Fi or another network connection.
 The backend must confirm receipt of data packets.
-## 2.4 Non-Functional Requirements
+## 2.5 Non-Functional Requirements
 
 Non-functional requirements describe how well the system must perform.(Masters, 2020) 
 
@@ -119,7 +145,11 @@ Stored infrastructure data must be protected from unauthorized access.
 
 The backend must support integration with a web dashboard.
 The system must support communication with embedded ESP32 hardware.
-## 2.5 Project Constraints
+
+6. cost
+
+the system must be free to use.
+## 2.6 Project Constraints
 
 There are also some technical limits that influence the system design.
 The system uses ESP32 microcontrollers, so the solution must support embedded devices. The tiles communicate wirelessly with the backend system. The system must support real-time monitoring through a dashboard. It must also store structured data such as device IDs, timestamps, and infrastructure status changes.
@@ -163,19 +193,41 @@ SQLite is a lightweight relational database that runs locally inside application
 
 However, SQLite is designed for small systems with limited users. It does not support many simultaneous connections, which makes it less suitable for projects with multiple ESP32 devices sending data at the same time. (About SQLite, z.d.)
 
+## 3.6 6 Comparison Based on Functional and Non-Functional Requirements
+
+To select the most suitable relational database for the smart city tile system, the databases were compared using the functional and non-functional requirements defined earlier.
+
+### Functional Requirements Comparison
+
+The database must store structured infrastructure data, support real-time monitoring, allow manual control logging, and handle multiple ESP32 devices sending data simultaneously.
+
+PostgreSQL supports structured sensor data storage, strong multi-user access, and reliable logging with timestamps and device IDs. It also works well with dashboard integrations.
+
+MySQL supports structured data storage and real-time monitoring but has fewer advanced features for handling complex infrastructure data compared to PostgreSQL.
+
+MariaDB performs similarly to MySQL and supports multiple device connections, but it provides fewer advanced analytical capabilities.
+
+Microsoft SQL Server supports all functional requirements but requires a license, which conflicts with the project constraint that the system must be free to use.
+
+SQLite does not support many simultaneous connections and is therefore not suitable for multiple ESP32 devices sending data at the same time.
+
+### Non-Functional Requirements Comparison
+
+The system must be scalable, reliable, secure, compatible with ESP32 devices, and free to use.
+
+PostgreSQL provides strong scalability and reliability. It supports multiple simultaneous connections and includes advanced security features. It is also open source, which meets the cost requirement.
+
+MySQL offers good performance and compatibility with web dashboards, but it is slightly less scalable than PostgreSQL for complex systems.
+
+MariaDB provides good performance and open-source availability, making it suitable for medium-scale infrastructure monitoring systems.
+
+Microsoft SQL Server offers high performance and security but does not meet the cost requirement because it requires licensing.
+
+SQLite is lightweight and free but does not meet scalability and multi-user requirements.
+
 # 4. Conclusion
 
-| Database   | Open source | Multi-user support | Suitable for project |
-|------------|-------------|--------------------|----------------------|
-| PostgreSQL | Yes         | Yes                | Very suitable        |
-| MySQL      | Yes         | Yes                | Suitable             |
-| MariaDB    | Yes         | Yes                | Suitable             |
-| SQL Server | No          | Yes                | Less suitable        |
-| SQLite     | Yes         | Limited            | Not suitable         |
-
-Also Based on the project requirements, PostgreSQL is the most suitable relational database. The system must store structured infrastructure data from many ESP32 tiles, support real-time monitoring through a dashboard, and allow secure multi-user access.
-
-PostgreSQL offers strong scalability, reliability, and support for complex queries. It is also open source and works well with backend applications. Therefore, PostgreSQL is selected as the relational database for this project.
+Based on the functional and non-functional requirements, PostgreSQL is the most suitable relational database for this project. The system must handle multiple ESP32 devices, support real-time monitoring through a dashboard, store structured infrastructure data, and remain scalable for future expansion. PostgreSQL meets all these requirements while also being open source and reliable. Therefore, PostgreSQL is selected as the database solution for this smart city infrastructure system.
 
 
 
@@ -197,3 +249,5 @@ PostgreSQL offers strong scalability, reliability, and support for complex queri
 8. MashaMSFT. (z.d.). SQL Server Technical Documentation - SQL Server. Microsoft Learn. https://learn.microsoft.com/en-us/sql/sql-server/?view=sql-server-ver17
 
 9. About SQLite. (z.d.). https://www.sqlite.org/about.html
+
+10. What is a relational database (RDBMS)? | Google Cloud. (z.d.). Google Cloud. https://cloud.google.com/learn/what-is-a-relational-database
