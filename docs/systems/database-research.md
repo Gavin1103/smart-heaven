@@ -119,7 +119,7 @@ Stored infrastructure data must be protected from unauthorized access.
 
 The backend must support integration with a web dashboard.
 The system must support communication with embedded ESP32 hardware.
-## 2.4 Project Constraints
+## 2.5 Project Constraints
 
 There are also some technical limits that influence the system design.
 The system uses ESP32 microcontrollers, so the solution must support embedded devices. The tiles communicate wirelessly with the backend system. The system must support real-time monitoring through a dashboard. It must also store structured data such as device IDs, timestamps, and infrastructure status changes.
@@ -164,6 +164,14 @@ SQLite is a lightweight relational database that runs locally inside application
 However, SQLite is designed for small systems with limited users. It does not support many simultaneous connections, which makes it less suitable for projects with multiple ESP32 devices sending data at the same time. (About SQLite, z.d.)
 
 # 4. Conclusion
+
+| Database   | Open source | Multi-user support | Suitable for project |
+|------------|-------------|--------------------|----------------------|
+| PostgreSQL | Yes         | Yes                | Very suitable        |
+| MySQL      | Yes         | Yes                | Suitable             |
+| MariaDB    | Yes         | Yes                | Suitable             |
+| SQL Server | No          | Yes                | Less suitable        |
+| SQLite     | Yes         | Limited            | Not suitable         |
 
 Also Based on the project requirements, PostgreSQL is the most suitable relational database. The system must store structured infrastructure data from many ESP32 tiles, support real-time monitoring through a dashboard, and allow secure multi-user access.
 
