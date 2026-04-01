@@ -5,6 +5,9 @@ This research is intended to determine which type of database is most suitable f
 
 The selection will be based on both functional and non-functional requirements, such as what data needs to be stored, how the data will be logged, and how fast the database needs to be. In addition, the requirements of the mayor will also be considered, for example whether the database needs to be connected to a front-end application.
 
+![relationele DB](../assets/denzel/reldb.png)
+(image 1: relational databse options)
+
 ## 2. What relational database are there?
 
 A relational database is a type of database in which data points are stored and accessed in relation to each other. Relational databases are based on the relational model and provide a structured way to represent data in tables. In a relational database, each row in a table represents a record with a unique ID, which is also called a key. The columns in the table contain attributes of the data, and each record usually has a value for each attribute. This makes it easier to identify relationships between different data points. (What is a Relational Database?, n.d.)
@@ -27,7 +30,7 @@ Examples of SQL statements and functions that are commonly used in queries inclu
 
 Data in relational databases can be stored, retrieved, and modified. These functions are performed through an RDBMS (Relational Database Management System).
 
-### 2.1 how does such table look like?
+### 2.1 How does such table look like?
 
 For example, imagine that as a team we want to monitor when a traffic light should change from green to red. In a relational database, this information can be stored in a table with structured columns. For example, each row represents one traffic light event. The id column is the unique key, the traffic_light_id identifies the device, the current_color shows the current state, the next_color shows the upcoming state, and change_time indicates when the change will happen.
 
@@ -127,6 +130,45 @@ These constraints help decide which database is the best choice for the project.
 
 In this chapter, several relational databases are described and compared. The goal is to decide which relational database is the most suitable for the smart city tile system with ESP32 devices and a monitoring dashboard.
 
+## 3.1 PostgreSQL
+
+PostgreSQL is an open-source relational database system that is known for reliability, scalability, and strong support for complex queries. It supports large datasets and multiple users at the same time. PostgreSQL also provides strong data integrity through ACID transactions and advanced security features.
+
+Because this project needs to store infrastructure data from many ESP32 tiles and support dashboard communication, PostgreSQL is a strong candidate. It is especially useful when working with structured data such as timestamps, device IDs, and status updates. (PostgreSQL: About, z.d.)
+
+
+## 3.2 MySQL
+
+MySQL is widely used in web applications and is known for good performance and easy integration with backend systems.
+
+MySQL is suitable for systems that require fast data processing and stable performance. It also supports multiple users and structured datasets. However, compared to PostgreSQL, it has fewer advanced features for complex queries and large-scale analytics.
+
+For this project, MySQL could be a good solution because it works well with dashboards and real-time applications.(Jackson, 2025)
+
+## 3.3 MariaDB
+
+MariaDB is a relational database that was developed as an improved version of MySQL. It is also open source and offers good performance and security. MariaDB is compatible with MySQL, which makes migration between the two systems easier.
+
+MariaDB is suitable for applications that require fast data processing and reliability. It can also handle multiple device connections at the same time, which is useful for ESP32-based systems.(MariaDB.org, 2019)
+
+## 3.4 Microsoft SQL Server
+
+Microsoft SQL Server is a database system developed by Microsoft. It provides strong performance, security, and integration with enterprise software systems.
+
+Although SQL Server is powerful, it requires licenses and is mainly used in large business environments. For smaller smart city projects or embedded systems, it may be less practical than open-source alternatives. (MashaMSFT, z.d.)
+
+## 3.5 SQLite
+
+SQLite is a lightweight relational database that runs locally inside applications. It does not require a server and is easy to set up.
+
+However, SQLite is designed for small systems with limited users. It does not support many simultaneous connections, which makes it less suitable for projects with multiple ESP32 devices sending data at the same time. (About SQLite, z.d.)
+
+# 4. Conclusion
+
+Also Based on the project requirements, PostgreSQL is the most suitable relational database. The system must store structured infrastructure data from many ESP32 tiles, support real-time monitoring through a dashboard, and allow secure multi-user access.
+
+PostgreSQL offers strong scalability, reliability, and support for complex queries. It is also open source and works well with backend applications. Therefore, PostgreSQL is selected as the relational database for this project.
+
 
 
 # 4. sources
@@ -138,4 +180,12 @@ In this chapter, several relational databases are described and compared. The go
 
 4. Masters, M. (2020, 20 september). What are Non Functional Requirements? Requirements.com. https://requirements.com/Content/What-is/what-are-non-functional-requirements
 
+5. PostgreSQL: about. (z.d.). The PostgreSQL Global Development Group. https://www.postgresql.org/about/
 
+6. Jackson, B. (2025, 1 oktober). Wat is MySQL? Een beginnersvriendelijke uitleg. Kinsta®. https://kinsta.com/nl/blog/wat-is-mysql/
+
+7. MariaDB.org. (2019, 13 november). MariaDB Foundation - MariaDB.org. https://mariadb.org/
+
+8. MashaMSFT. (z.d.). SQL Server Technical Documentation - SQL Server. Microsoft Learn. https://learn.microsoft.com/en-us/sql/sql-server/?view=sql-server-ver17
+
+9. About SQLite. (z.d.). https://www.sqlite.org/about.html
