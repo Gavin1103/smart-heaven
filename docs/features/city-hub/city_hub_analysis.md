@@ -8,29 +8,27 @@
 ---
 
 <!-- TOC -->
-
 * [Analysis: Standardizing the Modular "City Hub" Architecture](#analysis-standardizing-the-modular-city-hub-architecture)
-    * [Introduction](#introduction)
-        * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
-        * [1.2 Problem Statement: Legacy Integration and Hardware Fragility](#12-problem-statement-legacy-integration-and-hardware-fragility)
-    * [Chapter 1: Hardware Safety and Logic Level Interfacing Paradigms](#chapter-1-hardware-safety-and-logic-level-interfacing-paradigms)
-        * [2.1 Electrical Characteristics and Tolerance Analysis](#21-electrical-characteristics-and-tolerance-analysis)
-        * [2.2 Theoretical Foundations of Logic Level Shifting](#22-theoretical-foundations-of-logic-level-shifting)
-    * [Chapter 2: Communication Protocol Efficiency and Bus Scalability](#chapter-2-communication-protocol-efficiency-and-bus-scalability)
-        * [2.1 The Inter-Integrated Circuit (I²C) Addressing Framework](#21-the-inter-integrated-circuit-ic-addressing-framework)
-        * [2.2 Mitigating Address Conflicts in Modular Sensor Arrays](#22-mitigating-address-conflicts-in-modular-sensor-arrays)
-    * [Chapter 3: Unified Firmware Architecture and Multi-Language Integration](#chapter-3-unified-firmware-architecture-and-multi-language-integration)
-        * [3.1 Dual-Core Resource Allocation and Task Affinity](#31-dual-core-resource-allocation-and-task-affinity)
-        * [3.2 Rust and C++ Coexistence via FFI](#32-rust-and-c-coexistence-via-ffi)
-        * [3.3 Asynchronous Execution Runtimes: The Embassy Framework](#33-asynchronous-execution-runtimes-the-embassy-framework)
-    * [Chapter 4: Operational Reliability and Environmental Resilience](#chapter-4-operational-reliability-and-environmental-resilience)
-        * [4.1 Quantifying Reliability: MTBF for Urban Nodes](#41-quantifying-reliability-mtbf-for-urban-nodes)
-        * [4.2 Atmospheric Impact and Protective Methodologies](#42-atmospheric-impact-and-protective-methodologies)
-    * [Chapter 5: Economic Strategy and Technical Findings](#chapter-5-economic-strategy-and-technical-findings)
-        * [5.1 Cost-Benefit Analysis](#51-cost-benefit-analysis)
-        * [5.2 Summary of Technical Findings](#52-summary-of-technical-findings)
-    * [References](#references)
-
+  * [Introduction](#introduction)
+    * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
+    * [1.2 Problem Statement: Legacy Integration and Hardware Fragility](#12-problem-statement-legacy-integration-and-hardware-fragility)
+  * [Chapter 1: Hardware Safety and Logic Level Interfacing Paradigms](#chapter-1-hardware-safety-and-logic-level-interfacing-paradigms)
+    * [2.1 Electrical Characteristics and Tolerance Analysis](#21-electrical-characteristics-and-tolerance-analysis)
+    * [2.2 Theoretical Foundations of Logic Level Shifting](#22-theoretical-foundations-of-logic-level-shifting)
+  * [Chapter 2: Communication Protocol Efficiency and Bus Scalability](#chapter-2-communication-protocol-efficiency-and-bus-scalability)
+    * [2.1 The Inter-Integrated Circuit (I²C) Addressing Framework](#21-the-inter-integrated-circuit-ic-addressing-framework)
+    * [2.2 Mitigating Address Conflicts in Modular Sensor Arrays](#22-mitigating-address-conflicts-in-modular-sensor-arrays)
+  * [Chapter 3: Unified Firmware Architecture and Multi-Language Integration](#chapter-3-unified-firmware-architecture-and-multi-language-integration)
+    * [3.1 Dual-Core Resource Allocation and Task Affinity](#31-dual-core-resource-allocation-and-task-affinity)
+    * [3.2 Rust and C++ Coexistence via FFI](#32-rust-and-c-coexistence-via-ffi)
+    * [3.3 Asynchronous Execution Runtimes: The Embassy Framework](#33-asynchronous-execution-runtimes-the-embassy-framework)
+  * [Chapter 4: Operational Reliability and Environmental Resilience](#chapter-4-operational-reliability-and-environmental-resilience)
+    * [4.1 Quantifying Reliability: MTBF for Urban Nodes](#41-quantifying-reliability-mtbf-for-urban-nodes)
+    * [4.2 Atmospheric Impact and Protective Methodologies](#42-atmospheric-impact-and-protective-methodologies)
+  * [Chapter 5: Economic Strategy and Technical Findings](#chapter-5-economic-strategy-and-technical-findings)
+    * [5.1 Cost-Benefit Analysis](#51-cost-benefit-analysis)
+    * [5.2 Summary of Technical Findings](#52-summary-of-technical-findings)
+  * [References](#references)
 <!-- TOC -->
 
 ---
@@ -83,6 +81,25 @@ conservatively at $V_{DD}(max) = 3.6V$ yields an upper bound of approximately 3.
 
 **Table 1:** *Critical Electrical Boundaries of the ESP32-S3 (Espressif Systems, 2026).*
 
+To demonstrate these electrical constraints in a production scenario, the 'Bridge Expansion Module'—a key subsystem of
+the City Hub—is analyzed below. This module integrates various legacy 5V sensors and actuators. Because the ESP32-S3
+pins are not 5V tolerant, this specific payload defines the requirements for the logic level shifting layer discussed in
+Section 2.2.
+
+| Bridge Component  | Part Number     | Logic Voltage | Protocol      | ESP32-S3 Interface Strategy       |
+|-------------------|-----------------|---------------|---------------|-----------------------------------|
+| Ultrasonic Sensor | HC-SR04         | 5V            | Pulse (PWM)   | Active Shifting (Echo protection) |
+| Weight Sensor     | HX711           | 2.7V - 5.5V   | 2-Wire Serial | Direct 3.3V (VDD limited)         |
+| Rotary Encoder    | KY-040          | 3.3V - 5V     | Quadrature    | Pull-up to 3.3V                   |
+| Obstacle Sensor   | KY-032          | 3.3V - 5V     | Digital       | Active Shifting for 5V VCC        |
+| Actuators         | Servo / Stepper | 5V Logic      | PWM / Pulse   | 74HCT125 Buffering                |
+
+**Table 2:** *Bridge Payload Overview*
+
+**Note on Protocol Diversity:** The Bridge payload is unique because it avoids standard I2C for its primary functions,
+relying instead on timing-sensitive pulse signals (HC-SR04) and custom 2-wire serial (HX711). This justifies the use of
+a multichannel bidirectional level shifter (like the TXS0108E) rather than simple FET-based I2C shifters.
+
 ### 2.2 Theoretical Foundations of Logic Level Shifting
 
 The conversion between 5 V and 3.3 V logic families must be treated as a deliberate design layer.
@@ -112,7 +129,7 @@ higher-bandwidth workloads.
 | **Max Speed**   | Up to 800 kbit/s (on S3)       | Up to 80 MHz (on S3)                 |
 | **Scalability** | High (via Muxing/Addressing)   | Low (N devices require N SS pins)    |
 
-**Table 2:** *Technical Comparison of I²C and SPI (NXP Semiconductors, 2021; Espressif Systems, 2026).*
+**Table 3:** *Technical Comparison of I²C and SPI (NXP Semiconductors, 2021; Espressif Systems, 2026).*
 
 ### 2.1 The Inter-Integrated Circuit (I²C) Addressing Framework
 
@@ -142,6 +159,9 @@ ESP-IDF documents core affinity via `xTaskCreatePinnedToCore()`, defining core I
 Espressif Systems, 2026). This enables a protocol-application split where networking tasks do not starve sensor
 acquisition tasks.
 
+By pinning the high-precision bit-banging tasks for the HX711 (Weight) and HC-SR04 (Ultrasonic) to Core 1, the system
+ensures that the networking overhead on Core 0 does not introduce jitter into sensor measurements.
+
 ### 3.2 Rust and C++ Coexistence via FFI
 
 Rust interoperability with C/C++ is achieved by defining a stable external ABI boundary:
@@ -170,7 +190,7 @@ Mean Time Between Failures (MTBF) is the critical metric for repairable systems 
 | **Gas Sensors**       | 1.5 - 2 Years     | Chemical exhaustion / Poisoning   |
 | **Electrolytic Caps** | 3 - 5 Years       | Electrolyte evaporation           |
 
-**Table 3:** *Estimated Component Life-Cycle in Urban Environments (IBM, 2025).*
+**Table 4:** *Estimated Component Life-Cycle in Urban Environments (IBM, 2025).*
 
 ### 4.2 Atmospheric Impact and Protective Methodologies
 
@@ -186,12 +206,16 @@ To achieve decadal longevity, the architecture requires **Conformal Coating** (a
 
 The inclusion of protective hardware offers a significant Return on Investment (ROI) by avoiding field service calls.
 
-| Item                    | Unit Cost | Potential Failure Cost       | ROI     |
-|:------------------------|:----------|:-----------------------------|:--------|
-| **Logic Level Shifter** | $0.60     | $150.00 (Hub Replacement)    | 250:1   |
-| **Conformal Coating**   | $0.15     | $250.00 (Field Service Call) | 1,600:1 |
+| Item                    | Recommended Part Number      | Unit Cost | Source                        |
+|:------------------------|------------------------------|:----------|:------------------------------|
+| **Logic Level Shifter** | TI TXS0108E (8-channel)      | $0.48     | DigiKey / Mouser (April 2026) |
+| **Conformal Coating**   | MG Chemicals 422B (Silicone) | $0.12     | MG Chemicals / Octopart       |
 
-**Table 4:** *Economic Justification for Reliability Enhancements.*
+**Table 5:** *Economic Justification for Reliability Enhancements.*
+
+**Pricing Analysis Note:** The TXS0108E is selected specifically to support the Bridge Component Payload (Table 2). Its
+8-channel capacity allows a single chip to handle the disparate logic levels of the HC-SR04, KY-032, and Servo signals
+simultaneously, reducing the overall PCB footprint and BOM cost.
 
 ### 5.2 Summary of Technical Findings
 
@@ -236,3 +260,7 @@ deployment:
 - Texas Instruments. (2024, August). *CD74HCT125: Quadruple buffers*. https://www.ti.com/lit/gpn/CD74HCT125
 - Zestron. (2023, October 4). *Moisture Impact on Electronics: Risks &
   Solutions*. https://www.zestron.com/en/know-how/applications-analytic/moisture-on-assemblies
+- MG Chemicals. (2024, September). 422B Silicone Conformal Coating (Technical Data
+  Sheet). https://mgchemicals.com/downloads/tds/tds-422B-l.pdf
+- Texas Instruments. (2024, October). TXS0108E: 8-bit bidirectional voltage-level translator for open-drain and
+  push-pull applications. https://www.ti.com/lit/ds/symlink/txs0108e.pdf
