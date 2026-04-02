@@ -1,5 +1,46 @@
 # relational database
 
+<!-- TOC -->
+* [Analysis: Selecting a Relational Database for the Smart City Tile Backend](#analysis-selecting-a-relational-database-for-the-smart-city-tile-backend)
+  * [Introduction](#introduction)
+    * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
+    * [1.2 Problem Statement: Distributed Infrastructure Data Logging](#12-problem-statement-distributed-infrastructure-data-logging)
+    * [1.3 Central Research Question](#13-central-research-question)
+  * [Chapter 1: Functional Requirements of the Infrastructure Monitoring System](#chapter-1-functional-requirements-of-the-infrastructure-monitoring-system)
+    * [2.1 Data Collection from ESP32 Devices](#21-data-collection-from-esp32-devices)
+    * [2.2 Structured Storage of Infrastructure Events](#22-structured-storage-of-infrastructure-events)
+    * [2.3 Real-Time Dashboard Monitoring](#23-real-time-dashboard-monitoring)
+    * [2.4 Logging Manual Infrastructure Control Actions](#24-logging-manual-infrastructure-control-actions)
+    * [2.5 Device Identification and Communication Requirements](#25-device-identification-and-communication-requirements)
+    * [2.6 Sub-Conclusion: Need for Structured Multi-Device Logging Support](#26-sub-conclusion-need-for-structured-multi-device-logging-support)
+  * [Chapter 2: Non-Functional Requirements and Project Constraints](#chapter-2-non-functional-requirements-and-project-constraints)
+    * [3.1 Performance Requirements for Real-Time Monitoring](#31-performance-requirements-for-real-time-monitoring)
+    * [3.2 Scalability for City-Wide Smart Tile Deployment](#32-scalability-for-city-wide-smart-tile-deployment)
+    * [3.3 Reliability and Data Integrity Through ACID Compliance](#33-reliability-and-data-integrity-through-acid-compliance)
+    * [3.4 Security Requirements for Infrastructure Control Systems](#34-security-requirements-for-infrastructure-control-systems)
+    * [3.5 Compatibility with ESP32 Devices and Dashboard Integration](#35-compatibility-with-esp32-devices-and-dashboard-integration)
+    * [3.6 Cost Constraints and Open-Source Requirements](#36-cost-constraints-and-open-source-requirements)
+    * [3.7 Sub-Conclusion: Importance of Scalable and Secure Open-Source Solutions](#37-sub-conclusion-importance-of-scalable-and-secure-open-source-solutions)
+  * [Chapter 3: Comparison of Candidate Relational Database Management Systems](#chapter-3-comparison-of-candidate-relational-database-management-systems)
+    * [4.1 PostgreSQL](#41-postgresql)
+    * [4.2 MySQL](#42-mysql)
+    * [4.3 MariaDB](#43-mariadb)
+    * [4.4 Microsoft SQL Server](#44-microsoft-sql-server)
+    * [4.5 SQLite](#45-sqlite)
+    * [4.6 Sub-Conclusion: PostgreSQL as the Most Balanced Technical Candidate](#46-sub-conclusion-postgresql-as-the-most-balanced-technical-candidate)
+  * [Chapter 4: Advantages and Limitations of Relational Databases for Infrastructure Monitoring](#chapter-4-advantages-and-limitations-of-relational-databases-for-infrastructure-monitoring)
+    * [5.1 Structured Data Management and Normalization](#51-structured-data-management-and-normalization)
+    * [5.2 ACID Transactions and Data Integrity](#52-acid-transactions-and-data-integrity)
+    * [5.3 Multi-User Access and Security Control](#53-multi-user-access-and-security-control)
+    * [5.4 Limitations in Scalability and Schema Flexibility](#54-limitations-in-scalability-and-schema-flexibility)
+    * [5.5 Sub-Conclusion: Suitability of Relational Databases for Smart City Infrastructure Systems](#55-sub-conclusion-suitability-of-relational-databases-for-smart-city-infrastructure-systems)
+  * [Final Recommendation: The Most Viable Option (MVO)](#final-recommendation-the-most-viable-option-mvo)
+    * [Technical Justification Based on Functional Requirements](#technical-justification-based-on-functional-requirements)
+    * [Technical Justification Based on Non-Functional Requirements](#technical-justification-based-on-non-functional-requirements)
+    * [Selection of PostgreSQL as the Backend Database Solution](#selection-of-postgresql-as-the-backend-database-solution)
+  * [Source Contribution Mapping Document](#source-contribution-mapping-document)
+<!-- TOC -->
+
 ## 1. Introduction
     This research is intended to determine which type of database is most suitable for this project. Different relational databases will be analysed in order to reach a conclusion about which relational database fits the project best.
 
