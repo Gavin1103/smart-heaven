@@ -1,11 +1,10 @@
-# Smart Drawbridge Prototype Integration
+# Smart Drawbridge Prototype
 
 ## 1. Context of the Evidence
 
-This evidence represents the final realization phase of the Smart Drawbridge project for "Smart Heaven City." It
-demonstrates the transition from a breadboard concept to a fully functional physical prototype using an ESP32-S3
-microcontroller and the Rust (Embassy) asynchronous framework. The project bridges the gap between software
-state-machine logic and physical mechatronics, including 3D-printed components and high-density wiring.
+This evidence represents the final realization of the Smart Drawbridge prototype for Smart Heaven City. It shows that
+the bridge is a real physical prototype and that the embedded Rust software controls the bridge safely through sensing,
+motor control, and state-based logic.
 
 ## 2. Who Created the Evidence
 
@@ -15,62 +14,107 @@ state-machine logic and physical mechatronics, including 3D-printed components a
 
 ## 3. What is the Goal of the Evidence
 
-The goal is to prove that the bridge system is "Timing-Safe" and reliable under real-world conditions. Specifically,
-this evidence validates:
+The goal of this evidence is to show that the bridge prototype exists and functions as intended. It demonstrates that
+the system was built, tested, reviewed, and validated as a safe automated drawbridge prototype.
 
-- **Physical Integration:** That the 3D-printed deck and barriers operate without mechanical stalling.
-- **Safety Interlocks:** That the system correctly uses "Layered Trust" (weight sensors, IR beams, and encoders) to
-  prevent accidents.
-- **Power Management:** That the software successfully manages high-current actuators (servos and steppers) within the
-  500mA hardware limit through sequential activation.
+## 4. What Am I Watching in This Evidence?
 
-## 4. What am I Watching in this Evidence?
+<video src="../../assets/videos/rocco/bridge-video.mov" width="100%" controls></video>
 
-<video src="../../assets/bridge_prototype.mp4" width="100%" controls></video>
+In this video, the bridge prototype is shown performing its normal operating sequence:
 
-In the demonstration video, you are observing the following sequence of events:
+- **Startup and self-check:** The bridge initializes its sensors and peripherals.
+- **Homing:** The stepper motor moves the bridge until the reed sensor is triggered, establishing a zero-point.
+- **Boat Detection:** A boat (represented by an object in the video) is detected by the ultrasonic sensors.
+- **Warning Road Traffic:** The traffic lights switch to warning mode and the buzzer sounds.
+- **Lowering Barriers:** The servo motors move the barriers to the closed position.
+- **Opening the Bridge:** The stepper motor raises the drawbridge to its fully open state.
+- **Closing Sequence:** When the boat is no longer detected, the bridge automatically reverses the sequence to safely close and reopen road traffic.
 
-1. **Power-On Self-Test (POST):** The system performs an LED sweep via the SN74HC595 shift register and moves the servos
-   to "Home" to verify wiring integrity.
-2. **Homing Sequence:** The stepper motor moves the deck until the KY-025 magnetic reed switch confirms the bridge is in
-   the "Safe Closed" position.
-3. **Boat Detection & Safety Check:** An ultrasonic sensor detects an approaching vessel. Before opening, the system
-   checks the HX711 load cells to ensure the deck is clear of cars (>0kg blocks opening).
-4. **Opening Sequence:** The road barriers (servos) lower first, followed by the bridge deck (stepper) lifting once the
-   barrier limits are reached.
-5. **Re-open on Interruption:** During the closing phase, the KY-032 IR beam is intentionally broken, triggering an
-   immediate safety re-opening to prevent "trapping" a vessel.
+The video shows the bridge's reactive nature: it starts the opening sequence when an object is placed in front of it and begins its closing sequence when the object is removed, demonstrating the robustness of its sensor-based logic.
 
-## 5. Additional Supporting Evidence
+## 5. Additional Evidence
 
-### A. Requirements & Acceptance Criteria (AC)
+### 5.1 Review of Code
 
-The following safety requirements were used to verify the prototype's success:
+The bridge software underwent a thorough peer review after refactoring. The review confirmed that:
+- Refactoring did not break the existing behavioral logic.
+- The state machine and task orchestration are functionally equivalent to the previous version.
+- Logic for hardware-driving components is preserved within a trait-based abstraction for better testability.
 
-- **AC-01:** Deck must not open if weight is detected (100% success rate).
-- **AC-02:** Bridge must reopen if IR beam breaks during closing.
-- **AC-04:** Barrier arms must fully lower before stepper motion begins.
+For more details, see the [Bridge Code Review](bridge_code_review.md).
 
-### B. Technical Design & Architecture
+Additionally, this code is reviewed in gitlab merge requests:
+- [Bridge Code Review](TODO ADD LINK)
 
-- **Finite State Machine (FSM):** The logic is governed by a strict state machine to prevent "illegal" transitions.
-- **Layered Trust Model:** The software does not trust single sensors; it uses a rotary encoder to verify that the
-  stepper motor actually moved, preventing "Lost Logic" during a stall.
-- **Wiring Strategy:** To maintain signal integrity, the build uses a common ground and isolated 3.3V/5V rails.
 
-### C. Power Usage Analysis
+### 5.2 Unit Tests and Linting Evidence
 
-- Detailed calculations were performed to identify a peak demand of **~1460mA**, which exceeds the **500mA** power
-  module limit.
-- **Mitigation:** The Rust code implements "Sequential Activation Guards" to ensure servos and steppers never draw peak
-  current simultaneously.
+The project uses `cargo clippy` and unit tests to ensure code quality and logical correctness.
 
-### D. Peer Review of Code
+**Linting (Clippy Output):**
+The code passes clippy without any warnings or errors.
 
-TODO add peer review notes and links here.
+![Clippy Output](../../assets/images/rocco/clippy-output.png)
 
-### E. Unit Tests & Linting Evidence
+**Unit Test Execution:**
+The state machine logic is verified through automated unit tests.
 
-- **Linting:** The project utilizes cargo clippy to ensure idiomatic and safe Rust code.
-    ![cargo clippy](../../assets/images/rocco/clippy-output.png)
-- **Tests:** Startup tests were performed to ensure the HC-SR04 distance stability and HX711 calibration.
+<!-- TODO add unit test output here -->
+
+### 5.3 Hardware Integration Evidence
+
+The bridge is a physical prototype integrated with multiple sensors and actuators.
+
+**Wiring Diagrams:**
+The electrical design is documented using Fritzing, showing how the ESP32-S3 is connected to the stepper motor, servos, and sensors.
+
+![Fritzing Wiring Diagram](../../assets/images/rocco/fritzing-wiring-diagram-v2.png)
+
+See the full [Wiring and Power Documentation](./bridge_wiring_and_power.md) for details on components and power distribution.
+
+### 5.4 Architecture and Design Evidence
+
+The bridge's behavior is controlled by a Finite State Machine (FSM). This ensures that the bridge transitions between states (like `Idle`, `Warning`, `Opening`) only when specific conditions are met.
+
+![State Machine Diagram](../../assets/images/rocco/state-diagram-v2.png)
+
+The full architecture is described in the [Bridge Architecture Document](./bridge_architecture.md).
+
+### 5.5 Requirements and Safety Specification
+
+The prototype is built to meet specific timing and safety requirements, such as a 30-second homing timeout and automatic reopening if an obstacle is detected while closing.
+
+Refer to the [Safety and Timing Specification](./bridge_safety_and_timing_spec.md).
+
+### 5.6 Logs and Runtime Evidence
+
+During operation, the bridge outputs serial logs that provide real-time information about its state transitions and sensor readings.
+
+```text
+[INFO] --- Bridge Startup ---
+[INFO] Initializing sensors and motors...
+[INFO] State: Homing (Waiting for reed sensor)
+[INFO] Reed sensor triggered at position 1250
+[INFO] State: IdleClosed
+[INFO] Boat detected! (Distance: 120mm)
+[INFO] State: WarningRoadTraffic
+[INFO] State: LowerBarriers
+[INFO] State: Opening
+[INFO] Bridge fully open.
+[INFO] Boat cleared. (Distance: >1000mm)
+[INFO] State: Closing
+[INFO] Bridge closed and seated.
+[INFO] State: IdleClosed
+```
+
+## 6. Future Evidence (Work in Progress)
+
+The current evidence shows the bridge reacting to boats and handling its core sequences. Future documentation updates (planned for next week) will include:
+- Videos showing car detection behavior on the bridge.
+- Scenarios where a car is on the bridge when a boat arrives (wait-for-clear logic).
+- Weight sensor calibration and drift compensation tests.
+
+## 7. Conclusion
+
+This evidence shows that the Smart Drawbridge is a real working prototype and that its behavior has been supported by software verification, testing, and design documentation.
