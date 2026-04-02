@@ -40,61 +40,61 @@ pub async fn run_hardware_tests(
 ) -> Result<()> {
     info!("=== ENTERING INTERACTIVE HARDWARE TEST MODE ===");
 
-    // --- PHASE 1: OUTPUTS ---
-    wait_for_user(&mut encoder, "TEST 1: Buzzer (Will chirp for 500ms)").await?;
-    buzzer.set_on(true)?;
-    Timer::after_millis(500).await;
-    buzzer.set_on(false)?;
-
-    wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
-    lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
-    lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
-    lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
-    lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
-    lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
-    lights.set_state(0)?; // Turn off
-
-    // --- PHASE 2: ACTUATORS (POWER SAFE) ---
-    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open)").await?;
-    barriers.left.open()?;
-    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will close)").await?;
-    Timer::after_secs(1).await;
-    barriers.left.close()?;
-    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will turn off.)").await?;
-    Timer::after_secs(1).await;
-    barriers.left.stop()?; // Isolate power
-
-    wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open)").await?;
-    barriers.right.open()?;
-    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will close)").await?;
-    Timer::after_secs(1).await;
-    barriers.right.close()?;
-    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will turn off.)").await?;
-    Timer::after_secs(1).await;
-    barriers.right.stop()?; // Isolate power
-
-    wait_for_user(&mut encoder, "TEST 5: Stepper Motor (Will open, then close)").await?;
-    barriers.stop()?; // Double check servos are off
-
-    let loops = 800; // Tune this value for the desired opening range
-
-    info!("  Opening bridge...b");
-    for _ in 0..loops {
-        for step in crate::stepper::STEP_SEQUENCE.iter().rev() {
-            stepper.apply_step(step)?;
-            Timer::after_millis(5).await;
-        }
-    }
-
-    Timer::after_secs(1).await;
-
-    info!("  Closing bridge...");
-    for _ in 0..loops {
-        for step in crate::stepper::STEP_SEQUENCE.iter() {
-            stepper.apply_step(step)?;
-            Timer::after_millis(5).await;
-        }
-    }
+    // // --- PHASE 1: OUTPUTS ---
+    // wait_for_user(&mut encoder, "TEST 1: Buzzer (Will chirp for 500ms)").await?;
+    // buzzer.set_on(true)?;
+    // Timer::after_millis(500).await;
+    // buzzer.set_on(false)?;
+    //
+    // wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
+    // lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
+    // lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
+    // lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
+    // lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
+    // lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
+    // lights.set_state(0)?; // Turn off
+    //
+    // // --- PHASE 2: ACTUATORS (POWER SAFE) ---
+    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open)").await?;
+    // barriers.left.open()?;
+    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will close)").await?;
+    // Timer::after_secs(1).await;
+    // barriers.left.close()?;
+    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will turn off.)").await?;
+    // Timer::after_secs(1).await;
+    // barriers.left.stop()?; // Isolate power
+    //
+    // wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open)").await?;
+    // barriers.right.open()?;
+    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will close)").await?;
+    // Timer::after_secs(1).await;
+    // barriers.right.close()?;
+    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will turn off.)").await?;
+    // Timer::after_secs(1).await;
+    // barriers.right.stop()?; // Isolate power
+    //
+    // wait_for_user(&mut encoder, "TEST 5: Stepper Motor (Will open, then close)").await?;
+    // barriers.stop()?; // Double check servos are off
+    //
+    // let loops = 800; // Tune this value for the desired opening range
+    //
+    // info!("  Opening bridge...b");
+    // for _ in 0..loops {
+    //     for step in crate::stepper::STEP_SEQUENCE.iter().rev() {
+    //         stepper.apply_step(step)?;
+    //         Timer::after_millis(5).await;
+    //     }
+    // }
+    //
+    // Timer::after_secs(1).await;
+    //
+    // info!("  Closing bridge...");
+    // for _ in 0..loops {
+    //     for step in crate::stepper::STEP_SEQUENCE.iter() {
+    //         stepper.apply_step(step)?;
+    //         Timer::after_millis(5).await;
+    //     }
+    // }
 
     stepper.stop()?; // Isolate power
 

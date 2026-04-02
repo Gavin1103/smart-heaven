@@ -8,27 +8,29 @@
 ---
 
 <!-- TOC -->
+
 * [Analysis: Standardizing the Modular "City Hub" Architecture](#analysis-standardizing-the-modular-city-hub-architecture)
-  * [Introduction](#introduction)
-    * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
-    * [1.2 Problem Statement: Legacy Integration and Hardware Fragility](#12-problem-statement-legacy-integration-and-hardware-fragility)
-  * [Chapter 1: Hardware Safety and Logic Level Interfacing Paradigms](#chapter-1-hardware-safety-and-logic-level-interfacing-paradigms)
-    * [2.1 Electrical Characteristics and Tolerance Analysis](#21-electrical-characteristics-and-tolerance-analysis)
-    * [2.2 Theoretical Foundations of Logic Level Shifting](#22-theoretical-foundations-of-logic-level-shifting)
-  * [Chapter 2: Communication Protocol Efficiency and Bus Scalability](#chapter-2-communication-protocol-efficiency-and-bus-scalability)
-    * [2.1 The Inter-Integrated Circuit (I²C) Addressing Framework](#21-the-inter-integrated-circuit-ic-addressing-framework)
-    * [2.2 Mitigating Address Conflicts in Modular Sensor Arrays](#22-mitigating-address-conflicts-in-modular-sensor-arrays)
-  * [Chapter 3: Unified Firmware Architecture and Multi-Language Integration](#chapter-3-unified-firmware-architecture-and-multi-language-integration)
-    * [3.1 Dual-Core Resource Allocation and Task Affinity](#31-dual-core-resource-allocation-and-task-affinity)
-    * [3.2 Rust and C++ Coexistence via FFI](#32-rust-and-c-coexistence-via-ffi)
-    * [3.3 Asynchronous Execution Runtimes: The Embassy Framework](#33-asynchronous-execution-runtimes-the-embassy-framework)
-  * [Chapter 4: Operational Reliability and Environmental Resilience](#chapter-4-operational-reliability-and-environmental-resilience)
-    * [4.1 Quantifying Reliability: MTBF for Urban Nodes](#41-quantifying-reliability-mtbf-for-urban-nodes)
-    * [4.2 Atmospheric Impact and Protective Methodologies](#42-atmospheric-impact-and-protective-methodologies)
-  * [Chapter 5: Economic Strategy and Technical Findings](#chapter-5-economic-strategy-and-technical-findings)
-    * [5.1 Cost-Benefit Analysis](#51-cost-benefit-analysis)
-    * [5.2 Summary of Technical Findings](#52-summary-of-technical-findings)
-  * [References](#references)
+    * [Introduction](#introduction)
+        * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
+        * [1.2 Problem Statement: Legacy Integration and Hardware Fragility](#12-problem-statement-legacy-integration-and-hardware-fragility)
+    * [Chapter 1: Hardware Safety and Logic Level Interfacing Paradigms](#chapter-1-hardware-safety-and-logic-level-interfacing-paradigms)
+        * [2.1 Electrical Characteristics and Tolerance Analysis](#21-electrical-characteristics-and-tolerance-analysis)
+        * [2.2 Theoretical Foundations of Logic Level Shifting](#22-theoretical-foundations-of-logic-level-shifting)
+    * [Chapter 2: Communication Protocol Efficiency and Bus Scalability](#chapter-2-communication-protocol-efficiency-and-bus-scalability)
+        * [2.1 The Inter-Integrated Circuit (I²C) Addressing Framework](#21-the-inter-integrated-circuit-ic-addressing-framework)
+        * [2.2 Mitigating Address Conflicts in Modular Sensor Arrays](#22-mitigating-address-conflicts-in-modular-sensor-arrays)
+    * [Chapter 3: Unified Firmware Architecture and Multi-Language Integration](#chapter-3-unified-firmware-architecture-and-multi-language-integration)
+        * [3.1 Dual-Core Resource Allocation and Task Affinity](#31-dual-core-resource-allocation-and-task-affinity)
+        * [3.2 Rust and C++ Coexistence via FFI](#32-rust-and-c-coexistence-via-ffi)
+        * [3.3 Asynchronous Execution Runtimes: The Embassy Framework](#33-asynchronous-execution-runtimes-the-embassy-framework)
+    * [Chapter 4: Operational Reliability and Environmental Resilience](#chapter-4-operational-reliability-and-environmental-resilience)
+        * [4.1 Quantifying Reliability: MTBF for Urban Nodes](#41-quantifying-reliability-mtbf-for-urban-nodes)
+        * [4.2 Atmospheric Impact and Protective Methodologies](#42-atmospheric-impact-and-protective-methodologies)
+    * [Chapter 5: Economic Strategy and Technical Findings](#chapter-5-economic-strategy-and-technical-findings)
+        * [5.1 Cost-Benefit Analysis](#51-cost-benefit-analysis)
+        * [5.2 Summary of Technical Findings](#52-summary-of-technical-findings)
+    * [References](#references)
+
 <!-- TOC -->
 
 ---
@@ -214,10 +216,10 @@ deployment:
   documentation)*. https://docs.embassy.dev/embassy-executor/git/std/index.html
 - Espressif Systems. (2026, March 5). *ESP32-S3 Series datasheet (Version
   2.2)*. https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf
-- Espressif Systems. (2026). *ESP-IDF FreeRTOS SMP
-  changes*. https://docs.espressif.com/projects/esp-idf/en/release-v4.3/esp32/api-guides/freertos-smp.html
-- Espressif Systems. (2026). *USB device driver (ESP32-S3, ESP-IDF
-  v5.0.5)*. https://docs.espressif.com/projects/esp-idf/en/v5.0.5/esp32s3/api-reference/peripherals/usb_device.html
+- Espressif Systems. (2026). *FreeRTOS (
+  IDF)*. https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32/api-reference/system/freertos_idf.html
+- Espressif Systems. (2026). *USB device stack (ESP32-S3, ESP-IDF
+  v6)*. https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32s3/api-reference/peripherals/usb_device.html
 - Espressif Systems. (2026). *Async (The Rust on ESP
   Book)*. https://docs.espressif.com/projects/rust/book/application-development/async.html
 - IBM. (2025, November 17). *What is mean time between failure (MTBF)?* https://www.ibm.com/think/topics/mtbf

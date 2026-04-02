@@ -68,6 +68,7 @@ pub async fn sensor_task(
 
     let mut reed_samples: u8 = 0;
     let mut boat_samples: u8 = 0;
+    let mut obs_samples: u8 = 0;
     let mut loop_counter: u32 = 0;
     loop {
         loop_counter += 1;
@@ -108,7 +109,14 @@ pub async fn sensor_task(
             info!("[HX711] Baseline calibrated: {} ({} samples)", baseline, samples);
         }
 
-        let obs_blocked = obstacle.is_blocked();
+        let obs_blocked_this_cycle = obstacle.is_blocked();
+        if obs_blocked_this_cycle {
+            obs_samples = obs_samples.saturating_add(1);
+        } else {
+            obs_samples = obs_samples.saturating_sub(1);
+        }
+        let obs_blocked = obs_samples >= 2;
+
         let current_reed = reed.is_closed();
         if current_reed {
             reed_samples = reed_samples.saturating_add(1);
@@ -117,29 +125,37 @@ pub async fn sensor_task(
         }
         let reed_is_closed = reed_samples >= 2;
 
-        let mut boat_detected = false;
+        let is_moving = matches!(current_state,
+            BridgeState::Homing(_) |
+            BridgeState::Opening(_) |
+            BridgeState::Closing(_) |
+            BridgeState::LowerBarriers(_) |
+            BridgeState::RaiseBarriers(_)
+        );
 
-        let dist1 = ds1.measure_distance_mm().await?;
-        let dist2 = ds2.measure_distance_mm().await?;
+        if !is_moving {
+            let dist1 = ds1.measure_distance_mm().await?;
+            let dist2 = ds2.measure_distance_mm().await?;
 
-        if loop_counter % 20 == 0 {
-            info!("[SENSOR] ds1={:?}mm, ds2={:?}mm", dist1, dist2);
+            if loop_counter % 20 == 0 {
+                info!("[SENSOR] ds1={:?}mm, ds2={:?}mm, obs={}", dist1, dist2, obs_blocked);
+            }
+
+            let boat_this_cycle =
+                dist1.map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM).unwrap_or(false) ||
+                    dist2.map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM).unwrap_or(false);
+
+            // Debounce boat detection (require 2 consecutive readings)
+            if boat_this_cycle {
+                boat_samples = boat_samples.saturating_add(1);
+            } else {
+                boat_samples = boat_samples.saturating_sub(1);  // Slow decay instead of immediate reset
+            }
+        } else if loop_counter % 20 == 0 {
+            info!("[SENSOR] Skipping HC-SR04 due to power constraints (state: {:?})", current_state);
         }
 
-        let boat_this_cycle =
-            dist1.map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM).unwrap_or(false) ||
-                dist2.map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM).unwrap_or(false);
-
-        // Debounce boat detection (require 2 consecutive readings)
-        if boat_this_cycle {
-            boat_samples = boat_samples.saturating_add(1);
-        } else {
-            boat_samples = boat_samples.saturating_sub(1);  // Slow decay instead of immediate reset
-        }
-
-        if boat_samples >= 2 {
-            boat_detected = true;
-        }
+        let boat_detected = boat_samples >= 2;
 
         let mut car_detected = false;
         if baseline_calibrated {
@@ -490,6 +506,7 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
                     // Only reset timer if we've already been waiting for a while
                     // This prevents spamming state changes while boat/obstacle persists
                     if start_time.elapsed() >= Duration::from_millis(500) {
+                        info!("[FSM] Resetting Open wait because: boat={}, obs={}", sensors.boat_detected, sensors.obstacle_detected);
                         next_state = BridgeState::Open(Instant::now()); // Reset wait
                     }
                     // Otherwise, stay in current state without resetting

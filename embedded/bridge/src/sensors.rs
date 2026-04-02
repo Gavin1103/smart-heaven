@@ -1,6 +1,7 @@
 use esp_idf_hal::gpio::*;
 use embassy_time::{Duration, Instant, Timer};
 use anyhow::Result;
+use log::{debug, warn};
 
 pub struct DistanceSensor<'d>
 {
@@ -15,25 +16,63 @@ impl<'d> DistanceSensor<'d>
     }
 
     pub async fn measure_distance_mm(&mut self) -> Result<Option<u32>> {
-        self.trig.set_low()?;
-        Timer::after(Duration::from_micros(2)).await;
-        self.trig.set_high()?;
-        Timer::after(Duration::from_micros(10)).await;
-        self.trig.set_low()?;
+        for attempt in 0..3 {
+            // 1. Ensure trig is low and let it settle
+            self.trig.set_low()?;
+            Timer::after_micros(10).await;
+            
+            // 2. Send 12us trigger pulse (min 10us)
+            self.trig.set_high()?;
+            Timer::after_micros(12).await;
+            self.trig.set_low()?;
 
-        let t0 = Instant::now();
-        while self.echo.is_low() {
-            if t0.elapsed() > Duration::from_millis(30) { return Ok(None); }
-            Timer::after(Duration::from_micros(20)).await;
-        }
+            // 3. Wait for echo to go high (start of pulse)
+            let t0 = Instant::now();
+            let mut echo_started = false;
+            while t0.elapsed() < Duration::from_millis(50) {
+                if self.echo.is_high() {
+                    echo_started = true;
+                    break;
+                }
+                Timer::after_micros(50).await; // Poll start less frequently
+            }
 
-        let start = Instant::now();
-        while self.echo.is_high() {
-            if start.elapsed() > Duration::from_millis(30) { return Ok(None); }
-            Timer::after(Duration::from_micros(20)).await;
+            if !echo_started {
+                debug!("[HC-SR04] Timeout waiting for echo start (attempt {})", attempt + 1);
+                Timer::after_millis(10).await; // Settle time before retry
+                continue;
+            }
+
+            // 4. Wait for echo to go low (end of pulse)
+            let start = Instant::now();
+            let mut echo_ended = false;
+            while start.elapsed() < Duration::from_millis(50) {
+                if self.echo.is_low() {
+                    echo_ended = true;
+                    break;
+                }
+                Timer::after_micros(20).await; // Poll end frequently for better precision
+            }
+
+            if !echo_ended {
+                debug!("[HC-SR04] Timeout waiting for echo end (attempt {})", attempt + 1);
+                Timer::after_millis(10).await;
+                continue;
+            }
+
+            let pulse_us = start.elapsed().as_micros();
+            
+            // 5. Basic sanity check (max range ~4m = ~23ms)
+            if pulse_us > 100 && pulse_us < 35000 {
+                return Ok(Some((pulse_us as u32 * 343) / 2000));
+            } else if attempt < 2 {
+                debug!("[HC-SR04] Invalid pulse width: {}us (attempt {})", pulse_us, attempt + 1);
+                Timer::after_millis(10).await;
+                continue;
+            }
         }
-        let pulse_us = start.elapsed().as_micros();
-        Ok(Some((pulse_us as u32 * 343) / 2000))
+        warn!("[HC-SR04] All measurement attempts timed out or failed.");
+        Ok(None)
     }
 }
 
