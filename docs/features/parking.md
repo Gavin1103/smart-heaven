@@ -3,10 +3,10 @@
 > One-liner: Smart parking bays that detect occupancy and display availability.
 
 ## Status
-- Owner: TBD
-- Tile: T2 (suggested)
+- Owner: Bram
+- Tile: T2 
 - Build stage: Designing
-- Last updated: YYYY-MM-DD
+- Last updated: 02/04/2026
 
 ---
 
@@ -23,15 +23,19 @@ Detect when parking spots are taken and show availability locally (LED) and late
 ---
 
 ## Demo experience
-**Trigger:** car model placed/removed from bay or button to simulate
+**Trigger:** car model placed/removed from bay to simulate.
 
 **What happens:**
 1. Sensor detects occupancy
 2. Bay indicator changes color
 3. Optional message emitted for dashboard
+4. Number of free parking spaces on sign decreases by n
 
 **Fail-safe behavior:**
 - If sensor noisy, default to free and log blink pattern until stable
+- If sign cannot receive data from DB it will:
+    - if traffic flow is the focus -> default to full, to direct people away.
+    - if efficient parking is the focus -> default to free since some spots may be open.
 
 ---
 
@@ -90,8 +94,6 @@ Communication:
 - Local only initially; later MQTT/HTTP topic naming: `sh/parking/{tile}/bay/{n}`
 
 Config values:
-- debounce times, sensor thresholds
-
 - echo distance threshold, data request time, full to free min amount threshold
 
 ---
@@ -111,6 +113,9 @@ Design constraints:
 ## Placement on tile
 - Location: roadside parking along the main street
 - Cable routing: under tile; strain relief near edge
+- parking spot dimensions:
+    Width: 4cm
+    Lenght: 8cm
 
 ---
 
