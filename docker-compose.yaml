@@ -38,7 +38,6 @@ services:
     command: sh -c "npm run build:watch -w @sm/shared-types & npm run start:dev -w @sm/api"
 #    command: sh -c "npm install && npm run build:watch -w @sm/shared-types & sleep 5 && npm run start:dev -w @sm/api"
 
-
   web:
     build:
       context: .
