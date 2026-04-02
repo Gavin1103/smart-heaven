@@ -99,10 +99,13 @@ Config values:
 ## Physical design (3D print / laser)
 Files:
 - CAD/STL folder: TBD
+- 3d printed bracket for sensor: tbd
+- 3d printed mount for the oled screen/sign: tbd
+- 3d printed cover/mount for parking lights: tbd
 
 Design constraints:
 - Indicators visible from audience; avoid glare
-
+    - can be solved by implementing a future lightmeter to adjust the amount of light emitted over the day.
 ---
 
 ## Placement on tile
