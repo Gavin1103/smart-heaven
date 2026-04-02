@@ -1,56 +1,62 @@
 # relational database
-
 <!-- TOC -->
-
-* [Analysis: Selecting a Relational Database for the Smart City Tile Backend](#analysis-selecting-a-relational-database-for-the-smart-city-tile-backend)
-  * [Introduction](#introduction)
+* [Relational Database Selection for the Smart City Tile Backend](#relational-database-selection-for-the-smart-city-tile-backend)
+  * [1. Introduction](#1-introduction)
     * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
-    * [1.2 Problem Statement: Distributed Infrastructure Data Logging](#12-problem-statement-distributed-infrastructure-data-logging)
+    * [1.2 Problem Statement](#12-problem-statement)
     * [1.3 Central Research Question](#13-central-research-question)
-  * [Chapter 1: Functional Requirements of the Infrastructure Monitoring System](#chapter-1-functional-requirements-of-the-infrastructure-monitoring-system)
-    * [2.1 Data Collection from ESP32 Devices](#21-data-collection-from-esp32-devices)
-    * [2.2 Structured Storage of Infrastructure Events](#22-structured-storage-of-infrastructure-events)
-    * [2.3 Real-Time Dashboard Monitoring](#23-real-time-dashboard-monitoring)
-    * [2.4 Logging Manual Infrastructure Control Actions](#24-logging-manual-infrastructure-control-actions)
-    * [2.5 Device Identification and Communication Requirements](#25-device-identification-and-communication-requirements)
-    * [2.6 Sub-Conclusion: Need for Structured Multi-Device Logging Support](#26-sub-conclusion-need-for-structured-multi-device-logging-support)
-  * [Chapter 2: Non-Functional Requirements and Project Constraints](#chapter-2-non-functional-requirements-and-project-constraints)
-    * [3.1 Performance Requirements for Real-Time Monitoring](#31-performance-requirements-for-real-time-monitoring)
-    * [3.2 Scalability for City-Wide Smart Tile Deployment](#32-scalability-for-city-wide-smart-tile-deployment)
-    * [3.3 Reliability and Data Integrity Through ACID Compliance](#33-reliability-and-data-integrity-through-acid-compliance)
-    * [3.4 Security Requirements for Infrastructure Control Systems](#34-security-requirements-for-infrastructure-control-systems)
-    * [3.5 Compatibility with ESP32 Devices and Dashboard Integration](#35-compatibility-with-esp32-devices-and-dashboard-integration)
-    * [3.6 Cost Constraints and Open-Source Requirements](#36-cost-constraints-and-open-source-requirements)
-    * [3.7 Sub-Conclusion: Importance of Scalable and Secure Open-Source Solutions](#37-sub-conclusion-importance-of-scalable-and-secure-open-source-solutions)
-  * [Chapter 3: Comparison of Candidate Relational Database Management Systems](#chapter-3-comparison-of-candidate-relational-database-management-systems)
-    * [4.1 PostgreSQL](#41-postgresql)
-    * [4.2 MySQL](#42-mysql)
-    * [4.3 MariaDB](#43-mariadb)
-    * [4.4 Microsoft SQL Server](#44-microsoft-sql-server)
-    * [4.5 SQLite](#45-sqlite)
-    * [4.6 Sub-Conclusion: PostgreSQL as the Most Balanced Technical Candidate](#46-sub-conclusion-postgresql-as-the-most-balanced-technical-candidate)
-  * [Chapter 4: Advantages and Limitations of Relational Databases for Infrastructure Monitoring](#chapter-4-advantages-and-limitations-of-relational-databases-for-infrastructure-monitoring)
-    * [5.1 Structured Data Management and Normalization](#51-structured-data-management-and-normalization)
-    * [5.2 ACID Transactions and Data Integrity](#52-acid-transactions-and-data-integrity)
-    * [5.3 Multi-User Access and Security Control](#53-multi-user-access-and-security-control)
-    * [5.4 Limitations in Scalability and Schema Flexibility](#54-limitations-in-scalability-and-schema-flexibility)
-    * [5.5 Sub-Conclusion: Suitability of Relational Databases for Smart City Infrastructure Systems](#55-sub-conclusion-suitability-of-relational-databases-for-smart-city-infrastructure-systems)
-  * [Final Recommendation: The Most Viable Option (MVO)](#final-recommendation-the-most-viable-option-mvo)
-    * [Technical Justification Based on Functional Requirements](#technical-justification-based-on-functional-requirements)
-    * [Technical Justification Based on Non-Functional Requirements](#technical-justification-based-on-non-functional-requirements)
-    * [Selection of PostgreSQL as the Backend Database Solution](#selection-of-postgresql-as-the-backend-database-solution)
-  * [Source Contribution Mapping Document](#source-contribution-mapping-document)
+  * [2. Relational Database Fundamentals](#2-relational-database-fundamentals)
+    * [2.1 What is a Relational Database](#21-what-is-a-relational-database)
+    * [2.2 Example Schema: Traffic Light Infrastructure Tables](#22-example-schema-traffic-light-infrastructure-tables)
+    * [2.3 Relational Database Management Systems (RDBMS)](#23-relational-database-management-systems-rdbms)
+    * [2.4 Advantages and Disadvantages of Relational Databases](#24-advantages-and-disadvantages-of-relational-databases)
+  * [3. Functional Requirements of the System](#3-functional-requirements-of-the-system)
+  * [4. Non-Functional Requirements](#4-non-functional-requirements)
+  * [5. Project Constraints](#5-project-constraints)
+  * [6. Comparison of Relational Databases](#6-comparison-of-relational-databases)
+    * [6.1 PostgreSQL](#61-postgresql)
+    * [6.2 MySQL](#62-mysql)
+    * [6.3 MariaDB](#63-mariadb)
+    * [6.4 Microsoft SQL Server](#64-microsoft-sql-server)
+    * [6.5 SQLite](#65-sqlite)
+    * [6.6 Comparison Based on Functional Requirements](#66-comparison-based-on-functional-requirements)
+    * [6.7 Comparison Based on Non-Functional Requirements](#67-comparison-based-on-non-functional-requirements)
+  * [7. Conclusion](#7-conclusion)
+  * [Sources](#sources)
 <!-- TOC -->
 
-## 1. Introduction
-    This research is intended to determine which type of database is most suitable for this project. Different relational databases will be analysed in order to reach a conclusion about which relational database fits the project best.
+# 1. Introduction
+This research is intended to determine which type of database is most suitable for this project. Different relational databases will be analysed in order to reach a conclusion about which relational database fits the project best.
 
-    The selection will be based on both functional and non-functional requirements, such as what data needs to be stored, how the data will be logged, and how fast the database needs to be. In addition, the requirements of the mayor will also be considered, for example whether the database needs to be connected to a front-end application.
+The selection will be based on both functional and non-functional requirements, such as what data needs to be stored, how the data will be logged, and how fast the database needs to be. In addition, the requirements of the mayor will also be considered, for example whether the database needs to be connected to a front-end application.
 
 ![relationele DB](../assets/denzel/reldb.png)
 (image 1: relational databse options)
 
-## 2. What is a relational database?
+
+
+## 1.1 Target Audience and Stakeholder Context
+
+This research is written for (backend) developers and stakeholders who are involved in working on the smart heaven project. The backend system is intended to collect infrastructure data from multiple ESP32 devices and store this information in a backend database for monitoring and control through a dashboard interface.
+
+ Because the system may be deployed in a public environment, the selected database must be reliable, secure, scalable, and cost-efficient. But more on this requirments in a later chapter.
+
+## 1.2 Problem statement
+
+The smart city tile system collects infrastructure data from multiple ESP32 devices that are distributed across different locations in the city. These devices continuously send structured data such as traffic light status, bridge activity, timestamps, and device identifiers to a backend system.
+
+To store this information correctly, a suitable relational database management system must be selected. The database must support multiple simultaneous device connections, real-time monitoring through a dashboard, and secure storage of infrastructure data. If the selected database does not meet these requirements, the system may experience performance issues, unreliable logging, or limited scalability when more smart tiles are added.
+
+Therefore, it is necessary to analyse which relational database management system best supports the technical requirements of this smart city infrastructure monitoring platform.
+
+## 1.3 Central Research Question
+
+The central research question of is:
+
+Which relational database management system is most suitable for storing infrastructure monitoring data from multiple ESP32 smart tiles while supporting scalability, reliability, security, and real-time dashboard integration?
+
+
+## 2.1 What is a relational database?
 
 A relational database is a collection of information that organizes data in predefined relationships where data is stored in one or more tables (or "relations") of columns and rows, making it easy to see and understand how different data structures relate to each other. Relationships are a logical connection between different tables, established on the basis of interaction among these tables. (What is a Relational Database?, n.d.)
 
@@ -72,7 +78,7 @@ Examples of SQL statements and functions that are commonly used in queries inclu
 
 Data in relational databases can be stored, retrieved, and modified. These functions are performed through an RDBMS (Relational Database Management System).
 
-### 2.1 How does such table look like?
+###  2.2 How does such table look like?
 
 Think of the relational database as a collection of spreadsheet files that help businesses organize, manage, and relate data. In the relational database model, each “spreadsheet” is a table that stores information, represented as columns (attributes) and rows (records or tuples). 
 
@@ -109,15 +115,15 @@ This structure makes it possible to store and analyse infrastructure data from m
 | 2 | TL_02 | green | Red | 14:30 |
 | 3 | TL_03 | Red | Green | 14:30 |
 
-## 2.2 Relational database management system (RDBMS) 
+## 2.3  Relational database management system (RDBMS) 
 Relatioan datavase managemant systems (RDBMS) is a program used to create, update, and manage relational databases. Some of the most well-known RDBMSs include MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, and Oracle Database.(What Is A Relational Database (RDBMS)? | Google Cloud, z.d.)
     
-## 2.3 Advantages and disadvantages of relational databases
+## 2.4 Advantages and disadvantages of relational databases
 Relational databases are flexible because tables and relationships can be added, updated, or removed without changing the whole system. They support ACID n(Atomicity, Consistency, Isolation, Durability) properties, which ensure data remains correct even if errors occur. SQL makes it easy to perform complex queries, and multiple users can access the database at the same time. They also include role-based security to control access and use normalization to reduce duplicate data and improve data integrity. (What Is A Relational Database (RDBMS)? | Google Cloud, z.d.)
 
 However, relational databases also have some limitations. They use a fixed schema, which makes changes difficult when requirements evolve. Performance can decrease with very large datasets or complex joins, and scaling across multiple servers can be challenging. Designing and maintaining relational databases can also be complex and costly, especially for large systems. Furthermore, they are less suitable for unstructured data and real-time analytics, and concurrency control may slow performance when many users access the database at the same time. (GeeksforGeeks, 2025)
 
-## 2.4 funcional requirment
+## 3. funcional requirment
 
 Functional requirements describe what the system must do. 
 
@@ -156,7 +162,7 @@ The backend must recognize which tile sends which data.
 
 ESP32 devices must communicate with the backend through Wi-Fi or another network connection.
 The backend must confirm receipt of data packets.
-## 2.5 Non-Functional Requirements
+## 4. Non-Functional Requirements
 
 Non-functional requirements describe how well the system must perform.(Masters, 2020) 
 
@@ -191,25 +197,25 @@ The system must support communication with embedded ESP32 hardware.
 6. cost
 
 the system must be free to use.
-## 2.6 Project Constraints
+##  5. Project Constraints
 
 There are also some technical limits that influence the system design.
 The system uses ESP32 microcontrollers, so the solution must support embedded devices. The tiles communicate wirelessly with the backend system. The system must support real-time monitoring through a dashboard. It must also store structured data such as device IDs, timestamps, and infrastructure status changes.
 
 These constraints help decide which database is the best choice for the project.
 
-# 3 Comparison of Relational Databases
+# 6. Comparison of Relational Databases
 
 In this chapter, several relational databases are described and compared. The goal is to decide which relational database is the most suitable for the smart city tile system with ESP32 devices and a monitoring dashboard.
 
-## 3.1 PostgreSQL
+## 6.1 PostgreSQL
 
 PostgreSQL is an open-source relational database system that is known for reliability, scalability, and strong support for complex queries. It supports large datasets and multiple users at the same time. PostgreSQL also provides strong data integrity through ACID transactions and advanced security features.
 
 Because this project needs to store infrastructure data from many ESP32 tiles and support dashboard communication, PostgreSQL is a strong candidate. It is especially useful when working with structured data such as timestamps, device IDs, and status updates. (PostgreSQL: About, z.d.)
 
 
-## 3.2 MySQL
+## 6.2 MySQL
 
 MySQL is widely used in web applications and is known for good performance and easy integration with backend systems.
 
@@ -217,29 +223,29 @@ MySQL is suitable for systems that require fast data processing and stable perfo
 
 For this project, MySQL could be a good solution because it works well with dashboards and real-time applications.(Jackson, 2025)
 
-## 3.3 MariaDB
+##  6.3 MariaDB
 
 MariaDB is a relational database that was developed as an improved version of MySQL. It is also open source and offers good performance and security. MariaDB is compatible with MySQL, which makes migration between the two systems easier.
 
 MariaDB is suitable for applications that require fast data processing and reliability. It can also handle multiple device connections at the same time, which is useful for ESP32-based systems.(MariaDB.org, 2019)
 
-## 3.4 Microsoft SQL Server
+##  6.4 Microsoft SQL Server
 
 Microsoft SQL Server is a database system developed by Microsoft. It provides strong performance, security, and integration with enterprise software systems.
 
 Although SQL Server is powerful, it requires licenses and is mainly used in large business environments. For smaller smart city projects or embedded systems, it may be less practical than open-source alternatives. (MashaMSFT, z.d.)
 
-## 3.5 SQLite
+##  6.5 SQLite
 
 SQLite is a lightweight relational database that runs locally inside applications. It does not require a server and is easy to set up.
 
 However, SQLite is designed for small systems with limited users. It does not support many simultaneous connections, which makes it less suitable for projects with multiple ESP32 devices sending data at the same time. (About SQLite, z.d.)
 
-## 3.6 6 Comparison Based on Functional and Non-Functional Requirements
+## 6.6 omparison Based on Functional and Non-Functional Requirements
 
 To select the most suitable relational database for the smart city tile system, the databases were compared using the functional and non-functional requirements defined earlier.
 
-### Functional Requirements Comparison
+## 6.7 Functional Requirements Comparison
 
 The database must store structured infrastructure data, support real-time monitoring, allow manual control logging, and handle multiple ESP32 devices sending data simultaneously.
 
@@ -253,7 +259,7 @@ Microsoft SQL Server supports all functional requirements but requires a license
 
 SQLite does not support many simultaneous connections and is therefore not suitable for multiple ESP32 devices sending data at the same time.
 
-### Non-Functional Requirements Comparison
+## 6.8 Non-Functional Requirements Comparison
 
 The system must be scalable, reliable, secure, compatible with ESP32 devices, and free to use.
 
@@ -267,13 +273,19 @@ Microsoft SQL Server offers high performance and security but does not meet the 
 
 SQLite is lightweight and free but does not meet scalability and multi-user requirements.
 
-# 4. Conclusion
+# Conclusion
 
-Based on the functional and non-functional requirements, PostgreSQL is the most suitable relational database for this project. The system must handle multiple ESP32 devices, support real-time monitoring through a dashboard, store structured infrastructure data, and remain scalable for future expansion. PostgreSQL meets all these requirements while also being open source and reliable. Therefore, PostgreSQL is selected as the database solution for this smart city infrastructure system.
+Based on the functional requirements, the selected database must support structured storage of infrastructure data from multiple ESP32 devices, real-time monitoring through a dashboard, logging of manual control actions, and reliable identification of individual smart tiles using device IDs and timestamps. PostgreSQL supports these requirements through strong multi-user access, reliable transaction handling, and efficient storage of structured data.
+
+Based on the non-functional requirements, the database must provide high performance for near real-time updates, scalability for future deployment of additional smart tiles across the city, secure access control for infrastructure operators, compatibility with embedded ESP32 communication, and open-source availability to meet cost constraints. PostgreSQL satisfies these requirements by supporting concurrent device connections, ACID-compliant transactions for data integrity, advanced security mechanisms, and scalable long-term storage of infrastructure monitoring data.
+
+In comparison with MySQL and MariaDB, PostgreSQL offers stronger support for complex queries and long-term scalability. Microsoft SQL Server does not meet the project requirement of being free to use, and SQLite does not support simultaneous connections from multiple ESP32 devices.
+
+Therefore, PostgreSQL is the most suitable relational database management system for the smart city infrastructure monitoring backend.
 
 
 
-# 4. sources
+#  sources
 1. Wat is een relationele database? (z.d.). https://www.oracle.com/nl/database/what-is-a-relational-database/
 
 2. GeeksforGeeks. (2025, 23 juli). RDBMS Benefits and Limitations. GeeksforGeeks. http://geeksforgeeks.org/dbms/rdbms-benefits-and-limitations/
