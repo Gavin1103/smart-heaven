@@ -1,6 +1,7 @@
 # relational database
 
 <!-- TOC -->
+
 * [Analysis: Selecting a Relational Database for the Smart City Tile Backend](#analysis-selecting-a-relational-database-for-the-smart-city-tile-backend)
   * [Introduction](#introduction)
     * [1.1 Target Audience and Stakeholder Context](#11-target-audience-and-stakeholder-context)
