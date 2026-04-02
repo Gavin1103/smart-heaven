@@ -2,7 +2,7 @@ use anyhow::Result;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::mutex::Mutex;
 use embassy_time::{Duration, Instant, Timer};
-use log::{info, error};
+use log::{info, error, debug, warn};
 
 use crate::state_machine::{BridgeState, FaultReason};
 use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor, Hx711};
@@ -54,24 +54,60 @@ pub async fn sensor_task(
     shared: &SharedState,
 ) -> Result<()> {
 
-    let mut baseline: f32 = 0.0;
-    let mut samples = 0;
-    while samples < 30 {
-        if let Ok(val) = hx711.read().await {
-            if val != 0 && val != -1 && val != 8388607 {
-                baseline += val as f32;
-                samples += 1;
-            }
-        }
-        Timer::after(Duration::from_millis(10)).await;
+    {
+        let mut sensors = shared.sensors.lock().await;
+        sensors.last_sensor_update = Instant::now();
     }
-    baseline /= 30.0;
+
+    let mut baseline: f32 = 0.0;
+    let mut baseline_calibrated = false;
+
     let mut car_counter = 0;
     const CAR_THRESHOLD: f32 = 90.0;
     const SCALE_FACTOR: f32 = 0.76;
 
     let mut reed_samples: u8 = 0;
+    let mut boat_samples: u8 = 0;
+    let mut loop_counter: u32 = 0;
     loop {
+        loop_counter += 1;
+        if loop_counter % 20 == 0 {
+            info!("[SENSOR LOOP] iteration {}", loop_counter);
+        }
+
+        let current_state = { *shared.bridge_state.lock().await };
+
+        if !baseline_calibrated && matches!(current_state, BridgeState::IdleClosed) {
+            info!("[HX711] Bridge closed. Starting baseline calibration...");
+            let mut samples = 0;
+            let calibration_start = Instant::now();
+            while samples < 30 {
+                    // Timeout after 5 seconds to prevent infinite blocking
+                    if calibration_start.elapsed() > Duration::from_secs(5) {
+                        warn!("[HX711] Calibration timeout! Using default baseline.");
+                        baseline = 0.0;
+                        break;
+                    }
+                    if let Ok(val) = hx711.read().await {
+                        if val != 0 && val != -1 && val != 8388607 {
+                            baseline += val as f32;
+                            samples += 1;
+                        }
+                    }
+                    // Keep sensor timestamp alive during calibration
+                    {
+                        let mut sensors = shared.sensors.lock().await;
+                        sensors.last_sensor_update = Instant::now();
+                    }
+                    Timer::after(Duration::from_millis(10)).await;
+                }
+                if samples > 0 {
+                    baseline /= samples as f32;
+                }
+            baseline_calibrated = true;
+            info!("[HX711] Baseline calibrated: {} ({} samples)", baseline, samples);
+        }
+
         let obs_blocked = obstacle.is_blocked();
         let current_reed = reed.is_closed();
         if current_reed {
@@ -83,36 +119,47 @@ pub async fn sensor_task(
 
         let mut boat_detected = false;
 
-        if let Some(dist) = ds1.measure_distance_mm().await? {
-            if dist > 0 && dist < BOAT_DETECTION_DISTANCE_MM {
-                boat_detected = true;
-            }
+        let dist1 = ds1.measure_distance_mm().await?;
+        let dist2 = ds2.measure_distance_mm().await?;
+
+        if loop_counter % 20 == 0 {
+            info!("[SENSOR] ds1={:?}mm, ds2={:?}mm", dist1, dist2);
         }
-        if !boat_detected {
-            if let Some(dist) = ds2.measure_distance_mm().await? {
-                if dist > 0 && dist < BOAT_DETECTION_DISTANCE_MM {
-                    boat_detected = true;
-                }
-            }
+
+        let boat_this_cycle =
+            dist1.map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM).unwrap_or(false) ||
+                dist2.map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM).unwrap_or(false);
+
+        // Debounce boat detection (require 2 consecutive readings)
+        if boat_this_cycle {
+            boat_samples = boat_samples.saturating_add(1);
+        } else {
+            boat_samples = boat_samples.saturating_sub(1);  // Slow decay instead of immediate reset
+        }
+
+        if boat_samples >= 2 {
+            boat_detected = true;
         }
 
         let mut car_detected = false;
-        if let Ok(val) = hx711.read().await {
-            if val != 0 && val != -1 && val != 8388607 {
-                let current_raw = val as f32;
-                let diff = (current_raw - baseline).abs();
-                let grams = diff / SCALE_FACTOR;
+        if baseline_calibrated {
+            if let Ok(val) = hx711.read().await {
+                if val != 0 && val != -1 && val != 8388607 {
+                    let current_raw = val as f32;
+                    let diff = (current_raw - baseline).abs();
+                    let grams = diff / SCALE_FACTOR;
 
-                if grams > CAR_THRESHOLD {
-                    car_counter += 1;
-                } else {
-                    car_counter = 0;
-                    // The Drift Killer: constantly pull baseline to current if empty
-                    baseline = (baseline * 0.8) + (current_raw * 0.2);
-                }
+                    if grams > CAR_THRESHOLD {
+                        car_counter += 1;
+                    } else {
+                        car_counter = 0;
+                        // The Drift Killer: constantly pull baseline to current if empty
+                        baseline = (baseline * 0.8) + (current_raw * 0.2);
+                    }
 
-                if car_counter >= 3 {
-                    car_detected = true;
+                    if car_counter >= 3 {
+                        car_detected = true;
+                    }
                 }
             }
         }
@@ -138,6 +185,7 @@ pub async fn motion_task(
 ) -> Result<()> {
     let mut seq_idx: usize = 0;
     let mut last_state = BridgeState::Startup;
+    let mut step_counter: u32 = 0;
 
     loop {
         encoder.update();
@@ -146,6 +194,7 @@ pub async fn motion_task(
         let state = { *shared.bridge_state.lock().await };
 
         if state != last_state {
+            info!("[MOTION] State changed to: {:?}", state);
             // Handle state transitions for internal vars
             if matches!(last_state, BridgeState::Homing(_)) && matches!(state, BridgeState::IdleClosed) {
                 encoder.reset_position(0);
@@ -163,32 +212,45 @@ pub async fn motion_task(
         match state {
             BridgeState::Homing(_) => {
                 stepper.apply_step(&STEP_SEQUENCE[seq_idx])?;
-                seq_idx = if seq_idx == 0 { 7 } else { seq_idx - 1 };
+                seq_idx = (seq_idx + 1) % 8;  // FORWARD = closing
                 let mut s = shared.sensors.lock().await;
                 s.stepper_pos -= 1;
+                step_counter += 1;
+                if step_counter % 1000 == 0 {
+                    info!("[MOTION] Homing: {} steps, stepper_pos={}", step_counter, s.stepper_pos);
+                }
                 barriers.stop()?;
             }
             BridgeState::Opening(_) => {
                 stepper.apply_step(&STEP_SEQUENCE[seq_idx])?;
-                seq_idx = (seq_idx + 1) % 8;
+                seq_idx = if seq_idx == 0 { 7 } else { seq_idx - 1 };  // REVERSED = opening
                 let mut s = shared.sensors.lock().await;
                 s.stepper_pos += 1;
+                step_counter += 1;
+                if step_counter % 1000 == 0 {
+                    info!("[MOTION] Opening: {} steps, stepper_pos={}", step_counter, s.stepper_pos);
+                }
                 barriers.stop()?;
             }
             BridgeState::Closing(_) => {
                 stepper.apply_step(&STEP_SEQUENCE[seq_idx])?;
-                seq_idx = if seq_idx == 0 { 7 } else { seq_idx - 1 };
+                seq_idx = (seq_idx + 1) % 8;  // FORWARD = closing
                 let mut s = shared.sensors.lock().await;
                 s.stepper_pos -= 1;
                 barriers.stop()?;
             }
             BridgeState::LowerBarriers(_) => {
                 stepper.stop()?;
-                barriers.close()?;
+                barriers.close().await?;
             }
             BridgeState::RaiseBarriers(_) => {
                 stepper.stop()?;
-                barriers.open()?;
+                barriers.open().await?;
+            }
+            BridgeState::IdleClosed | BridgeState::BoatDetected(_) => {
+                // Bridge closed, barriers should be UP (open) to allow road traffic
+                stepper.stop()?;
+                barriers.open().await?;
             }
             _ => {
                 stepper.stop()?;
@@ -272,6 +334,10 @@ pub async fn buzzer_task(
 }
 
 pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
+    let mut last_logged_state: Option<BridgeState> = None;
+    let mut log_counter: u32 = 0;
+    let mut reed_trigger_pos: Option<i32> = None;
+
     loop {
         let (sensors, current_state) = {
             let s = shared.sensors.lock().await;
@@ -281,42 +347,84 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
 
         let mut next_state = current_state;
 
-        // Global fault check: sensor read timeout
-        if sensors.last_sensor_update.elapsed() > SENSOR_READ_TIMEOUT {
-            if !matches!(current_state, BridgeState::Fault(FaultReason::SensorReadTimeout)) {
-                error!("SENSOR READ TIMEOUT! Entering fault state.");
-                next_state = BridgeState::Fault(FaultReason::SensorReadTimeout);
+        if last_logged_state != Some(current_state) {
+            info!("[FSM] State changed to: {:?}", current_state);
+            last_logged_state = Some(current_state);
+        }
+
+        log_counter += 1;
+        if log_counter >= 20 {
+            log_counter = 0;
+            debug!(
+                "[SENSORS] boat={}, obstacle={}, reed={}, car={}, enc={}, step={}, last_update={}ms ago",
+                sensors.boat_detected,
+                sensors.obstacle_detected,
+                sensors.reed_closed,
+                sensors.car_detected,
+                sensors.encoder_pos,
+                sensors.stepper_pos,
+                sensors.last_sensor_update.elapsed().as_millis()
+            );
+        }
+
+        if !matches!(current_state, BridgeState::Startup | BridgeState::Homing(_)) {
+            if sensors.last_sensor_update.elapsed() > SENSOR_READ_TIMEOUT {
+                if !matches!(current_state, BridgeState::Fault(FaultReason::SensorReadTimeout)) {
+                    error!(
+                        "SENSOR READ TIMEOUT! last_update was {}ms ago. Entering fault state.",
+                        sensors.last_sensor_update.elapsed().as_millis()
+                    );
+                    next_state = BridgeState::Fault(FaultReason::SensorReadTimeout);
+                }
             }
         }
 
         match current_state {
             BridgeState::Startup => {
                 info!("Bridge starting up...");
+                info!(
+                    "[STARTUP] boat={}, obstacle={}, reed={}",
+                    sensors.boat_detected, sensors.obstacle_detected, sensors.reed_closed
+                );
                 // Check for invalid startup position
                 if sensors.boat_detected && sensors.obstacle_detected {
                     error!("Invalid startup position: multiple sensors blocked!");
                     next_state = BridgeState::Fault(FaultReason::InvalidStartupState);
                 } else {
-                    next_state = BridgeState::Homing(Instant::now());
-                }
-            }
-
-            BridgeState::IdleClosed => {
-                if sensors.boat_detected {
-                    info!("Boat detected!");
-                    next_state = BridgeState::BoatDetected(Instant::now());
-                } else if !sensors.reed_closed {
-                    info!("Safety check failed: Bridge not closed! Homing...");
+                    info!("[STARTUP] -> Homing");
                     next_state = BridgeState::Homing(Instant::now());
                 }
             }
 
             BridgeState::Homing(start_time) => {
                 if sensors.reed_closed {
-                    info!("Home reached!");
-                    next_state = BridgeState::IdleClosed;
-                } else if start_time.elapsed() >= HOMING_TIMEOUT {
-                    next_state = BridgeState::Fault(FaultReason::HomingTimeout);
+                    if reed_trigger_pos.is_none() {
+                        reed_trigger_pos = Some(sensors.stepper_pos);
+                        info!("[HOMING] Reed triggered at {}. Seating bridge for {} more steps...", sensors.stepper_pos, HOMING_EXTRA_STEPS);
+                    }
+                    // Continue stepping a bit more to fully seat the bridge
+                    if sensors.stepper_pos > reed_trigger_pos.unwrap() - HOMING_EXTRA_STEPS {
+                        // Still settling, don't transition yet
+                    } else {
+                        info!("[HOMING] Reed closed and seated! Home reached after {}ms", start_time.elapsed().as_millis());
+                        next_state = BridgeState::IdleClosed;
+                        reed_trigger_pos = None;
+                    }
+                } else {
+                    reed_trigger_pos = None;
+                    if start_time.elapsed() >= HOMING_TIMEOUT {
+                        error!("[HOMING] Timeout after {}ms! reed_closed={}", start_time.elapsed().as_millis(), sensors.reed_closed);
+                        next_state = BridgeState::Fault(FaultReason::HomingTimeout);
+                    }
+                }
+            }
+            BridgeState::IdleClosed => {
+                if sensors.boat_detected {
+                    info!("Boat detected!");
+                    next_state = BridgeState::BoatDetected(Instant::now());
+                } else if !sensors.reed_closed {
+                    warn!("[IDLE] Reed opened unexpectedly! Homing...");
+                    next_state = BridgeState::Homing(Instant::now());
                 }
             }
 
@@ -364,21 +472,27 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
             BridgeState::Opening(start_time) => {
                 if start_time.elapsed() >= BRIDGE_TIMEOUT {
                     next_state = BridgeState::Fault(FaultReason::OpeningTimeout);
-                } else if sensors.stepper_pos < FULL_ROTATION {
-                    // Stall detection
-                    let expected_encoder = (sensors.stepper_pos * ENCODER_FULL_ROTATION) / FULL_ROTATION;
-                    if (sensors.encoder_pos - expected_encoder).abs() > ENCODER_STALL_THRESHOLD {
-                        next_state = BridgeState::Fault(FaultReason::StallDuringOpening);
-                    }
-                } else {
-                    info!("Bridge open!");
+                } else if sensors.stepper_pos >= FULL_ROTATION {
+                    info!("Bridge open! stepper_pos={}", sensors.stepper_pos);
                     next_state = BridgeState::Open(Instant::now());
                 }
+                // TEMPORARILY DISABLED: Stall detection needs encoder calibration
+                // else {
+                //     let expected_encoder = (sensors.stepper_pos * ENCODER_FULL_ROTATION) / FULL_ROTATION;
+                //     if (sensors.encoder_pos - expected_encoder).abs() > ENCODER_STALL_THRESHOLD {
+                //         next_state = BridgeState::Fault(FaultReason::StallDuringOpening);
+                //     }
+                // }
             }
 
             BridgeState::Open(start_time) => {
                 if sensors.boat_detected || sensors.obstacle_detected {
-                    next_state = BridgeState::Open(Instant::now()); // Reset wait
+                    // Only reset timer if we've already been waiting for a while
+                    // This prevents spamming state changes while boat/obstacle persists
+                    if start_time.elapsed() >= Duration::from_millis(500) {
+                        next_state = BridgeState::Open(Instant::now()); // Reset wait
+                    }
+                    // Otherwise, stay in current state without resetting
                 } else if start_time.elapsed() >= BRIDGE_WAIT_DURATION {
                     info!("Clear. Checking clearance...");
                     next_state = BridgeState::ClosingCheckClearance(Instant::now());
@@ -398,18 +512,32 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
                 if sensors.boat_detected || sensors.obstacle_detected {
                     info!("Safety Trigger! Re-opening...");
                     next_state = BridgeState::Opening(Instant::now());
+                    reed_trigger_pos = None;
                 } else if start_time.elapsed() >= BRIDGE_TIMEOUT {
                     next_state = BridgeState::Fault(FaultReason::ClosingTimeout);
-                } else if !sensors.reed_closed {
-                    // Stall detection
-                    let expected_encoder = (sensors.stepper_pos * ENCODER_FULL_ROTATION) / FULL_ROTATION;
-                    if (sensors.encoder_pos - expected_encoder).abs() > ENCODER_STALL_THRESHOLD {
-                        next_state = BridgeState::Fault(FaultReason::StallDuringClosing);
+                    reed_trigger_pos = None;
+                } else if sensors.reed_closed {
+                    if reed_trigger_pos.is_none() {
+                        reed_trigger_pos = Some(sensors.stepper_pos);
+                        info!("[CLOSING] Reed triggered at {}. Seating bridge for {} more steps...", sensors.stepper_pos, HOMING_EXTRA_STEPS);
+                    }
+                    if sensors.stepper_pos > reed_trigger_pos.unwrap() - HOMING_EXTRA_STEPS {
+                        // Still settling
+                    } else {
+                        info!("Bridge closed and seated.");
+                        next_state = BridgeState::RaiseBarriers(Instant::now());
+                        reed_trigger_pos = None;
                     }
                 } else {
-                    info!("Bridge closed (Reed triggered).");
-                    next_state = BridgeState::RaiseBarriers(Instant::now());
+                    reed_trigger_pos = None;
                 }
+                // TEMPORARILY DISABLED: Stall detection needs encoder calibration
+                // else {
+                //     let expected_encoder = (sensors.stepper_pos * ENCODER_FULL_ROTATION) / FULL_ROTATION;
+                //     if (sensors.encoder_pos - expected_encoder).abs() > ENCODER_STALL_THRESHOLD {
+                //         next_state = BridgeState::Fault(FaultReason::StallDuringClosing);
+                //     }
+                // }
             }
 
             BridgeState::RaiseBarriers(start_time) => {
@@ -433,6 +561,7 @@ pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
         if next_state != current_state {
             let mut st = shared.bridge_state.lock().await;
             *st = next_state;
+            reed_trigger_pos = None;
         }
 
         Timer::after(Duration::from_millis(50)).await;

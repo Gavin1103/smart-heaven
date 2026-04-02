@@ -46,28 +46,32 @@ pub async fn run_hardware_tests(
     Timer::after_millis(500).await;
     buzzer.set_on(false)?;
 
-    // wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
-    // lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
-    // lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
-    // lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
-    // lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
-    // lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
-    // lights.set_state(0)?; // Turn off
-    //
-    // // --- PHASE 2: ACTUATORS (POWER SAFE) ---
-    // wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open, close, then power off)").await?;
-    // barriers.left.open()?;
-    // Timer::after_secs(1).await;
-    // barriers.left.close()?;
-    // Timer::after_secs(1).await;
-    // barriers.left.stop()?; // Isolate power
-    //
-    // wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open, close, then power off)").await?;
-    // barriers.right.open()?;
-    // Timer::after_secs(1).await;
-    // barriers.right.close()?;
-    // Timer::after_secs(1).await;
-    // barriers.right.stop()?; // Isolate power
+    wait_for_user(&mut encoder, "TEST 2: Traffic Lights (Will cycle through all states)").await?;
+    lights.set_state(ROAD_RED)?; Timer::after_secs(1).await;
+    lights.set_state(ROAD_GREEN)?; Timer::after_secs(1).await;
+    lights.set_state(ROAD_WARNING)?; Timer::after_secs(1).await;
+    lights.set_state(BOAT_RED)?; Timer::after_secs(1).await;
+    lights.set_state(BOAT_GREEN)?; Timer::after_secs(1).await;
+    lights.set_state(0)?; // Turn off
+
+    // --- PHASE 2: ACTUATORS (POWER SAFE) ---
+    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will open)").await?;
+    barriers.left.open()?;
+    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will close)").await?;
+    Timer::after_secs(1).await;
+    barriers.left.close()?;
+    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will turn off.)").await?;
+    Timer::after_secs(1).await;
+    barriers.left.stop()?; // Isolate power
+
+    wait_for_user(&mut encoder, "TEST 4: RIGHT Servo (Will open)").await?;
+    barriers.right.open()?;
+    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will close)").await?;
+    Timer::after_secs(1).await;
+    barriers.right.close()?;
+    wait_for_user(&mut encoder, "TEST 3: LEFT Servo (Will turn off.)").await?;
+    Timer::after_secs(1).await;
+    barriers.right.stop()?; // Isolate power
 
     wait_for_user(&mut encoder, "TEST 5: Stepper Motor (Will open, then close)").await?;
     barriers.stop()?; // Double check servos are off

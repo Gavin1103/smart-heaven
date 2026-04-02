@@ -1,5 +1,14 @@
 use esp_idf_hal::ledc::*;
 use anyhow::Result;
+use embassy_time::{Duration, Timer};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BarrierPosition {
+    Open,
+    Closed,
+    Stopped,
+    Unknown,
+}
 
 #[derive(Clone, Copy)]
 pub struct BarrierCalibration {
@@ -64,28 +73,60 @@ impl<'d> ServoBarrier<'d> {
 pub struct BarrierPair<'d> {
     pub left: ServoBarrier<'d>,
     pub right: ServoBarrier<'d>,
+    current_pos: BarrierPosition,
 }
 
 impl<'d> BarrierPair<'d> {
     pub fn new(left: ServoBarrier<'d>, right: ServoBarrier<'d>) -> Self {
-        Self { left, right }
+        Self { 
+            left, 
+            right, 
+            current_pos: BarrierPosition::Unknown 
+        }
     }
 
-    pub fn open(&mut self) -> Result<()> {
+    pub async fn open(&mut self) -> Result<()> {
+        if self.current_pos == BarrierPosition::Open {
+            return Ok(());
+        }
+
         self.left.open()?;
+        Timer::after(Duration::from_millis(800)).await;
+        self.left.stop()?;
+        
+        Timer::after(Duration::from_millis(200)).await;
+        
         self.right.open()?;
+        Timer::after(Duration::from_millis(800)).await;
+        self.right.stop()?;
+        
+        self.current_pos = BarrierPosition::Open;
         Ok(())
     }
 
-    pub fn close(&mut self) -> Result<()> {
+    pub async fn close(&mut self) -> Result<()> {
+        if self.current_pos == BarrierPosition::Closed {
+            return Ok(());
+        }
+
         self.left.close()?;
+        Timer::after(Duration::from_millis(800)).await;
+        self.left.stop()?;
+        
+        Timer::after(Duration::from_millis(200)).await;
+        
         self.right.close()?;
+        Timer::after(Duration::from_millis(800)).await;
+        self.right.stop()?;
+        
+        self.current_pos = BarrierPosition::Closed;
         Ok(())
     }
 
     pub fn stop(&mut self) -> Result<()> {
         self.left.stop()?;
         self.right.stop()?;
+        self.current_pos = BarrierPosition::Stopped;
         Ok(())
     }
 }

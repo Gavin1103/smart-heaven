@@ -32,7 +32,7 @@ use crate::buzzer::Buzzer;
 use crate::encoder::Encoder;
 use crate::tasks::*;
 
-const TEST_MODE: bool = true;
+const TEST_MODE: bool = false;
 
 fn main() {
     esp_idf_svc::sys::link_patches();
