@@ -78,13 +78,21 @@ Detect when parking spots are taken and show availability locally (LED) and late
 
 ## Software
 Behavior/state machine:
-- Per-bay debounce → set status → update indicators → emit (optional)
+- Per-bay: Neutral state is free -> On debounce within parameters -> set status -> update lights -> rescan
+- Sign: neutral state is everything full -> request data -> display full/free
+
 
 Communication:
+- Parkingbay: everything runs locally since it is just a simple switch, whenever a change in free/full happens a signal from the esp is sent to the backend to notify the current full/empty parking spaces. This will continue untill an ok signal is sent from the backend or a parking space changes in state when a new amount of free/full will be sent to the backend.
+
+- Sign: Data about the amount of free/full spaces is requested from the backend every ~5 min. 
+
 - Local only initially; later MQTT/HTTP topic naming: `sh/parking/{tile}/bay/{n}`
 
 Config values:
 - debounce times, sensor thresholds
+
+- echo distance threshold, data request time, full to free min amount threshold
 
 ---
 
