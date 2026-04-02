@@ -19,7 +19,10 @@ the system was built, tested, reviewed, and validated as a safe automated drawbr
 
 ## 4. What Am I Watching in This Evidence?
 
-<video src="../../assets/videos/rocco/bridge-video.mov" width="100%" controls></video>
+<video controls width="70%" style="max-height: 360px; height: auto;">
+  <source src="/assets/videos/rocco/bridge-video.mp4" type="video/mp4">
+</video>
+
 
 In this video, the bridge prototype is shown performing its normal operating sequence:
 

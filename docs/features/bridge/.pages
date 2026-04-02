@@ -8,4 +8,5 @@ nav:
   - Design & Logic: bridge_design.md
   - Advise: bridge_advice.md
   - Safety & timing: bridge_safety_and_timing_spec.md
+  - Prototype: bridge_prototype.md
   - References: references.md
