@@ -17,6 +17,8 @@ Detect when parking spots are taken and show availability locally (LED) and late
 - [ ] Accurate detection for each bay
 - [ ] Clear local indicator (green=free, red=occupied)
 - [ ] Reset procedure returns all indicators to known state
+- [ ] Signage displays the current amount of free bays/free or full
+- [ ] Signage is colorcoded same as the individual LED's
 
 ---
 
@@ -51,18 +53,26 @@ Detect when parking spots are taken and show availability locally (LED) and late
 ---
 
 ## Hardware (BOM)
-Microcontroller: ESP32 (TBD)  
-Power: 5V (USB)  
-Parts:
-- 2× sensors (pick type) + mounts
-- 3× LED indicators (or small matrix)
-- Resistors, wiring, headers
 
-Mounting & mechanics:
-- Bays marked with paint/engraving; sensors protected from accidental hits
+### Parking sensor
+| Part # | Manufacturer	| Description | Quantity | Price (incl. VAT) | Subtotal (incl. VAT) | Example url |
+|-|-|-|-|-|-|-|
+|HC-SRO4| MULTICOMP PRO | HC-SRO4 Ultrasone Sensor | 1 / parking spot| €3,00 | €3,00 | https://www.tinytronics.nl/nl/sensoren/afstand/ultrasonische-sensor-hc-sr04 |
+| KY-011 | ? | KY-011 RG color LED module | 1 / parking spot | €1,49 | €1,49 | https://www.benselectronics.nl/ky-016-rgb-led-module.html |
+| ESP32C3 | CFsunbird | ESP32-C3 Ontwikkelbord Esp32 Supermini Development Board Esp32 Development Board Wifi Bluetooth | 1 / 4 parking spots | €1,61 | €0,40 | https://nl.aliexpress.com/item/1005007723970275.html?spm=a2g0o.tesla.0.0.f0b0ka8nka8ni9&afTraceInfo=1005007723970275__pc__c_ppc_item_bridge_pc_main__xTJ9uzP__1772726890308&gatewayAdapt=glo2nld#nav-specification |
+| MB-102 | HW Group | MB-102 solderless breadboard power supply module | 1 | €4,25 | €4,25 | https://www.tinytronics.nl/en/power/power-supplies/breadboard-power-supply-mb102 |
+| DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~3 | €0,15 | €1,50 | https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html |
+| DUPONT-MF-20 | SparkFun | Dupont jumper wires male-to-female 20 cm | ~7 | €0,80 | €2,75 | https://www.sparkfun.com/jumper-wires-connected-6-m-f-20-pack.html |
+| | | | | | | |
 
-Wiring notes:
-- Label per bay; keep connectors accessible from tile edge
+### Parking signage
+| Part # | Manufacturer	| Description | Quantity | Price (incl. VAT) | Subtotal (incl. VAT) | Example url |
+|-|-|-|-|-|-|-|
+| ESP32S3 | Espressif Systems | ESP32 S3 Development Board met 2.4G Wifi BT Module voor AI IOT | 1 | €6,20 | €6,20 | https://nl.aliexpress.com/item/1005008796158734.html?isdl=y&aff_fsk=_oF4otSV&src=BooncyNL&aff_platform=aff_feeds&aff_short_key=_oF4otSV&dp=Cj0KCQjwp7jOBhDGARIsABe7C4dTF65cDnS8yx2Laq2Z5TS8GEZ-O86G_FEXBOgFg-iZBIse2fngyBQaAuZ4EALw_wcB&cn=bravonl&gad_campaignid=23455650631 |
+| JMD0 96d-1 | Shenzhen Jinmading Electronics Co., Ltd. | Display OLED 0.96" I2C White JMD0.96D-1 | 1/sign | €2,70 | €2,70 | https://nl.aliexpress.com/i/1005009146291241.html?gatewayAdapt=glo2nld |
+| DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~ | € | €1,50 | https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html |
+| DUPONT-MF-20 | SparkFun | Dupont jumper wires male-to-female 20 cm | ~4 | €0,50 | €2,75 | https://www.sparkfun.com/jumper-wires-connected-6-m-f-20-pack.html |
+|  | | | | | | |
 
 ---
 
