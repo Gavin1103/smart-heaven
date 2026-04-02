@@ -1,4 +1,8 @@
-# relational database
+# Relational database
+**Made by:** Denzel Purperhart
+**Date:** April 2, 2026
+**Subject:** Research document for the backend for smart heaven.
+
 <!-- TOC -->
 * [Relational Database Selection for the Smart City Tile Backend](#relational-database-selection-for-the-smart-city-tile-backend)
   * [1. Introduction](#1-introduction)
@@ -272,6 +276,24 @@ MariaDB provides good performance and open-source availability, making it suitab
 Microsoft SQL Server offers high performance and security but does not meet the cost requirement because it requires licensing.
 
 SQLite is lightweight and free but does not meet scalability and multi-user requirements.
+
+# 7. backend deoployment
+
+The backend system is deployed using Docker containers to ensure portability, scalability, and consistent configuration across development environments. Docker allows the PostgreSQL database and backend API server to run in isolated containers instead of directly on a local machine. This makes it easier for developers to work on the system without installation conflicts and ensures that the backend behaves the same on different computers.
+
+In the Smart Heaven system, Docker is used to run the RDBMS as a dedicated container that stores infrastructure data from multiple ESP32 devices. The backend API server communicates with this database container and processes incoming sensor updates from smart tiles. The dashboard application can then retrieve infrastructure status information through the backend API.
+
+Using Docker also improves maintainability of the system because containers can be restarted, updated, or replaced without affecting the host system. This makes the backend architecture easier to deploy later on a server environment when the system is scaled to support more smart tiles across the city.
+
+# 7.1 Container Architecture Overview
+
+The backend deployment consists of multiple containers that work together as part of the infrastructure monitoring system.
+
+The  container stores infrastructure data such as traffic light status, bridge activity, railway crossing states, parking availability, timestamps, and control commands. The backend API container receives data from ESP32 devices and writes this information to the database. The dashboard communicates with the backend API container to retrieve real-time infrastructure updates.
+
+This container-based architecture separates system components and improves reliability and scalability of the backend platform.
+
+ESP32 devices → Backend API container →  RDBMS container → Dashboard interface
 
 # Conclusion
 
