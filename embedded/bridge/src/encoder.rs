@@ -1,17 +1,19 @@
+use crate::traits::EncoderTrait;
 use esp_idf_hal::gpio::*;
+#[allow(dead_code)]
 pub struct Encoder<'d> {
-    clk: PinDriver<'d, AnyIOPin, Input>, // Changed
-    dt: PinDriver<'d, AnyIOPin, Input>,  // Changed
-    sw: PinDriver<'d, AnyIOPin, Input>,  // Changed
+    clk: PinDriver<'d, AnyIOPin, Input>,
+    dt: PinDriver<'d, AnyIOPin, Input>,
+    sw: PinDriver<'d, AnyIOPin, Input>,
     last_clk: bool,
     position: i32,
 }
 
 impl<'d> Encoder<'d> {
     pub fn new(
-        clk: PinDriver<'d, AnyIOPin, Input>, // Changed
-        dt: PinDriver<'d, AnyIOPin, Input>,  // Changed
-        sw: PinDriver<'d, AnyIOPin, Input>,  // Changed
+        clk: PinDriver<'d, AnyIOPin, Input>,
+        dt: PinDriver<'d, AnyIOPin, Input>,
+        sw: PinDriver<'d, AnyIOPin, Input>,
     ) -> Self {
         let last_clk = clk.is_high();
         Self {
@@ -22,12 +24,11 @@ impl<'d> Encoder<'d> {
             position: 0,
         }
     }
+}
 
-    pub fn reset_position(&mut self, pos: i32) {
-        self.position = pos;
-    }
-
-    pub fn update(&mut self) -> bool {
+impl<'d> EncoderTrait for Encoder<'d> {
+    #[allow(dead_code)]
+    fn update(&mut self) -> bool {
         let current_clk = self.clk.is_high();
         let mut changed = false;
         if current_clk != self.last_clk {
@@ -42,15 +43,17 @@ impl<'d> Encoder<'d> {
         changed
     }
 
-    pub fn get_position(&self) -> i32 {
+    #[allow(dead_code)]
+    fn get_position(&self) -> i32 {
         self.position
     }
 
-    pub fn get_angle(&self, counts_per_90_deg: i32) -> f32 {
-        (self.position as f32 / counts_per_90_deg as f32) * 90.0
+    #[allow(dead_code)]
+    fn reset(&mut self) {
+        self.position = 0;
     }
 
-    pub fn is_pressed(&self) -> bool {
+    fn is_pressed(&self) -> bool {
         self.sw.is_low()
     }
 }

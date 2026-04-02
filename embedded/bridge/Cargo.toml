@@ -8,7 +8,7 @@ rust-version = "1.77"
 
 [[bin]]
 name = "learning-group"
-harness = false # do not use the built-in cargo test harness -> resolve rust-analyzer errors
+harness = false # use the built-in cargo test harness
 
 [profile.release]
 opt-level = "s"
@@ -19,6 +19,8 @@ opt-level = "z"
 
 [features]
 default = []
+hil = []
+hardware_tests = []
 
 experimental = ["esp-idf-svc/experimental"]
 

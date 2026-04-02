@@ -1,38 +1,51 @@
+mod buzzer;
 mod config;
+mod encoder;
+#[cfg(feature = "hardware_tests")]
+mod hardware_test;
+#[cfg(feature = "hil")]
+mod hil_tests;
+mod lights;
+#[cfg(test)]
+mod mock;
+mod sensors;
+mod servo_barrier;
+mod shift_register;
 mod state_machine;
 mod stepper;
-mod servo_barrier;
-mod sensors;
-mod lights;
-mod buzzer;
-mod encoder;
-mod shift_register;
-mod hardware_test;
+#[cfg(test)]
+mod tests;
+mod traits;
 
+#[cfg(all(not(feature = "hil"), not(feature = "hardware_tests")))]
 mod tasks;
 
 use anyhow::Result;
+#[cfg(all(not(feature = "hil"), not(feature = "hardware_tests")))]
 use embassy_sync::mutex::Mutex;
-use esp_idf_hal::ledc::*;
-use esp_idf_hal::prelude::*;
 use esp_idf_hal::gpio::*;
-use esp_idf_hal::peripherals::Peripherals;
-use esp_idf_svc::hal::task::block_on;
 use esp_idf_hal::ledc::config::TimerConfig;
-use log::info;
+use esp_idf_hal::ledc::*;
+use esp_idf_hal::peripherals::Peripherals;
+use esp_idf_hal::prelude::*;
+use esp_idf_svc::hal::task::block_on;
+#[cfg(all(not(feature = "hil"), not(feature = "hardware_tests")))]
 use futures::join;
+#[cfg(all(not(feature = "hil"), not(feature = "hardware_tests")))]
+use log::info;
 
-use crate::state_machine::BridgeState;
-use crate::stepper::StepperPins;
-use crate::servo_barrier::ServoBarrier;
-use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor};
-use crate::lights::TrafficLights;
-use crate::shift_register::ShiftRegister;
 use crate::buzzer::Buzzer;
 use crate::encoder::Encoder;
+use crate::lights::TrafficLights;
+use crate::sensors::{DistanceSensor, ObstacleSensor, ReedSensor};
+use crate::servo_barrier::ServoBarrier;
+use crate::shift_register::ShiftRegister;
+#[cfg(all(not(feature = "hil"), not(feature = "hardware_tests")))]
+use crate::state_machine::{BridgeState, SharedSensors};
+use crate::stepper::StepperPins;
+#[cfg(all(not(feature = "hil"), not(feature = "hardware_tests")))]
 use crate::tasks::*;
 
-const TEST_MODE: bool = false;
 
 fn main() {
     esp_idf_svc::sys::link_patches();
@@ -85,7 +98,9 @@ async fn run_bridge() -> Result<()> {
     obs_pin.set_pull(esp_idf_hal::gpio::Pull::Up)?;
     let obstacle = ObstacleSensor::new(obs_pin);
 
-    let buzzer = Buzzer::new(PinDriver::output(peripherals.pins.gpio12.downgrade_output())?)?;
+    let buzzer = Buzzer::new(PinDriver::output(
+        peripherals.pins.gpio12.downgrade_output(),
+    )?)?;
 
     let mut sw_pin = PinDriver::input(peripherals.pins.gpio3.downgrade())?; // Changed
     sw_pin.set_pull(esp_idf_hal::gpio::Pull::Up)?;
@@ -101,7 +116,7 @@ async fn run_bridge() -> Result<()> {
     let timer_driver = LedcTimerDriver::new(
         peripherals.ledc.timer0,
         &TimerConfig::new()
-            .frequency(50_u32.Hz().into())
+            .frequency(50_u32.Hz())
             .resolution(Resolution::Bits14),
     )?;
 
@@ -129,32 +144,78 @@ async fn run_bridge() -> Result<()> {
         PinDriver::output(peripherals.pins.gpio42.downgrade_output())?,
     )?;
 
-    if TEST_MODE {
-        crate::hardware_test::run_hardware_tests(
-            stepper, barriers, distance_sensor1, distance_sensor2, reed, obstacle, encoder, lights, buzzer, hx711
-        ).await?;
-        return Ok(());
+    #[cfg(feature = "hardware_tests")]
+    {
+        crate::hardware_test::run_hardware_tests(crate::hardware_test::HardwareDevices {
+            stepper,
+            barriers,
+            sensor1: distance_sensor1,
+            sensor2: distance_sensor2,
+            reed,
+            obstacle,
+            encoder,
+            lights,
+            buzzer,
+            hx711,
+        })
+        .await?;
+        Ok(())
     }
 
-    // --- SHARED STATE ---
-    let shared = SharedState {
-        sensors: Mutex::new(SharedSensors::default()),
-        bridge_state: Mutex::new(BridgeState::Startup),
-    };
+    #[cfg(not(feature = "hardware_tests"))]
+    {
+        #[cfg(feature = "hil")]
+        {
+            crate::hil_tests::run_hil_tests(crate::hil_tests::HilDevices {
+                stepper,
+                barriers,
+                ds1: distance_sensor1,
+                ds2: distance_sensor2,
+                reed,
+                obstacle,
+                encoder,
+                lights,
+                buzzer,
+                hx711,
+            })
+            .await?;
+            Ok(())
+        }
 
-    info!("Bridge initialized. TEST_MODE is {}. Starting tasks...", TEST_MODE);
+        #[cfg(not(feature = "hil"))]
+        {
+            // --- SHARED STATE ---
+            let shared = SharedState {
+                sensors: Mutex::new(SharedSensors::default()),
+                bridge_state: Mutex::new(BridgeState::Startup),
+            };
 
-    // --- LAUNCH TASKS ---
-    let (res_s, res_m, res_l, res_b, res_c) = join!(
-        sensor_task(reed, obstacle, distance_sensor1, distance_sensor2, hx711, &shared),
-        motion_task(stepper, barriers, encoder, &shared),
-        light_task(lights, &shared),
-        buzzer_task(buzzer, &shared),
-        coordinator_task(&shared),
-    );
+            info!("Bridge initialized. Starting tasks...");
 
-    // If any task fails, report it
-    res_s?; res_m?; res_l?; res_b?; res_c?;
+            // --- LAUNCH TASKS ---
+            let (res_s, res_m, res_l, res_b, res_c) = join!(
+                sensor_task(
+                    reed,
+                    obstacle,
+                    distance_sensor1,
+                    distance_sensor2,
+                    hx711,
+                    &shared
+                ),
+                motion_task(stepper, barriers, encoder, &shared),
+                light_task(lights, &shared),
+                buzzer_task(buzzer, &shared),
+                coordinator_task(&shared),
+            );
 
-    Ok(())
+            // If any task fails, report it
+            res_s?;
+            res_m?;
+            res_l?;
+            res_b?;
+            res_c?;
+
+            Ok(())
+        }
+    }
 }

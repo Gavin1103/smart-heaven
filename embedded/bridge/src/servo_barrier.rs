@@ -1,10 +1,13 @@
-use esp_idf_hal::ledc::*;
+use crate::traits::BarrierPairTrait;
 use anyhow::Result;
 use embassy_time::{Duration, Timer};
+use esp_idf_hal::ledc::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BarrierPosition {
+    #[allow(dead_code)]
     Open,
+    #[allow(dead_code)]
     Closed,
     Stopped,
     Unknown,
@@ -25,16 +28,6 @@ impl BarrierCalibration {
     }
 }
 
-impl Default for BarrierCalibration {
-    fn default() -> Self {
-        Self {
-            open_duty: 819,    // starting point
-            closed_duty: 1638,  // starting point
-        }
-    }
-}
-
-
 pub struct ServoBarrier<'d> {
     driver: LedcDriver<'d>,
     calibration: BarrierCalibration,
@@ -42,16 +35,10 @@ pub struct ServoBarrier<'d> {
 
 impl<'d> ServoBarrier<'d> {
     pub fn new(driver: LedcDriver<'d>, calibration: BarrierCalibration) -> Self {
-        Self { driver, calibration }
-    }
-
-    pub fn set_angle(&mut self, angle: u32) -> Result<()> {
-        let open = self.calibration.open_duty as f32;
-        let closed = self.calibration.closed_duty as f32;
-
-        let duty = open + (closed - open) * (angle as f32 / 180.0);
-        self.driver.set_duty(duty as u32)?;
-        Ok(())
+        Self {
+            driver,
+            calibration,
+        }
     }
 
     pub fn open(&mut self) -> Result<()> {
@@ -78,14 +65,17 @@ pub struct BarrierPair<'d> {
 
 impl<'d> BarrierPair<'d> {
     pub fn new(left: ServoBarrier<'d>, right: ServoBarrier<'d>) -> Self {
-        Self { 
-            left, 
-            right, 
-            current_pos: BarrierPosition::Unknown 
+        Self {
+            left,
+            right,
+            current_pos: BarrierPosition::Unknown,
         }
     }
+}
 
-    pub async fn open(&mut self) -> Result<()> {
+impl<'d> BarrierPairTrait for BarrierPair<'d> {
+    #[allow(dead_code)]
+    async fn open(&mut self) -> Result<()> {
         if self.current_pos == BarrierPosition::Open {
             return Ok(());
         }
@@ -93,18 +83,19 @@ impl<'d> BarrierPair<'d> {
         self.left.open()?;
         Timer::after(Duration::from_millis(800)).await;
         self.left.stop()?;
-        
+
         Timer::after(Duration::from_millis(200)).await;
-        
+
         self.right.open()?;
         Timer::after(Duration::from_millis(800)).await;
         self.right.stop()?;
-        
+
         self.current_pos = BarrierPosition::Open;
         Ok(())
     }
 
-    pub async fn close(&mut self) -> Result<()> {
+    #[allow(dead_code)]
+    async fn close(&mut self) -> Result<()> {
         if self.current_pos == BarrierPosition::Closed {
             return Ok(());
         }
@@ -112,21 +103,45 @@ impl<'d> BarrierPair<'d> {
         self.left.close()?;
         Timer::after(Duration::from_millis(800)).await;
         self.left.stop()?;
-        
+
         Timer::after(Duration::from_millis(200)).await;
-        
+
         self.right.close()?;
         Timer::after(Duration::from_millis(800)).await;
         self.right.stop()?;
-        
+
         self.current_pos = BarrierPosition::Closed;
         Ok(())
     }
 
-    pub fn stop(&mut self) -> Result<()> {
+    fn stop(&mut self) -> Result<()> {
         self.left.stop()?;
         self.right.stop()?;
         self.current_pos = BarrierPosition::Stopped;
         Ok(())
+    }
+
+    fn open_left(&mut self) -> Result<()> {
+        self.left.open()
+    }
+
+    fn close_left(&mut self) -> Result<()> {
+        self.left.close()
+    }
+
+    fn stop_left(&mut self) -> Result<()> {
+        self.left.stop()
+    }
+
+    fn open_right(&mut self) -> Result<()> {
+        self.right.open()
+    }
+
+    fn close_right(&mut self) -> Result<()> {
+        self.right.close()
+    }
+
+    fn stop_right(&mut self) -> Result<()> {
+        self.right.stop()
     }
 }

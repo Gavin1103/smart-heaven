@@ -1,5 +1,5 @@
-use esp_idf_hal::gpio::*;
 use anyhow::Result;
+use esp_idf_hal::gpio::*;
 
 pub struct ShiftRegister<'d> {
     ser: PinDriver<'d, AnyOutputPin, Output>,
