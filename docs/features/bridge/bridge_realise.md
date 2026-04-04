@@ -330,9 +330,12 @@ The system was reviewed through both human and AI-assisted processes.
 The code was reviewed by a team member using GitLab merge requests.
 
 Key feedback included:
-- improvements in code structure and readability
-- validation of correct state machine behavior
-- confirmation that hardware interactions were implemented correctly
+
+- Splitting large test functions into smaller, component-specific tests (e.g., separating buzzer, lights, and sensor tests) to improve readability and reusability
+- Adding more inline comments and file-level descriptions to make complex logic easier to understand
+- Noting that some functions had too many responsibilities and could be further modularized
+
+This feedback confirms that the system structure is correct, while also identifying improvements in maintainability and clarity.
 
 Evidence of this review is shown below:
 
