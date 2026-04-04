@@ -1,6 +1,8 @@
 use crate::traits::EncoderTrait;
 use esp_idf_hal::gpio::*;
 #[allow(dead_code)]
+/// Driver for a rotary encoder (e.g. KY-040).
+/// Ref: https://sensorkit.joy-it.net/en/sensors/ky-040
 pub struct Encoder<'d> {
     clk: PinDriver<'d, AnyIOPin, Input>,
     dt: PinDriver<'d, AnyIOPin, Input>,
@@ -28,6 +30,8 @@ impl<'d> Encoder<'d> {
 
 impl<'d> EncoderTrait for Encoder<'d> {
     #[allow(dead_code)]
+    /// Polling-based update of the encoder position. 
+    /// Should be called frequently (e.g. in a fast loop) to avoid missing steps.
     fn update(&mut self) -> bool {
         let current_clk = self.clk.is_high();
         let mut changed = false;

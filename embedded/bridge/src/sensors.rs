@@ -4,6 +4,8 @@ use embassy_time::{Duration, Instant, Timer};
 use esp_idf_hal::gpio::*;
 use log::{debug, warn};
 
+/// Ultrasonic distance sensor (HC-SR04).
+/// Ref: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
 pub struct DistanceSensor<'d> {
     trig: PinDriver<'d, AnyIOPin, Output>,
     echo: PinDriver<'d, AnyIOPin, Input>,
@@ -20,6 +22,7 @@ impl<'d> DistanceSensor<'d> {
 
 impl<'d> DistanceSensorTrait for DistanceSensor<'d> {
     async fn measure_distance_mm(&mut self) -> Result<Option<u32>> {
+        // Attempt up to 3 times to get a valid reading (reduces noise/jitter)
         for attempt in 0..3 {
             // 1. Ensure trig is low and let it settle
             self.trig.set_low()?;
@@ -73,6 +76,8 @@ impl<'d> DistanceSensorTrait for DistanceSensor<'d> {
             let pulse_us = start.elapsed().as_micros();
 
             // 5. Basic sanity check (max range ~4m = ~23ms)
+            // Speed of sound = 343 m/s = 0.343 mm/us.
+            // Distance = (Time * Speed) / 2 (round trip)
             if pulse_us > 100 && pulse_us < 35000 {
                 return Ok(Some((pulse_us as u32 * 343) / 2000));
             } else if attempt < 2 {
@@ -126,6 +131,8 @@ impl<'d> ReedSensorTrait for ReedSensor<'d> {
 
 
 
+/// 24-bit ADC for bridge weight measurement (load cell).
+/// Ref: https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf
 pub struct Hx711<'d> {
     data: PinDriver<'d, AnyInputPin, Input>,
     sclk: PinDriver<'d, AnyOutputPin, Output>,

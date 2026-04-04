@@ -80,6 +80,8 @@ impl<'d> BarrierPairTrait for BarrierPair<'d> {
             return Ok(());
         }
 
+        // We open barriers one by one to avoid high peak current
+        // that could cause a brownout on the power supply.
         self.left.open()?;
         Timer::after(Duration::from_millis(800)).await;
         self.left.stop()?;
@@ -100,6 +102,7 @@ impl<'d> BarrierPairTrait for BarrierPair<'d> {
             return Ok(());
         }
 
+        // We close barriers one by one to avoid high peak current.
         self.left.close()?;
         Timer::after(Duration::from_millis(800)).await;
         self.left.stop()?;

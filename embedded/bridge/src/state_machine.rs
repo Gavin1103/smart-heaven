@@ -3,6 +3,7 @@ use crate::config::*;
 use embassy_time::{Duration, Instant};
 use log::{error, info, warn};
 
+/// Snapshot of all sensor inputs and system state used for state transitions.
 #[derive(Debug, Clone, Copy)]
 pub struct SharedSensors {
     pub boat_detected: bool,
@@ -31,6 +32,7 @@ impl Default for SharedSensors {
 }
 
 
+/// Possible reasons for the bridge entering a Fault state.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum FaultReason {
     HomingTimeout,
@@ -41,21 +43,36 @@ pub enum FaultReason {
     SensorReadTimeout,
 }
 
+/// The bridge state machine. Each state (except Startup/Fault/Idle) typically carries 
+/// the 'Instant' it was entered to handle time-based transitions.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BridgeState {
     Startup,
+    /// Moving towards the closed position until the reed sensor triggers.
     Homing(Instant),
+    /// Bridge is closed and waiting for a boat.
     IdleClosed,
+    /// A boat has been detected, waiting for confirmation duration.
     BoatDetected(Instant),
+    /// Flashing lights to warn road traffic of impending closure.
     WarningRoadTraffic(Instant),
+    /// Physically lowering the barriers.
     LowerBarriers(Instant),
+    /// Barriers are down, ensuring no cars are trapped on the bridge (weight sensor).
     WaitBridgeClear(Instant),
+    /// Road traffic stopped, bridge clear. Signaling to water traffic.
     WaterPrepRedGreen(Instant),
+    /// Moving the bridge to the open position.
     Opening(Instant),
+    /// Bridge is fully open.
     Open(Instant),
+    /// Checking if any boats/obstacles are still in the way before closing.
     ClosingCheckClearance(Instant),
+    /// Moving the bridge back to the closed position.
     Closing(Instant),
+    /// Physically raising the barriers to allow road traffic.
     RaiseBarriers(Instant),
+    /// System halted due to a safety issue or timeout.
     Fault(FaultReason),
 }
 
@@ -69,6 +86,7 @@ impl BridgeState {
         let mut next_state = *self;
 
         match *self {
+            // Initial state: ensure we aren't starting in a physically impossible configuration.
             BridgeState::Startup => {
                 if sensors.boat_detected && sensors.obstacle_detected {
                     error!("Invalid startup position: multiple sensors blocked!");
@@ -79,6 +97,8 @@ impl BridgeState {
                 }
             }
 
+            // Move towards home (closed). Once reed triggers, we move a bit further 
+            // to ensure it's firmly seated against the support.
             BridgeState::Homing(start_time) => {
                 if sensors.reed_closed {
                     if reed_trigger_pos.is_none() {
@@ -147,6 +167,7 @@ impl BridgeState {
                     info!("Bridge clear! Preparing water lights.");
                     next_state = BridgeState::WaterPrepRedGreen(now);
                 } else if now.duration_since(start_time) >= Duration::from_secs(30) {
+                    // TODO: Move this timeout to config.rs
                     error!("Bridge blocked by weight for too long!");
                     next_state = BridgeState::Fault(FaultReason::SafetyCheckFailed);
                 }

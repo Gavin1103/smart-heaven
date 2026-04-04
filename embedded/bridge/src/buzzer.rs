@@ -2,6 +2,8 @@ use crate::traits::BuzzerTrait;
 use anyhow::Result;
 use esp_idf_hal::gpio::*;
 
+/// Driver for an active buzzer (e.g. KY-012).
+/// Ref: https://sensorkit.joy-it.net/en/sensors/ky-012
 pub struct Buzzer<'d> {
     pin: PinDriver<'d, AnyOutputPin, Output>,
 }

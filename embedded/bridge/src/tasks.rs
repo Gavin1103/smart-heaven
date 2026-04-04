@@ -24,6 +24,7 @@ pub struct SharedState {
 
 use crate::traits::*;
 
+/// Continuous task to sample all sensors and update the shared state.
 pub async fn sensor_task<R, O, D1, D2, W>(
     reed: R,
     obstacle: O,
@@ -44,11 +45,14 @@ where
         sensors.last_sensor_update = Instant::now();
     }
 
+    // --- WEIGHT SENSOR CALIBRATION ---
+    // Calibrate the bridge's empty weight (baseline) only when the bridge is idle and closed.
     let mut baseline: f32 = 0.0;
     let mut baseline_calibrated = false;
 
+    // TODO: Move these to config.rs
     let mut car_counter = 0;
-    const CAR_THRESHOLD: f32 = 90.0;
+    const CAR_THRESHOLD: f32 = 90.0; // In grams? (depends on SCALE_FACTOR)
     const SCALE_FACTOR: f32 = 0.76;
 
     let mut reed_samples: u8 = 0;
@@ -75,6 +79,8 @@ where
                     break;
                 }
                 if let Ok(val) = hx711.read().await {
+                    // 8388607 is the maximum positive 24-bit value for HX711 (0x7FFFFF).
+                    // We filter it out along with 0 and -1 as potential invalid/stuck readings.
                     if val != 0 && val != -1 && val != 8388607 {
                         baseline += val as f32;
                         samples += 1;
@@ -97,6 +103,7 @@ where
             );
         }
 
+        // Debounce obstacle sensor: requires 2 consecutive blocked readings to trigger.
         let obs_blocked_this_cycle = obstacle.is_blocked();
         if obs_blocked_this_cycle {
             obs_samples = obs_samples.saturating_add(1);
@@ -167,7 +174,8 @@ where
                         car_counter += 1;
                     } else {
                         car_counter = 0;
-                        // The Drift Killer: constantly pull baseline to current if empty
+                        // The Drift Killer: slowly adjusts the baseline to follow
+                        // ambient weight changes (temperature, moisture etc.) when bridge is empty.
                         baseline = (baseline * 0.8) + (current_raw * 0.2);
                     }
 
@@ -191,6 +199,7 @@ where
     }
 }
 
+/// Moves actuators (stepper, barriers) based on the current system state.
 pub async fn motion_task<S, B, E>(
     mut stepper: S,
     mut barriers: B,
@@ -368,6 +377,7 @@ where
     }
 }
 
+/// Periodically triggers the state machine transition logic and updates the shared state.
 pub async fn coordinator_task(shared: &SharedState) -> Result<()> {
     let mut last_logged_state: Option<BridgeState> = None;
     let mut log_counter: u32 = 0;

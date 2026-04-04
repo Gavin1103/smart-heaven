@@ -47,6 +47,7 @@ use crate::stepper::StepperPins;
 use crate::tasks::*;
 
 
+/// The entry point of the application. Initializes the ESP32 log and starts the bridge task.
 fn main() {
     esp_idf_svc::sys::link_patches();
     esp_idf_svc::log::EspLogger::initialize_default();
@@ -58,10 +59,14 @@ fn main() {
     });
 }
 
+/// Main orchestration function that initializes hardware, state, and launches concurrent tasks.
 async fn run_bridge() -> Result<()> {
     let peripherals = Peripherals::take().unwrap();
 
     // --- PIN INITIALIZATION ---
+    // Hardware initialization is quite verbose here.
+    // Consider moving this to a dedicated 'Hardware' struct or module.
+    
     // Shift Register Output Enable (OE) - Active Low, drive LOW to enable outputs
     let mut oe = PinDriver::output(peripherals.pins.gpio9)?;
     oe.set_low()?;
@@ -146,6 +151,7 @@ async fn run_bridge() -> Result<()> {
 
     #[cfg(feature = "hardware_tests")]
     {
+        // Special mode for testing individual hardware components.
         crate::hardware_test::run_hardware_tests(crate::hardware_test::HardwareDevices {
             stepper,
             barriers,
@@ -166,6 +172,7 @@ async fn run_bridge() -> Result<()> {
     {
         #[cfg(feature = "hil")]
         {
+            // Hardware-in-the-Loop (HIL) tests for automated verification.
             crate::hil_tests::run_hil_tests(crate::hil_tests::HilDevices {
                 stepper,
                 barriers,
@@ -185,6 +192,8 @@ async fn run_bridge() -> Result<()> {
         #[cfg(not(feature = "hil"))]
         {
             // --- SHARED STATE ---
+            // Contains the state of all sensors and the current bridge FSM state,
+            // protected by Mutexes for safe access across tasks.
             let shared = SharedState {
                 sensors: Mutex::new(SharedSensors::default()),
                 bridge_state: Mutex::new(BridgeState::Startup),
@@ -193,6 +202,7 @@ async fn run_bridge() -> Result<()> {
             info!("Bridge initialized. Starting tasks...");
 
             // --- LAUNCH TASKS ---
+            // Run all bridge control tasks concurrently.
             let (res_s, res_m, res_l, res_b, res_c) = join!(
                 sensor_task(
                     reed,

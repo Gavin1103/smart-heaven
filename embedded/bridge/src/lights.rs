@@ -6,6 +6,8 @@ pub struct TrafficLights<'d> {
     register: ShiftRegister<'d>,
 }
 
+// Bitmask for the 74HC595 shift register outputs. 
+// Match the physical wiring of LEDs to the register.
 pub const ROAD_RED: u8 = 1 << 0;
 pub const ROAD_GREEN: u8 = 1 << 1;
 pub const ROAD_WARNING: u8 = 1 << 2;

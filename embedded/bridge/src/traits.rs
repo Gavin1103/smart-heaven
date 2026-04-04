@@ -1,24 +1,35 @@
 #![allow(dead_code)]
 use anyhow::Result;
 
+/// Interface for ultrasonic distance sensors (e.g. HC-SR04).
 pub trait DistanceSensorTrait {
+    /// Measures the distance in millimeters. Returns None if measurement fails.
     async fn measure_distance_mm(&mut self) -> Result<Option<u32>>;
 }
 
+/// Interface for digital obstacle sensors (e.g. IR proximity sensor).
 pub trait ObstacleSensorTrait {
+    /// Returns true if an obstacle is detected (sensor is blocked).
     fn is_blocked(&self) -> bool;
 }
 
+/// Interface for reed sensors (magnetic switches).
 pub trait ReedSensorTrait {
+    /// Returns true if the magnet is near (switch is closed).
     fn is_closed(&self) -> bool;
 }
 
+/// Interface for weight sensors (load cells via HX711).
 pub trait WeightSensorTrait {
+    /// Reads the raw value from the ADC.
     async fn read(&mut self) -> Result<i32>;
 }
 
+/// Interface for a 4-wire stepper motor controller (e.g. ULN2003).
 pub trait StepperTrait {
+    /// Applies a single step pattern to the motor coils.
     fn apply_step(&mut self, step: &[bool; 4]) -> Result<()>;
+    /// De-energizes all coils to prevent overheating.
     fn stop(&mut self) -> Result<()>;
 }
 

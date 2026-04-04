@@ -1,8 +1,10 @@
 #![allow(dead_code)]
 use embassy_time::Duration;
 
-pub const FULL_ROTATION: i32 = 6400;
+// --- MOTION & STEPPER CONSTANTS ---
+pub const FULL_ROTATION: i32 = 6400; // Steps for a complete bridge movement (90 degrees or full rotation depends on gearing)
 
+// ULN2003 / 28BYJ-48 half-step sequence
 pub const STEP_SEQUENCE: [[bool; 4]; 8] = [
     [true, false, false, false],
     [true, true, false, false],
@@ -14,14 +16,16 @@ pub const STEP_SEQUENCE: [[bool; 4]; 8] = [
     [true, false, false, true],
 ];
 
-pub const FLASH_TICK_MS: u64 = 250;
+// --- DURATIONS & TIMING ---
+pub const FLASH_TICK_MS: u64 = 250; // Milliseconds between traffic light flashes
 pub const BARRIER_MOVE_DURATION: Duration = Duration::from_millis(2000);
 pub const WARNING_DURATION: Duration = Duration::from_secs(3);
 pub const BRIDGE_WAIT_DURATION: Duration = Duration::from_secs(5);
-pub const STEP_INTERVAL: Duration = Duration::from_millis(5);
+pub const STEP_INTERVAL: Duration = Duration::from_millis(5); // Minimum time between stepper steps
 
-pub const BOAT_DETECTION_DISTANCE_MM: u32 = 50;
-pub const BOAT_DETECTION_CONFIRMATION: Duration = Duration::from_millis(1000);
+// --- SENSOR CONSTANTS ---
+pub const BOAT_DETECTION_DISTANCE_MM: u32 = 50; // Trigger distance for ultrasonic sensors
+pub const BOAT_DETECTION_CONFIRMATION: Duration = Duration::from_millis(1000); // Time boat must be detected before acting
 pub const WATER_PREP_DURATION: Duration = Duration::from_millis(2000);
 pub const CLEARANCE_CHECK_DURATION: Duration = Duration::from_millis(2000);
 pub const BRIDGE_TIMEOUT: Duration = Duration::from_secs(40);
