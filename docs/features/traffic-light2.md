@@ -63,15 +63,21 @@ Smart traffic lights can also be used to help maintain the speed limit. For exam
 
 ### 3.	What kinds of ways are there to do this?
 
+first we are goin tolook in to 3 diffrent sensors that we can use to make our traffic light smart. then baste on my findings im going to make a desision on what sensors I am going to use fot my city 
+
+
+## sensors 
 1. Inductive-loop
-induction loops are one of the most commen methods to used in traffick light systems to detect the presence of a vehicle. they consist out of wire loops embedded in the pavement that create a magnetic field. when a an driving object made out of metal dives over or stops above it the magnetic field, this change is detected by the system. a signal is sent to the system that a car is waiting. They are reliable, widely used, and form an important part of many intelligent traffic control systems.
+Induction loops are one of the most common methods used in traffic light systems today to detect the presence of a vehicle.They consist of wire loops embedded in the pavement that generate a magnetic field when an electric current flows through them. When a vehicle made of metal drives over or stops above the loop, it disturbs this magnetic field.This change is detected by a controller, which then sends a signal to the traffic light system indicating that a vehicle is present and waiting. Induction loops are reliable, widely used, and form an important part of many intelligent traffic control systems.
 
 2. ultrasoonsensors
 Ultrasonic sensors are not really commomly used in traffic light systems to detect the presence and distance of vehicles. They work by sending out high-frequency sound waves and measuring the time it takes for the echo to return after bouncing off an object, such as a car. Based on the time it takes for the sound to get back, the system can calculate how far away the object is. In traffic light systems, ultrasonic sensors are often mounted above or beside the road to monitor traffic flow without the need need to be instaled in the pavement. The data collected is sent to a microcontroller, which can then adjust the traffic lights in real time, for example by extending a green light when vehicles are detected or switching signals when no traffic is present. Ultrasonic sensors are relatively low-cost, easy to install, and well-suited for prototypes and smart traffic systems.
 
 3. camera detection 
-4. laser and photoresistor (LDR)
- 
+camera detection in smart traffic lights woeks by analyzing live video date in the form of imafes to detect vihicles and other travic to determen de conditions. The system looks at a set detection zones and recognizes when a vehicle enters the area. Based on this information, the traffic light controller can adjust signal timing or detect violations such as running a red light. Camera systems are more expensive but easier to install and maintain since they are placed above the road and dont need any big peperation to install. A major disadvantage of camera-based detection is that it is sensitive to environmental conditions such as rain, fog, darkness, and bright sunlight
+
+
+
 
 
   [my trafficlight design ](design.md)
@@ -80,5 +86,7 @@ Ultrasonic sensors are not really commomly used in traffic light systems to dete
 Sourses 
 https://www.youtube.com/watch?v=DP62ogEZgkI
 https://www.sciencedirect.com/science/article/abs/pii/S014829632100847X
-
+https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
+https://maxbotix.com/blogs/blog/how-ultrasonic-sensors-work?srsltid=AfmBOoqG84AXEDQptJkeMA676lsLtWJMXrspR04HYBMuo0ncmYmCnHvb
+https://jackwinsafety.com/what-are-the-cameras-on-top-of-traffic-lights/
 chatGPT
