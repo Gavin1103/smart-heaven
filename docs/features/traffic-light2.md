@@ -63,7 +63,7 @@ Smart traffic lights can also be used to help maintain the speed limit. For exam
 
 ### 3.	What kinds of ways are there to do this?
 
-1. loop induction 
+1. Inductive-loop
 induction loops are one of the most commen methods to used in traffick light systems to detect the presence of a vehicle. they consist out of wire loops embedded in the pavement that create a magnetic field. when a an driving object made out of metal dives over or stops above it the magnetic field, this change is detected by the system. a signal is sent to the system that a car is waiting. They are reliable, widely used, and form an important part of many intelligent traffic control systems.
 
 2. ultrasoonsensors
