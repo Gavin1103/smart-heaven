@@ -74,13 +74,8 @@ Induction loops are one of the most common methods used in traffic light systems
 Ultrasonic sensors are not really commomly used in traffic light systems to detect the presence and distance of vehicles. They work by sending out high-frequency sound waves and measuring the time it takes for the echo to return after bouncing off an object, such as a car. Based on the time it takes for the sound to get back, the system can calculate how far away the object is. In traffic light systems, ultrasonic sensors are often mounted above or beside the road to monitor traffic flow without the need need to be instaled in the pavement. The data collected is sent to a microcontroller, which can then adjust the traffic lights in real time, for example by extending a green light when vehicles are detected or switching signals when no traffic is present. Ultrasonic sensors are relatively low-cost, easy to install, and well-suited for prototypes and smart traffic systems.
 
 3. camera detection 
-camera detection in smart traffic lights woeks by analyzing live video date in the form of imafes to detect vihicles and other travic to determen de conditions. The system looks at a set detection zones and recognizes when a vehicle enters the area. Based on this information, the traffic light controller can adjust signal timing or detect violations such as running a red light. Camera systems are more expensive but easier to install and maintain since they are placed above the road and dont need any big peperation to install. A major disadvantage of camera-based detection is that it is sensitive to environmental conditions such as rain, fog, darkness, and bright sunlight
-
-
-
-
-
-  [my trafficlight design ](design.md)
+camera detection in smart traffic lights woeks by analyzing live video date in the form of imafes to detect vihicles and other travic to determen de conditions. The system looks at a set detection zones and recognizes when a vehicle enters the area. Based on this information, the traffic light controller can adjust signal timing or detect violations such as running a red light. Camera systems are more expensive but easier to install and maintain since they are placed above the road and dont need any big peperation to install. A major disadvantage of camera-based detection is that it is sensitive to environmental conditions such as rain, fog, darkness, and bright sunlight.
+ [my trafficlight design ](design.md)
  
 
 Sourses 
