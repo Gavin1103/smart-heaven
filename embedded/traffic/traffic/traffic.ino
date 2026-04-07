@@ -10,6 +10,8 @@ int green = 42;
 int delayGreenToYellow = 3000;
 int delayYellowToRed = 1000;
 int RedCleantime = 700;
+
+unsigned long previousMillis = 0;
 void trafficN() ;
 void trafficZ() ;
 void trafficW() ;
@@ -35,6 +37,7 @@ int duration[] = {
 };
 
 void setup() {
+
   pinMode(latchPin, OUTPUT);
   pinMode(clockPin, OUTPUT);
   pinMode(dataPin, OUTPUT);
@@ -43,7 +46,7 @@ void setup() {
   pinMode(orange, OUTPUT);
   pinMode(red, OUTPUT);
   Serial.begin(115200);
-
+  m
 }
 
 void loop() {

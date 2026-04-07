@@ -16,21 +16,25 @@ What are smart traffic lights?
 
 How do “normal” traffic lights work?
 One of the most common irritations in traffic is congestion. Jams are the reason people are late to work or experience stress. It’s not only annoying for people but also harmful to the environment. The longer cars are stuck in traffic, the longer their engines run and pollute the area, which is bad for everyone. A simple and relatively low-cost solution for this problem is traffic lights, which should help guide the traffic. But how do they work exactly? In short, a traffic light is a set of three lights (red, green, and orange) facing each lane of an intersection. A green light means the lane can cross the road, orange means it will soon turn red and the lane should stop if possible, and red means they cannot cross.
-Let’s look at an example of a standard four-lane intersection.
+Let’s look at an example of a standard four-lane intersection(look at image 1.).
 
-![crossroad](../assets/treffic/traf1.png)
+![crossroad](../assets/treffic/traf1.png) 
 
-At every approach to an intersection, there are three possible directions to go: right, left, and straight. In traffic light systems, right turns and left turns are often grouped into one movement. Because of this, this intersection has 8 vehicle movements and 4 pedestrian movements.
+ <sup><sub>Image 1. in the immage is a 4 lane traffic crossing vissible without any markings of direction  </sub></sup>
+
+At every approach to an intersection, there are three possible directions to go: right, left, and straight. In traffic light systems, right turns and left turns are often grouped into one movement. Because of this, this intersection has 8 vehicle movements and 4 pedestrian movements(look at image 2).
 
 ![crossroad+movement](../assets/treffic/traf2.png)
 
+<sup><sub>Image 2. in the immage is a 4 lane traffic crossing vissible in this one I added the directions that vehicle can move in </sub></sup>
 
 These movements are grouped into phases of traffic signals.
-If we look at the left-turn movements on opposite sides of the intersection, they can be grouped into one phase because both directions can turn left at the same time without conflicts. In the diagram, you can see the four phases.
+If we look at the left-turn movements on opposite sides of the intersection, they can be grouped into one phase because both directions can turn left at the same time without conflicts. In the image 3, you can see the four phases in a diagram.
 
 ![phases](../assets/treffic/traf3.png)
 
-(This is called a ring-and-barrier diagram.)
+<sup><sub>Image 3. This is a ring-and-barrier diagram.   </sub></sup>
+
 
 Each phase consists of a green, orange (yellow), and red light, each with its own duration. First, the green light turns on for a certain amount of time. This is followed by the orange light for a short duration, and then the red light turns on, signaling the end of the phase.
 
@@ -42,7 +46,7 @@ Smart traffic light
 
 
 Why do we need smarter traffic lights? 
-Traffic jams are a real problem in cities. Its not only  nothing for People and can cause a lot of stress but it also increases air pollution and bad traffic lights can also cause Dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to wheel time conditions.
+Traffic jams are a real problem in cities. Its not only  nothing for People and can cause a lot of stress but it also increases air pollution and bad traffic lights can also cause Dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to real time conditions.
 What is a smart traffic light 
 
 
@@ -78,7 +82,7 @@ camera detection in smart traffic lights woeks by analyzing live video date in t
 
 
 ## advice 
-For this project, it is recommended to use ultrasonic sensors as the detection method to det. Ultrasonic sensors are relatively low-cost, easy to install, and suitable for small-scale prototypes. They provide reliable distance measurements and are not affected by lighting conditions, which makes them practical for indoor and controlled environments.
+For this project, it is recommended to use ultrasonic sensors as the detection method to detect vehicles. Ultrasonic sensors are relatively low-cost, easy to install, and suitable for small-scale prototypes. They provide reliable distance measurements and are not affected by lighting conditions, which makes them practical for indoor and controlled environments.
 
 While induction loops are more reliable in real-world traffic systems, they are difficult to implement in a prototype because they need to be installed in the road surface. Camera-based systems offer more advanced data and flexibility, but they are more expensive and sensitive to environmental conditions such as lighting and weather.
 
@@ -86,7 +90,12 @@ Therefore, ultrasonic sensors are the best choice for this project, as they offe
  [my trafficlight design ](design.md)
  
 
-Sourses 
+
+
+
+
+
+### Sourses 
 https://www.youtube.com/watch?v=DP62ogEZgkI
 https://www.sciencedirect.com/science/article/abs/pii/S014829632100847X
 https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
