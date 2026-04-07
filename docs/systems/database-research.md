@@ -245,7 +245,7 @@ SQLite is a lightweight relational database that runs locally inside application
 
 However, SQLite is designed for small systems with limited users. It does not support many simultaneous connections, which makes it less suitable for projects with multiple ESP32 devices sending data at the same time. (About SQLite, z.d.)
 
-## 6.6 omparison Based on Functional and Non-Functional Requirements
+## 6.6 Comparison Based on Functional and Non-Functional Requirements
 
 To select the most suitable relational database for the smart city tile system, the databases were compared using the functional and non-functional requirements defined earlier.
 
