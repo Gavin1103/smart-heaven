@@ -87,6 +87,7 @@ For this project, it is recommended to use ultrasonic sensors as the detection m
 While induction loops are more reliable in real-world traffic systems, they are difficult to implement in a prototype because they need to be installed in the road surface. Camera-based systems offer more advanced data and flexibility, but they are more expensive and sensitive to environmental conditions such as lighting and weather.
 
 Therefore, ultrasonic sensors are the best choice for this project, as they offer a good balance between cost, simplicity, and functionality while still demonstrating the concept of a smart traffic light system.
+
  [my trafficlight design ](design.md)
  
 
@@ -96,9 +97,19 @@ Therefore, ultrasonic sensors are the best choice for this project, as they offe
 
 
 ### Sourses 
-https://www.youtube.com/watch?v=DP62ogEZgkI
+How Do Traffic Signals Work? (z.d.). YouTube. https://www.youtube.com/watch?v=DP62ogEZgkI
+
+Rokonuzzaman, M. (2021). Title of the article. Journal Name.
 https://www.sciencedirect.com/science/article/abs/pii/S014829632100847X
+
+Editraffic. (2023). Inductive loop detector basics.
 https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
-https://maxbotix.com/blogs/blog/how-ultrasonic-sensors-work?srsltid=AfmBOoqG84AXEDQptJkeMA676lsLtWJMXrspR04HYBMuo0ncmYmCnHvb
+
+
+MaxBotix Inc. (z.d.). How ultrasonic sensors work.
+https://maxbotix.com/blogs/blog/how-ultrasonic-sensors-work
+
+Jackwin Safety. (z.d.). What are the cameras on top of traffic lights?
 https://jackwinsafety.com/what-are-the-cameras-on-top-of-traffic-lights/
+
 chatGPT
