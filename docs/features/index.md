@@ -21,7 +21,7 @@ Copy the template and start filling it out as soon as you begin building.
   
   A small moving bridge that safely opens/closes with clear signals.
   
-  [:material-arrow-right: Open](bridge.md)
+  [:material-arrow-right: Open](bridge/index.md)
 
 :material-train: **Railway barrier**
   

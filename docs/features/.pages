@@ -2,7 +2,7 @@ title: Features
 nav:
   - Overview: index.md
   - Smart traffic lights: traffic-lights.md
-  - Smart bridge: bridge.md
+  - Smart bridge: bridge
   - Railway barrier: railway-barrier.md
   - Smart parking: parking.md
   - Busstop design: busstop_design.md
