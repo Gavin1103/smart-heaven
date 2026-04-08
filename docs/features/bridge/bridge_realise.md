@@ -278,7 +278,7 @@ The implementation satisfies all defined safety requirements and acceptance crit
 ![Clipp output](../../assets/images/rocco/clippy-output.png)
 
 unit tests → FSM validated:
-![Unit Test Output](PLACEHOLDER_unit_test_output.png)
+![Unit Test Output](../../assets/images/rocco/hil-test-output.png)
 
 ### Code Review
 
