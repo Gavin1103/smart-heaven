@@ -9,8 +9,10 @@ in the scematic you can see a symulation of my smart trafficlight design. It is 
 |--------|-----------|
 | 11 | Resistors 220Ω |
 | 1 | Passive buzzer |
-| 7 | Green LED |
 | 1 | MH breadboard power module supply module |
 | 3 | HC-SR04 ultrasonic sensor |
 | 1 | ESP32 |
+| 7 | Green LED |
+| 7 | red LED |
+| 3 | orange LED |
 
