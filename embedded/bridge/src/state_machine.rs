@@ -41,6 +41,9 @@ pub enum FaultReason {
     InvalidStartupState,
     SafetyCheckFailed,
     SensorReadTimeout,
+    /// Stepper commanded a full opening cycle but the reed sensor is still closed,
+    /// meaning the bridge deck never physically left the closed position (stalled motor / too heavy).
+    MotorStall,
 }
 
 /// The bridge state machine. Each state (except Startup/Fault/Idle) typically carries 
@@ -148,17 +151,29 @@ impl BridgeState {
                 }
             }
 
+            // --- NEW SAFETY SEQUENCE ---
             BridgeState::WarningRoadTraffic(start_time) => {
                 if now.duration_since(start_time) >= WARNING_DURATION {
-                    info!("Lowering barriers...");
+                    info!("Warning complete. Waiting for bridge to clear...");
+                    next_state = BridgeState::WaitBridgeClear(now);
+                }
+            }
+
+            BridgeState::WaitBridgeClear(start_time) => {
+                if !sensors.car_detected {
+                    info!("Bridge clear! Lowering barriers.");
                     next_state = BridgeState::LowerBarriers(now);
+                } else if now.duration_since(start_time) >= Duration::from_secs(30) {
+                    // TODO: Move this timeout to config.rs
+                    error!("Bridge blocked by weight for too long!");
+                    next_state = BridgeState::Fault(FaultReason::SafetyCheckFailed);
                 }
             }
 
             BridgeState::LowerBarriers(start_time) => {
                 if now.duration_since(start_time) >= BARRIER_MOVE_DURATION {
-                    info!("Barriers closed. Checking for cars on bridge...");
-                    next_state = BridgeState::WaitBridgeClear(now);
+                    info!("Barriers closed. Preparing water lights.");
+                    next_state = BridgeState::WaterPrepRedGreen(now);
                 }
             }
 
@@ -184,21 +199,30 @@ impl BridgeState {
                 if now.duration_since(start_time) >= BRIDGE_TIMEOUT {
                     next_state = BridgeState::Fault(FaultReason::OpeningTimeout);
                 } else if sensors.stepper_pos >= FULL_ROTATION {
-                    info!("Bridge open! stepper_pos={}", sensors.stepper_pos);
-                    next_state = BridgeState::Open(now);
+                    if sensors.reed_closed {
+                        // Reed still triggered after a full stepper cycle means the bridge
+                        // deck never left the closed position — motor stalled (too heavy?).
+                        error!(
+                            "[OPENING] Stepper completed {} steps but reed is still closed! \
+                             Bridge did not open. Motor stall or overload? stepper_pos={}",
+                            FULL_ROTATION, sensors.stepper_pos
+                        );
+                        next_state = BridgeState::Fault(FaultReason::MotorStall);
+                    } else {
+                        info!("Bridge open! stepper_pos={}", sensors.stepper_pos);
+                        next_state = BridgeState::Open(now);
+                    }
                 }
             }
 
             BridgeState::Open(start_time) => {
-                if sensors.boat_detected || sensors.obstacle_detected {
-                    if now.duration_since(start_time) >= Duration::from_millis(500) {
-                        info!(
-                            "[FSM] Resetting Open wait because: boat={}, obs={}",
-                            sensors.boat_detected, sensors.obstacle_detected
-                        );
-                        next_state = BridgeState::Open(now);
-                    }
-                } else if now.duration_since(start_time) >= BRIDGE_WAIT_DURATION {
+                // Only proceed to closing when the waterway is clear AND the minimum
+                // wait has elapsed. If a boat/obstacle is still present we simply keep
+                // waiting — no timer reset needed.
+                if now.duration_since(start_time) >= BRIDGE_WAIT_DURATION
+                    && !sensors.boat_detected
+                    && !sensors.obstacle_detected
+                {
                     info!("Checking clearance for closing...");
                     next_state = BridgeState::ClosingCheckClearance(now);
                 }
@@ -216,7 +240,8 @@ impl BridgeState {
 
             BridgeState::Closing(start_time) => {
                 if sensors.obstacle_detected {
-                    info!("OBSTACLE DETECTED while closing! Re-opening.");
+                    // Boat still crossing — abort close and wait again.
+                    warn!("[CLOSING] IR blocked while closing, re-opening!");
                     next_state = BridgeState::Opening(now);
                 } else if now.duration_since(start_time) >= BRIDGE_TIMEOUT {
                     next_state = BridgeState::Fault(FaultReason::ClosingTimeout);

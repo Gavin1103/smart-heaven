@@ -20,11 +20,11 @@ pub const STEP_SEQUENCE: [[bool; 4]; 8] = [
 pub const FLASH_TICK_MS: u64 = 250; // Milliseconds between traffic light flashes
 pub const BARRIER_MOVE_DURATION: Duration = Duration::from_millis(2000);
 pub const WARNING_DURATION: Duration = Duration::from_secs(3);
-pub const BRIDGE_WAIT_DURATION: Duration = Duration::from_secs(5);
+pub const BRIDGE_WAIT_DURATION: Duration = Duration::from_secs(30);
 pub const STEP_INTERVAL: Duration = Duration::from_millis(5); // Minimum time between stepper steps
 
 // --- SENSOR CONSTANTS ---
-pub const BOAT_DETECTION_DISTANCE_MM: u32 = 50; // Trigger distance for ultrasonic sensors
+pub const BOAT_DETECTION_DISTANCE_MM: u32 = 100; // Trigger distance for ultrasonic sensors
 pub const BOAT_DETECTION_CONFIRMATION: Duration = Duration::from_millis(1000); // Time boat must be detected before acting
 pub const WATER_PREP_DURATION: Duration = Duration::from_millis(2000);
 pub const CLEARANCE_CHECK_DURATION: Duration = Duration::from_millis(2000);

@@ -2,7 +2,16 @@ use crate::traits::*;
 use anyhow::Result;
 use embassy_time::{Duration, Instant, Timer};
 use esp_idf_hal::gpio::*;
-use log::{debug, warn};
+use log::debug;
+
+/// Busy-wait for the given number of microseconds without yielding to the async executor.
+/// Used for time-critical bit-banging (e.g. HX711) where an await point would let another
+/// task run and potentially violate the 60 µs inter-clock-pulse deadline.
+#[inline(always)]
+fn delay_us_blocking(us: u32) {
+    // SAFETY: ets_delay_us is a simple busy-wait loop with no side effects.
+    unsafe { esp_idf_sys::ets_delay_us(us) };
+}
 
 /// Ultrasonic distance sensor (HC-SR04).
 /// Ref: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
@@ -90,7 +99,7 @@ impl<'d> DistanceSensorTrait for DistanceSensor<'d> {
                 continue;
             }
         }
-        warn!("[HC-SR04] All measurement attempts timed out or failed.");
+        debug!("[HC-SR04] All measurement attempts timed out or failed.");
         Ok(None)
     }
 }
@@ -160,20 +169,23 @@ impl<'d> WeightSensorTrait for Hx711<'d> {
             Timer::after_micros(10).await;
         }
 
+        // Clock out 24 bits. Use blocking delays — the HX711 will enter power-down
+        // if SCLK stays HIGH for more than 60 µs, which can happen if we use
+        // Timer::after_micros (an await point that lets other Embassy tasks run).
         for _ in 0..24 {
             self.sclk.set_high()?;
-            Timer::after_micros(1).await;
+            delay_us_blocking(1);
             value <<= 1;
             if self.data.is_high() {
                 value |= 1;
             }
             self.sclk.set_low()?;
-            Timer::after_micros(1).await;
+            delay_us_blocking(1);
         }
 
         // 25th pulse sets gain to 128 for next read
         self.sclk.set_high()?;
-        Timer::after_micros(1).await;
+        delay_us_blocking(1);
         self.sclk.set_low()?;
 
         // Sign extend 24-bit to 32-bit
