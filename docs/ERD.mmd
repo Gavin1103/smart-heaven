@@ -1,0 +1,48 @@
+erDiagram
+    HARDWARE_TYPE {
+        int id PK
+        string key "RAILWAY_BARRIER | TRAFFIC_LIGHT | PARKING_SPOT"
+        string name
+        datetime created_at
+        datetime updated_at
+    }
+
+    DEVICE {
+        int id PK
+        string name "Traffic light east"
+        string code "TL 01-04"
+        string description
+        int hardware_type_id FK
+        string location_name
+        float latitude
+        float longitude
+        string status "ONLINE | OFFLINE | MAINTENANCE | ERROR"
+        datetime last_seen_at
+        datetime installed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    DEVICE_STATE {
+        int id PK
+        int device_id FK
+        string state
+        string status_message
+        json data
+        datetime created_at
+        datetime updated_at
+    }
+
+    LOG {
+        int id PK
+        int device_id FK
+        string level "INFO | WARNING | ERROR"
+        string event_type
+        string message
+        json payload
+        datetime created_at
+    }
+
+    HARDWARE_TYPE ||--o{ DEVICE : contains
+    DEVICE ||--o{ LOG : writes
+    DEVICE ||--|| DEVICE_STATE : current_state
