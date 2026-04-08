@@ -124,26 +124,8 @@ The system was tested in multiple real-world scenarios.
 This video shows the **complete bridge cycle from start to finish**.
 
 <video controls width="70%">
-  <source src="PLACEHOLDER_normal_operation.mp4" type="video/mp4">
+  <source src="../../assets/videos/rocco/bridge-video.mp4" type="video/mp4">
 </video>
-
----
-
-#### 🎬 What to film (VERY IMPORTANT)
-
-Film this exact sequence:
-
-1. Power on the system
-2. Homing sequence (bridge finds zero position)
-3. Place an object in front of ultrasonic sensor (simulate boat)
-4. Traffic lights switch to warning
-5. Barriers close
-6. Bridge opens
-7. Remove object
-8. Bridge closes
-9. Barriers open
-
-👉 Make sure ALL steps are clearly visible
 
 ---
 
@@ -165,34 +147,22 @@ The system performs the full sequence correctly and follows the FSM logic.
 
 ---
 
-### Scenario 1 – Obstacle under bridge during closing
+### Scenario 1 – Obstacle under bridge
 
 #### 🎥 What am I watching?
 
-This video shows what happens when an object blocks the bridge while it is closing.
+This video shows what happens when an object blocks the bridge while its open sequence is in progress.
 
 <video controls width="70%">
-  <source src="PLACEHOLDER_obstacle_under_bridge.mp4" type="video/mp4">
+  <source src="../../assets/videos/rocco/bridge-under-clearance.mp4" type="video/mp4">
 </video>
-
----
-
-#### 🎬 What to film
-
-1. Start normal opening sequence
-2. Let bridge open fully
-3. Remove boat (trigger closing)
-4. While closing → place object under bridge (IR sensor)
-5. Show that bridge reacts
-
-👉 Important: film the exact moment of interruption
 
 ---
 
 #### Expected behavior
 
-- Bridge stops closing
-- Bridge reopens immediately
+- Bridge stays open until obstacle is removed
+- System waits until obstacle is gone
 
 ---
 
@@ -209,19 +179,8 @@ Bridge transitions from **ClosingCheck → OpenMonitoring**, preventing unsafe c
 This video shows behavior when weight is detected on the bridge deck.
 
 <video controls width="70%">
-  <source src="PLACEHOLDER_load_on_bridge.mp4" type="video/mp4">
+  <source src="../../assets/videos/rocco/bridge-car-clearance.mp4" type="video/mp4">
 </video>
-
----
-
-#### 🎬 What to film
-
-1. System in IdleClosed
-2. Place object on bridge (simulate car)
-3. Trigger boat detection
-4. Show system waiting
-5. Remove object
-6. Show system continuing
 
 ---
 
@@ -319,7 +278,7 @@ The implementation satisfies all defined safety requirements and acceptance crit
 ![Clipp output](../../assets/images/rocco/clippy-output.png)
 
 unit tests → FSM validated:
-![Unit Test Output](PLACEHOLDER_unit_test_output.png)
+![Unit Test Output](../../assets/images/rocco/hil-test-output.png)
 
 ### Code Review
 
