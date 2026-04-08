@@ -123,9 +123,8 @@ The system was tested in multiple real-world scenarios.
 
 This video shows the **complete bridge cycle from start to finish**.
 
-<video controls width="70%">
-  <source src="../../assets/videos/rocco/bridge-video.mp4" type="video/mp4">
-</video>
+![type:video](../../assets/videos/rocco/bridge-video.mp4)
+
 
 ---
 
@@ -153,9 +152,7 @@ The system performs the full sequence correctly and follows the FSM logic.
 
 This video shows what happens when an object blocks the bridge while its open sequence is in progress.
 
-<video controls width="70%">
-  <source src="../../assets/videos/rocco/bridge-under-clearance.mp4" type="video/mp4">
-</video>
+![type:video](../../assets/videos/rocco/bridge-under-clearance.mp4)
 
 ---
 
@@ -178,9 +175,7 @@ Bridge transitions from **ClosingCheck → OpenMonitoring**, preventing unsafe c
 
 This video shows behavior when weight is detected on the bridge deck.
 
-<video controls width="70%">
-  <source src="../../assets/videos/rocco/bridge-car-clearance.mp4" type="video/mp4">
-</video>
+![type:video](../../assets/videos/rocco/bridge-car-clearance.mp4)
 
 ---
 
