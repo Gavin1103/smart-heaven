@@ -13,7 +13,8 @@
     "db:migrate": "docker exec -it smart-heaven-api sh -c \"cd /workspace/apps/api && npm run prisma:migrate\"",
     "db:push": "docker exec -it smart-heaven-api sh -c \"cd /workspace/apps/api && npm run prisma:push\"",
     "db:reset": "docker exec -it smart-heaven-api sh -c \"cd /workspace/apps/api && npm run prisma:reset\"",
-    "db:seed": "docker exec -it smart-heaven-api sh -c \"cd /workspace/apps/api && npm run prisma:seed\""
+    "db:seed": "docker exec -it smart-heaven-api sh -c \"cd /workspace/apps/api && npm run prisma:seed\"",
+    "start": "node server.js"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-arm64-gnu": "^4.0.0",
@@ -28,5 +29,19 @@
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/passport-jwt": "^4.0.1"
-  }
+  },
+  "version": "1.0.0",
+  "description": "This project uses Docker Compose to run the full development environment, including:",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.fdmci.hva.nl/studio/smart-cities/projecten/2025-2026-semester-2/city-sim-learning-group/city-smart-heaven-city-sim-learning-group.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
 }
