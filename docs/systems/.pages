@@ -6,3 +6,5 @@ nav:
   - IoT network: iot-network.md
   - Mobility: mobility.md
   - Safety: safety.md
+  - database-options: database-research.md
+
