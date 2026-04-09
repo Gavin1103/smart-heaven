@@ -48,17 +48,27 @@ where
     // --- WEIGHT SENSOR CALIBRATION ---
     // Calibrate the bridge's empty weight (baseline) only when the bridge is idle and closed.
     let mut baseline: f32 = 0.0;
-    let mut baseline_calibrated = false;
 
     // TODO: Move these to config.rs
-    let mut car_counter = 0;
-    const CAR_THRESHOLD: f32 = 90.0; // In grams? (depends on SCALE_FACTOR)
+    let mut car_detect_counter = 0;     // NEW
+    let mut car_clear_counter = 0;      // NEW
+    let mut car_detected_state = false; // NEW
+    const CAR_THRESHOLD: f32 = 90.0;
     const SCALE_FACTOR: f32 = 0.76;
+
+    let mut baseline_calibrated = false;
+    let mut last_fsm_state = BridgeState::Startup;
 
     let mut reed_samples: u8 = 0;
     let mut boat_samples: u8 = 0;
     let mut obs_samples: u8 = 0;
     let mut loop_counter: u32 = 0;
+    // HC-SR04 draws a noticeable current spike per measurement.
+    // In IdleClosed we only need ~0.5 Hz to detect an approaching boat,
+    // so skip most ticks to stay within the 500 mA power budget.
+    // Each loop tick is ~50 ms, so 20 ticks ≈ 1 s between measurements.
+    const HCSR04_IDLE_SKIP: u32 = 20;
+    let mut hcsr04_tick: u32 = 0;
     loop {
         loop_counter += 1;
         if loop_counter % 20 == 0 {
@@ -66,6 +76,18 @@ where
         }
 
         let current_state = { *shared.bridge_state.lock().await };
+
+        // --- NEW: FORCE RECALIBRATION ON RE-SEATING ---
+        if matches!(current_state, BridgeState::IdleClosed) && !matches!(last_fsm_state, BridgeState::IdleClosed) {
+            info!("[HX711] Bridge returned to Idle. Forcing new baseline calibration to account for mechanical seating.");
+            baseline_calibrated = false;
+
+            // Reset the hysteresis counters so stale data doesn't carry over
+            car_detect_counter = 0;
+            car_clear_counter = 0;
+            car_detected_state = false;
+        }
+        last_fsm_state = current_state;
 
         if !baseline_calibrated && matches!(current_state, BridgeState::IdleClosed) {
             info!("[HX711] Bridge closed. Starting baseline calibration...");
@@ -95,22 +117,19 @@ where
             }
             if samples > 0 {
                 baseline /= samples as f32;
+                info!(
+                    "[HX711] Baseline calibrated: {:.0} ({} samples)",
+                    baseline, samples
+                );
+            } else {
+                warn!(
+                    "[HX711] Calibration failed — 0 valid samples collected. \
+                     HX711 may not be connected or powered (data pin stuck HIGH?). \
+                     car_detected will always be false."
+                );
             }
             baseline_calibrated = true;
-            info!(
-                "[HX711] Baseline calibrated: {} ({} samples)",
-                baseline, samples
-            );
         }
-
-        // Debounce obstacle sensor: requires 2 consecutive blocked readings to trigger.
-        let obs_blocked_this_cycle = obstacle.is_blocked();
-        if obs_blocked_this_cycle {
-            obs_samples = obs_samples.saturating_add(1);
-        } else {
-            obs_samples = obs_samples.saturating_sub(1);
-        }
-        let obs_blocked = obs_samples >= 2;
 
         let current_reed = reed.is_closed();
         if current_reed {
@@ -120,23 +139,65 @@ where
         }
         let reed_is_closed = reed_samples >= 2;
 
+        // --- POWER BUDGET: HC-SR04 and IR obstacle are mutually exclusive ---
+        //
+        // bridge_open_states  → only sample IR obstacle (boat crossing detection)
+        // approach states     → only fire HC-SR04 (boat approach detection)
+        //
+        // This prevents both sensors drawing current at the same time under the
+        // 500 mA power constraint.
+        let bridge_open = matches!(
+            current_state,
+            BridgeState::Open(_) | BridgeState::ClosingCheckClearance(_) | BridgeState::Closing(_)
+        );
         let is_moving = matches!(
             current_state,
             BridgeState::Homing(_)
                 | BridgeState::Opening(_)
-                | BridgeState::Closing(_)
                 | BridgeState::LowerBarriers(_)
                 | BridgeState::RaiseBarriers(_)
         );
 
-        if !is_moving {
+        // IR obstacle: only active while bridge is open.
+        // Samples decay to 0 when not in open states so stale readings don't persist.
+        if bridge_open {
+            let obs_blocked_this_cycle = obstacle.is_blocked();
+            if obs_blocked_this_cycle {
+                obs_samples = obs_samples.saturating_add(1);
+            } else {
+                obs_samples = obs_samples.saturating_sub(1);
+            }
+            // Log every 20 ticks (~1 s) so we can verify the IR is being read and see samples accumulate.
+            if loop_counter % 20 == 0 {
+                info!(
+                    "[IR] raw={}, samples={}, blocked={}",
+                    obs_blocked_this_cycle,
+                    obs_samples,
+                    obs_samples >= 2
+                );
+            }
+        } else {
+            obs_samples = obs_samples.saturating_sub(1);
+        }
+        let obs_blocked = obs_samples >= 2;
+
+        // HC-SR04: only active while bridge is closed/approaching.
+        // Throttled to ~1 Hz in IdleClosed to keep current spikes minimal.
+        hcsr04_tick = hcsr04_tick.wrapping_add(1);
+        let in_idle = matches!(current_state, BridgeState::IdleClosed | BridgeState::BoatDetected(_));
+        let run_hcsr04 = !is_moving && !bridge_open
+            && (!in_idle || hcsr04_tick % HCSR04_IDLE_SKIP == 0);
+
+        if run_hcsr04 {
             let dist1 = ds1.measure_distance_mm().await?;
             let dist2 = ds2.measure_distance_mm().await?;
 
             if loop_counter % 20 == 0 {
                 info!(
-                    "[SENSOR] ds1={:?}mm, ds2={:?}mm, obs={}",
-                    dist1, dist2, obs_blocked
+                    "[SENSOR] ds1={}, ds2={}, obs={}",
+                    dist1.map_or("None".into(), |d| format!("{}mm", d)),
+                    dist2.map_or("None".into(), |d| format!("{}mm", d)),
+                    obs_blocked
                 );
             }
 
@@ -147,40 +208,69 @@ where
                     .map(|d| d > 0 && d < BOAT_DETECTION_DISTANCE_MM)
                     .unwrap_or(false);
 
-            // Debounce boat detection (require 2 consecutive readings)
             if boat_this_cycle {
                 boat_samples = boat_samples.saturating_add(1);
             } else {
-                boat_samples = boat_samples.saturating_sub(1); // Slow decay instead of immediate reset
+                boat_samples = boat_samples.saturating_sub(1);
             }
-        } else if loop_counter % 20 == 0 {
-            info!(
-                "[SENSOR] Skipping HC-SR04 due to power constraints (state: {:?})",
-                current_state
-            );
+        } else if is_moving {
+            // Actively moving — decay so stale detections don't persist.
+            boat_samples = boat_samples.saturating_sub(1);
         }
+        // When skipping HC-SR04 due to throttle or bridge_open, preserve the last
+        // sample count so two consecutive real measurements can reach the threshold.
 
         let boat_detected = boat_samples >= 2;
 
-        let mut car_detected = false;
         if baseline_calibrated {
-            if let Ok(val) = hx711.read().await {
-                if val != 0 && val != -1 && val != 8388607 {
+            match hx711.read().await {
+                Ok(val) if val == 0 => {
+                    if loop_counter % 20 == 0 {
+                        warn!("[HX711] Timeout — data pin stayed HIGH. Check power/wiring.");
+                    }
+                }
+                Ok(val) if val == -1 || val == 8388607 => {
+                    if loop_counter % 20 == 0 {
+                        warn!("[HX711] Invalid/saturated reading: {}", val);
+                    }
+                }
+                Ok(val) => {
                     let current_raw = val as f32;
                     let diff = (current_raw - baseline).abs();
                     let grams = diff / SCALE_FACTOR;
 
+                    // 1. Increment the correct counter based on the current reading
                     if grams > CAR_THRESHOLD {
-                        car_counter += 1;
+                        car_detect_counter += 1;
+                        car_clear_counter = 0; // Reset clear counter
                     } else {
-                        car_counter = 0;
-                        // The Drift Killer: slowly adjusts the baseline to follow
-                        // ambient weight changes (temperature, moisture etc.) when bridge is empty.
-                        baseline = (baseline * 0.8) + (current_raw * 0.2);
+                        car_clear_counter += 1;
+                        car_detect_counter = 0; // Reset detect counter
                     }
 
-                    if car_counter >= 3 {
-                        car_detected = true;
+                    // 2. Apply Hysteresis to change the official state
+                    if car_detect_counter >= 3 {
+                        car_detected_state = true;
+                    } else if car_clear_counter >= 10 { // Require ~500ms of consistently empty readings
+                        car_detected_state = false;
+
+                        // ONLY apply the Drift Killer if we are absolutely sure the bridge is empty
+                        if grams < 20.0 {
+                            baseline = (baseline * 0.99) + (current_raw * 0.01);
+                        }
+                    }
+
+                    // Log AFTER updating
+                    if loop_counter % 20 == 0 {
+                        info!(
+                            "[HX711] raw={}, baseline={:.0}, diff={:.0}, grams={:.1}, det_cnt={}, clr_cnt={}, car={}",
+                            val, baseline, diff, grams, car_detect_counter, car_clear_counter, car_detected_state
+                        );
+                    }
+                }
+                Err(e) => {
+                    if loop_counter % 20 == 0 {
+                        warn!("[HX711] Read error: {}", e);
                     }
                 }
             }
@@ -188,10 +278,35 @@ where
 
         {
             let mut sensors = shared.sensors.lock().await;
+
+            // Debug: log IR obstacle sensor on state change
+            if obs_blocked != sensors.obstacle_detected {
+                info!(
+                    "[IR] obstacle_detected changed: {} -> {} (raw samples={})",
+                    sensors.obstacle_detected, obs_blocked, obs_samples
+                );
+            }
+
+            // Debug: log boat detection on state change
+            if boat_detected != sensors.boat_detected {
+                info!(
+                    "[BOAT] boat_detected changed: {} -> {} (raw samples={})",
+                    sensors.boat_detected, boat_detected, boat_samples
+                );
+            }
+
+            // Debug: log car/weight detection on state change
+            if car_detected_state != sensors.car_detected {
+                info!(
+                    "[HX711] car_detected changed: {} -> {}",
+                    sensors.car_detected, car_detected_state
+                );
+            }
+
             sensors.boat_detected = boat_detected;
             sensors.obstacle_detected = obs_blocked;
             sensors.reed_closed = reed_is_closed;
-            sensors.car_detected = car_detected;
+            sensors.car_detected = car_detected_state; // <-- Update this line
             sensors.last_sensor_update = Instant::now();
         }
 
@@ -238,6 +353,21 @@ where
                 let mut s = shared.sensors.lock().await;
                 s.stepper_pos = 0;
             }
+
+            // Open barriers once on entering IdleClosed / BoatDetected, not every tick.
+            // This prevents the servo from fighting for position continuously while
+            // the HC-SR04 is trying to fire, which can cause power-related measurement failures.
+            let entering_idle = matches!(
+                state,
+                BridgeState::IdleClosed | BridgeState::BoatDetected(_)
+            ) && !matches!(
+                last_state,
+                BridgeState::IdleClosed | BridgeState::BoatDetected(_)
+            );
+            if entering_idle {
+                barriers.open().await?;
+            }
+
             last_state = state;
         }
 
@@ -286,9 +416,8 @@ where
                 barriers.open().await?;
             }
             BridgeState::IdleClosed | BridgeState::BoatDetected(_) => {
-                // Bridge closed, barriers should be UP (open) to allow road traffic
+                // Barriers are opened once on state entry (see state-change block above).
                 stepper.stop()?;
-                barriers.open().await?;
             }
             _ => {
                 stepper.stop()?;
