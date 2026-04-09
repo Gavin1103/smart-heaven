@@ -1,73 +1,148 @@
-## Table of Contents
+# Table of Contents
 
-- [Advice rapport for the back-end](#advice-rapport-for-the-back-end)
-- [1. Project Overview](#1-project-overview)
-- [2. System Requirements Summary](#2-system-requirements-summary)
-- [3. Considered Database Options](#3-considered-database-options)
-- [4. Recommendation](#4-recommendation)
-- [5. Societal Impact](#5-societal-impact)
-- [6. Conclusion](#6-conclusion)
+1. [Introduction: Advisory Report for the Backend Database Selection](#1-introduction-advisoryreport-for-the-backend-database-selection)
+2. [Project Overview](#2-project-overview)
+3. [System Requirements Summary](#3-system-requirements-summary)
+4. [Considered Database Options](#4-considered-database-options)
+   - [PostgreSQL](#postgresql)
+   - [MySQL and MariaDB](#mysql-and-mariadb)
+   - [Microsoft SQL Server](#microsoft-sql-server)
+   - [SQLite](#sqlite)
+5. [Recommendation](#5-recommendation)
+6. [Societal Impact](#7-societal-impact)
+7. [Conclusion](#8-conclusion)
+8. [sources]((#9-Sources))
 
-# advice rapport for the back-end
-This advisory report provides a recommendation for selecting a suitable database system for the smart city tile project. The system uses ESP32 devices to collect infrastructure data such as traffic light status and bridge activity. The database must store this data reliably and support communication with a monitoring dashboard.
 
-The goal of this report is to recommend the most appropriate relational database to the other back end developer.
 
-# 1. project overview
-In the prior research we looked at which type of database is most suitable for this project. Different relational databases were analysed in order to reach a conclusion about which relational database fits the project best.
+# 1. introduction advisoryreport for the Backend Database Selection
 
-The selection will be based on both functional and non-functional requirements, such as what data needs to be stored, how the data will be logged, and how fast the database needs to be. In addition, the requirements of the mayor were also considered, for example whether the database needs to be connected to a front-end application.
+This advisory report provides a recommendation for selecting a suitable database system for the Smart City Tile project. The system uses ESP32 devices to collect infrastructure data such as traffic light status and bridge activity. The database must store this data reliably and support communication with a monitoring dashboard.
 
-# 2. System Requirements Summary
+The goal of this report is to recommend the most appropriate relational database solution for the backend developer responsible for implementing the data layer of the system.
 
-The smart city tile system uses ESP32 devices to collect infrastructure data such as traffic light status, bridge activity, timestamps, and device IDs. This data is sent to a backend system where it is stored and displayed on a monitoring dashboard.
+---
+
+# 2. Project Overview
+
+During earlier research, multiple relational database management systems (RDBMS) were analysed to determine which solution best fits the Smart City Tile project. The evaluation focused on performance, scalability, reliability, maintainability, and compatibility with embedded IoT devices such as ESP32 modules.
+
+The database selection is based on both functional and non-functional requirements, including:
+
+- the type of infrastructure data that needs to be stored
+- the frequency at which devices send updates
+- expected concurrent device connections
+- integration with a monitoring dashboard
+- security requirements defined by stakeholders such as municipal operators
+
+These criteria were used to determine which database solution is most suitable for the backend architecture.
+
+---
+
+# 3. System Requirements Summary
+
+The Smart City Tile system collects infrastructure data such as traffic light status, bridge activity, timestamps, and device identifiers using ESP32 microcontrollers. This data is transmitted to a backend system and visualized through a monitoring dashboard.
 
 The database must:
 
 - store structured infrastructure data from multiple ESP32 devices
-- support real-time monitoring through a dashboard
+- support real-time monitoring through a dashboard interface
 - allow manual control of infrastructure components
 - handle multiple simultaneous device connections
 - provide secure access for authorized users
 - remain scalable for future expansion
-- be free to use (open source)
+- be free to use (open source) (Denzel · GitLab, 2026)
 
-These requirements were used to determine the most suitable database solution.
+These requirements formed the basis for evaluating candidate database systems.
 
-# 3. Considered Database Options
+---
 
-Based on the research, several relational database systems were evaluated, including PostgreSQL, MySQL, MariaDB, Microsoft SQL Server, and SQLite.
+# 4. Considered Database Options
 
-PostgreSQL provides strong scalability, reliability, and support for complex queries.
+Several relational database systems were evaluated:
 
-MySQL and MariaDB offer good performance and integration with web-based applications.
+## PostgreSQL
 
-Microsoft SQL Server provides advanced enterprise features but requires licensing costs.
+PostgreSQL is an open-source relational database system designed for reliability, extensibility, and data integrity. It supports ACID-compliant transactions and uses Multiversion Concurrency Control (MVCC), allowing multiple users and devices to read and write data simultaneously without blocking each other (PostgreSQL Global Development Group, 2024).
 
-SQLite is lightweight but does not support many simultaneous device connections.
+These characteristics make PostgreSQL suitable for real-time infrastructure monitoring systems that receive frequent updates from multiple IoT devices.
 
-Based on these characteristics, PostgreSQL was identified as the most suitable solution.
+Additionally, PostgreSQL supports advanced indexing, extensible data types, and strong security features, making it appropriate for scalable smart city environments (DigitalOcean, 2023).
 
-# 4. Recommendation
+---
 
-It is recommended to use PostgreSQL as the database system for the smart city tile backend.
+## MySQL and MariaDB
 
-PostgreSQL supports structured data storage for infrastructure monitoring and can handle multiple ESP32 devices sending data at the same time. It also provides strong reliability through ACID compliance and supports secure multi-user access for dashboard operators.
+MySQL and MariaDB are widely used relational database systems known for strong performance and integration with web applications. They are suitable for dashboard-based monitoring systems and backend APIs but provide fewer extensibility features compared to PostgreSQL (Oracle Corporation, 2024; MariaDB Foundation, 2024).
 
-In addition, PostgreSQL is open source, which means there are no licensing costs. This makes it suitable for municipal or educational smart city projects.
+---
 
-Because the system may expand in the future with additional smart tiles and infrastructure components, PostgreSQL provides a scalable and future-proof solution.
+## Microsoft SQL Server
 
-# 5. Societal Impact
+Microsoft SQL Server provides enterprise-level analytics, security, and integration tools. However, licensing costs make it less suitable for educational environments or municipal prototype deployments where open-source solutions are preferred (Microsoft, 2024).
 
-Using PostgreSQL as the backend database improves the reliability of infrastructure monitoring systems such as traffic lights and bridges. This helps city operators respond faster to technical problems and improves traffic safety.
+---
 
-Because PostgreSQL is open source, it also reduces implementation costs for municipalities. This makes the system more accessible for public-sector projects.
+## SQLite
 
-Secure data storage also helps protect infrastructure information from unauthorized access, which is important for public safety and system stability.
+SQLite is a lightweight embedded database system designed for low-resource environments. However, SQLite allows only one write operation at a time due to its file-based locking mechanism, which limits performance when multiple devices attempt to send updates simultaneously (SQLite Consortium, 2024).
 
-# 6. conclusion
+This makes SQLite less suitable for real-time IoT backend systems requiring concurrent write operations.
 
-It is recommended to implement PostgreSQL that communicates with ESP32 devices through a secure API connection.
+---
 
-The database should store device IDs, timestamps, and infrastructure status updates in structured tables. In the future, the system can be expanded with additional analytics features to support predictive maintenance of city infrastructure.
+# 5. Recommendation
+
+Based on the evaluated requirements and technical comparison, PostgreSQL is recommended as the database system for the Smart City Tile backend.
+
+PostgreSQL supports structured infrastructure data storage and can handle multiple ESP32 devices sending updates simultaneously using MVCC concurrency control, which prevents read and write conflicts between database sessions (PostgreSQL Global Development Group, 2024).
+
+It also provides strong transactional reliability through ACID compliance, ensuring that infrastructure status updates remain consistent even during simultaneous device communication.
+
+Additionally, PostgreSQL is fully open source and does not require licensing costs. This makes it suitable for educational, research, and municipal smart city deployments.
+
+Because the system may expand in the future with additional smart tiles and infrastructure components, PostgreSQL provides a scalable and future-proof solution capable of handling increased workloads and analytics integration.
+
+---
+
+# 7. Societal Impact
+
+Using PostgreSQL as the backend database improves the reliability of infrastructure monitoring systems such as traffic lights and bridges. Reliable monitoring enables operators to respond faster to technical failures and improves traffic safety within smart city environments.
+
+Because PostgreSQL is open source, implementation costs remain low. This makes smart infrastructure monitoring solutions more accessible to municipalities and educational institutions (DigitalOcean, 2023).
+
+Secure and structured storage of infrastructure data also contributes to improved system stability and protection against unauthorized access, which is essential for public-sector digital infrastructure.
+
+---
+
+# 8. Conclusion
+
+It is recommended to implement PostgreSQL as the backend database system communicating with ESP32 devices through a secure API connection.
+
+The database should store device identifiers, timestamps, and infrastructure status updates in structured relational tables. In future iterations, the system can be extended with analytics features that support predictive maintenance of city infrastructure components.
+
+This makes PostgreSQL a reliable, scalable, and cost-effective solution for the Smart City Tile backend architecture.
+
+---
+
+# 9. Sources
+
+1. DigitalOcean. (2023). *PostgreSQL features and capabilities*.  
+https://docs.digitalocean.com/products/databases/postgresql/details/features/
+
+2. MariaDB Foundation. (2024). *MariaDB server documentation*.  
+https://mariadb.org/documentation/
+
+3. Microsoft. (2024). *SQL Server technical documentation*.  
+https://learn.microsoft.com/en-us/sql/sql-server/
+
+4. Oracle Corporation. (2024). *MySQL reference manual*.  
+https://dev.mysql.com/doc/
+
+5. PostgreSQL Global Development Group. (2024). *Multiversion concurrency control (MVCC)*.  
+https://www.postgresql.org/docs/current/mvcc.html
+
+6. SQLite Consortium. (2024). *Isolation in SQLite*.  
+https://www.sqlite.org/isolation.html
+
+7. Sign in · GitLab. (z.d.). https://gitlab.fdmci.hva.nl/studio/smart-cities/projecten/2025-2026-semester-2/city-sim-learning-group/city-smart-heaven-city-sim-learning-group/-/blob/main/docs/systems/database-research.md?ref_type=heads
