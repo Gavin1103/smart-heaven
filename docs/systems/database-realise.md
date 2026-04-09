@@ -1,104 +1,134 @@
-# Smart Heaven Backend – Database Realisatie Documentatie
+# Smart Heaven Backend – Database Implementation Documentation
 
-## 1. Introductie
+<!-- TOC -->
 
-Dit document beschrijft de realisatie van de backend database-infrastructuur voor het Smart Heaven project. Het doel van deze implementatie is het opzetten van een schaalbare PostgreSQL database die infrastructuurcomponenten binnen een smart city kan registreren en beheren via een backend API.
+* [Smart Heaven Backend – Database Implementation Documentation](#smart-heaven-backend--database-implementation-documentation)
 
-Binnen dit project worden verschillende slimme infrastructuursystemen ondersteund, waaronder:
+  * [1. Introduction](#1-introduction)
+  * [2. Purpose of the Implementation](#2-purpose-of-the-implementation)
+  * [3. Technologies Used](#3-technologies-used)
+  * [4. Database Design](#4-database-design)
+  * [5. Docker Database Setup](#5-docker-database-setup)
+  * [6. Connection with pgAdmin](#6-connection-with-pgadmin)
+  * [7. Node.js Backend Connection](#7-nodejs-backend-connection)
 
-- smart parking systeem
-- smart traffic light systeem
-- smart bridge systeem
-- railway crossing systeem
-
-De database moet in een Docker container om een reproduceerbare en portable ontwikkelomgeving te garanderen. Daarnaast is een eenvoudige Node.js API ontwikkeld om data uit de database op te halen en beschikbaar te maken voor een frontend dashboard.
-
----
-
-## 2. Doel van de implementatie
-
-Het doel van deze realisatie was:
-
-- opzetten van een PostgreSQL database in Docker
-- implementeren van een ERD structuur
-- realiseren van database tabellen
-- koppelen van Node.js backend met PostgreSQL
-- ophalen van data 
-- tonen van data in een eenvoudige frontend pagina
-- testen van databaseconnectiviteit via API routes
-
-Deze stappen vormen de basis voor verdere uitbreiding richting een volledig smart city dashboard.
+    * [7.1 Explanation of the server.js Backend Implementation](#71-explanation-of-the-serverjs-backend-implementation)
+    * [7.2 Importing Required Libraries](#72-importing-required-libraries)
+    * [7.3 Creating the Overview Data Endpoint](#73-creating-the-overview-data-endpoint)
+    * [7.4 Starting the Server](#74-starting-the-server)
+  * [8. API Endpoints](#8-api-endpoints)
+  * [9. Frontend Connection](#9-frontend-connection)
+  * [10. Problems and Solutions During Implementation](#10-problems-and-solutions-during-implementation)
+  * [11. Implementation Results](#11-implementation-results)
+  * [12. Possible Future Extensions](#12-possible-future-extensions)
+  * [13. Sources](#13-sources)
 
 ---
 
-## 3. Gebruikte technologieën
+# 1. Introduction
 
-Binnen deze implementatie zijn de volgende technologieën gebruikt:
+This document describes the implementation of the backend database infrastructure for the **Smart Heaven project**. The goal of this implementation was to set up a scalable PostgreSQL database capable of registering and managing infrastructure components within a smart city environment through a backend API.
 
-| Technologie | Doel |
-|------------|------|
-| PostgreSQL | relationele database |
-| Docker | containerisatie database |
-| pgAdmin | database beheerinterface |
-| Node.js | backend API |
-| Express.js | REST routing |
-| HTML | eenvoudige frontend visualisatie |
+Within this project, multiple smart infrastructure systems are supported, including:
 
----
+* smart parking system
+* smart traffic light system
+* smart bridge system
+* railway crossing system
 
-## 4. Database ontwerp
-
-De database is ontworpen volgens relationele modellering principes. Hierbij is gebruik gemaakt van:
-
-- primary keys (PK)
-- foreign keys (FK)
-- normalisatie
-- crow’s foot ERD notatie
-
-De structuur ondersteunt logging en monitoring van infrastructuurcomponenten binnen de stad.
-
-De volgende tabellen zijn geïmplementeerd:
-
-- device
-- infrastructure
-- traffic_light
-- bridge
-- railway_crossing
-- parking_spot
-- event
-- users
-- control_command
-
-Deze tabellen vormen samen de kern van het smart city backend systeem.
+The database runs inside a Docker container to ensure a reproducible and portable development environment. Additionally, a simple Node.js API was developed to retrieve data from the database and make it available to a frontend dashboard.
 
 ---
 
-## 5. Docker database setup
+# 2. Purpose of the Implementation
 
-De PostgreSQL database draait binnen een Docker container zodat:
+The purpose of this implementation was to:
 
-- installatie lokaal niet nodig is
-- configuratie reproduceerbaar blijft
-- deployment eenvoudiger wordt
-- meerdere ontwikkelaars dezelfde omgeving gebruiken
+* set up a PostgreSQL database in Docker
+* implement an ERD structure
+* create database tables
+* connect the Node.js backend to PostgreSQL
+* retrieve data from the database
+* display data on a simple frontend page
+* test database connectivity through API routes
 
-De container is gestart met:
+These steps form the foundation for further expansion toward a complete smart city dashboard.
+
+---
+
+# 3. Technologies Used
+
+The following technologies were used in this implementation:
+
+| Technology | Purpose                       |
+| ---------- | ----------------------------- |
+| PostgreSQL | relational database           |
+| Docker     | database containerization     |
+| pgAdmin    | database management interface |
+| Node.js    | backend API                   |
+| Express.js | REST routing                  |
+| HTML       | simple frontend visualization |
+
+---
+
+# 4. Database Design
+
+The database was designed according to relational modeling principles using:
+
+* primary keys (PK)
+* foreign keys (FK)
+* normalization
+* crow’s foot ERD notation
+
+The structure supports logging and monitoring of infrastructure components within the smart city environment.
+
+The following tables were implemented:
+
+* device
+* infrastructure
+* traffic_light
+* bridge
+* railway_crossing
+* parking_spot
+* event
+* users
+* control_command
+
+Together, these tables form the core of the smart city backend system.
+
+---
+
+# 5. Docker Database Setup
+
+The PostgreSQL database runs inside a Docker container so that:
+
+* local installation is not required
+* configuration remains reproducible
+* deployment becomes easier
+* multiple developers can use the same environment
+
+The container was started with:
 
 ```
 docker run --name pg-tutorial \
 -e POSTGRES_PASSWORD=denzel \
 -p 5432:5432 \
 -d postgres
- Hiermee draait PostgreSQL op:
+```
 
+PostgreSQL is then available at:
+
+```
 localhost:5432
 ```
 
-# 6. Verbinding met pgAdmin
+---
 
-Binnen dit project is pgAdmin gebruikt als grafische beheeromgeving voor de PostgreSQL database die draait binnen een Docker container. Deze interface maakte het mogelijk om tabellen te inspecteren, queries uit te voeren en testdata toe te voegen zonder direct via de terminal te hoeven werken.
+# 6. Connection with pgAdmin
 
-De verbinding met de database is gerealiseerd met de volgende instellingen:
+Within this project, pgAdmin was used as a graphical management interface for the PostgreSQL database running inside Docker. This interface allowed tables to be inspected, queries to be executed, and test data to be inserted without using the terminal.
+
+The database connection used the following settings:
 
 ```
 host: localhost
@@ -108,16 +138,17 @@ password: denzel
 database: smartheaven
 ```
 
-Door gebruik te maken van deze configuratie kon pgAdmin succesvol verbinden met de PostgreSQL instantie die in Docker draaide. Vervolgens konden tabellen worden aangemaakt en aangepast en kon testdata worden ingevoerd om de werking van de backend te controleren. Daarnaast was het mogelijk om SQL-queries uit te voeren om te verifiëren of de structuur van de database correct overeenkwam met het eerder ontworpen ERD-model.
+Using this configuration, pgAdmin successfully connected to the PostgreSQL instance running inside Docker. Tables could then be created and modified, and test data could be inserted to verify backend functionality. SQL queries were also executed to confirm that the database structure matched the previously designed ERD model.
 
+---
 
-# 7. Node.js backend koppeling
+# 7. Node.js Backend Connection
 
-De backend van het systeem is gerealiseerd met behulp van Node.js en het Express framework. Voor de communicatie met PostgreSQL is gebruikgemaakt van de `pg` library, waarmee SQL-queries vanuit de server kunnen worden uitgevoerd.
+The backend of the system was implemented using Node.js with the Express framework. Communication with PostgreSQL was handled using the **pg** library, which allows SQL queries to be executed from the server.
 
-De verbinding met de database wordt opgezet via een connection pool, zoals weergegeven in onderstaande configuratie:
+The database connection was created using a connection pool:
 
-```javascript
+```
 const { Pool } = require("pg");
 
 const pool = new Pool({
@@ -129,244 +160,177 @@ const pool = new Pool({
 });
 ```
 
-## 7.1 # Explanation of the server.js Backend Implementation
+This configuration connects the backend server to the Docker PostgreSQL database.
 
-This section explains how the backend server works and how it connects the PostgreSQL database to the frontend interface. The backend was developed using Node.js with the Express framework. Its main purpose is to create a connection with the database and provide data through API routes that can be used by the dashboard.
+---
 
-###  7.2 Importing Required Libraries
+## 7.1 Explanation of the server.js Backend Implementation
 
-At the beginning of the file, several libraries are imported. These libraries make it possible to create a server, allow communication between systems, and connect to the database.
+The backend server connects the PostgreSQL database to the frontend interface. It provides API routes that allow the dashboard to retrieve infrastructure data from the database.
 
-```javascript
-const express = require("express");
-const cors = require("cors");
-const path = require("path");
-const { Pool } = require("pg");
+---
+
+## 7.2 Importing Required Libraries
+
+Several libraries are imported at the beginning of the backend file:
+
+```
+express
+cors
+path
+pg
 ```
 
-The Express library is used to create the backend server. The cors library allows communication between the frontend and backend when they run on different environments. The path library helps the server locate files inside the project folder. The Pool object from the pg library creates a connection to the PostgreSQL database.
+These libraries enable server creation, cross-origin communication, file handling, and database connectivity.
 
-Creating the Express Application
+Middleware is then configured to:
 
-After importing the libraries, a new Express application is created.
-```js 
-const app = express();
-``` 
-This application is responsible for handling incoming requests from the browser and sending responses back.
+* accept JSON requests
+* allow frontend-backend communication
+* serve static HTML files
 
-The following middleware is then activated:
-```js 
-app.use(express.json());
-app.use(cors());
-app.use(express.static("public"));
+This setup allows the browser to automatically load `index.html` when visiting the server.
+
+---
+
+## 7.3 Creating the Overview Data Endpoint
+
+An endpoint retrieves all rows from the device table:
+
 ```
-The express.json() middleware allows the server to receive JSON data from requests. The cors() middleware makes it possible for the frontend to communicate with the backend. The express.static("public") middleware allows the server to load HTML files from the public folder.
-
-Because of this configuration, the browser can open index.html automatically when visiting the server.
-
-Creating the Database Connection
-
-The backend connects to the PostgreSQL database using a connection pool.
-```js 
-const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "smartheaven",
-  password: "denzel",
-  port: 5432,
-});
+GET /overview-data
 ```
-This configuration tells the server how to connect to the Docker PostgreSQL database. The connection uses the default PostgreSQL port and the smartheaven database that was created earlier in the project.
 
-The connection pool allows multiple database queries to run efficiently at the same time.
+This endpoint executes a query on the database and returns the result as JSON so it can be displayed on the frontend page.
 
-Creating a Test Route for the Database Connection
+---
 
-To verify that the database connection works correctly, a test endpoint was created.
+## 7.4 Starting the Server
 
+The backend server runs on port 3000:
 
-
-
-### 7.3 Creating the Overview Data Endpoint
-
-Another important endpoint retrieves data from the device table.
-
-```js 
-app.get("/overview-data", async (req, res) => {
-  try {
-
-    const result = await pool.query(
-      "SELECT * FROM public.device ORDER BY device_id ASC"
-    );
-
-    res.json(result.rows);
-
-  } catch (err) {
-
-    console.error("DATABASE ERROR:", err);
-
-    res.send("Database error");
-
-  }
-});
 ```
-This route sends a request to the database and retrieves all rows from the device table. The results are returned in JSON format so they can be displayed on the frontend page.
-
-This endpoint is used by the overview.html page to show infrastructure device information.
-
-Creating a Debug Route to Check the Active Database
-
-
-
-
-### 7.4 Starting the Server
-
-At the end of the file, the server is started on port 3000.
-
-```js
-app.listen(3000, () => {
-  console.log("Server running on http://localhost:3000");
-});
+http://localhost:3000
 ```
-Once the server starts, the frontend can be accessed through the browser. The API routes also become available for retrieving infrastructure data.
 
-# 8.API endpoints
-Binnen de backend zijn meerdere API endpoints geïmplementeerd om de databaseverbinding te testen en data beschikbaar te stellen aan de frontend.
-Het eerste endpoint controleert of de database bereikbaar is:
+After starting the server, the frontend becomes accessible and API routes are available.
+
+---
+
+# 8. API Endpoints
+
+Several API endpoints were implemented to test database connectivity and provide data to the frontend.
+
+The main endpoint:
+
 ```
 /overview-data
 ```
 
-Binnen dit endpoint wordt de volgende query uitgevoerd:
+executes:
 
+```
 SELECT * FROM public.device;
-
-De resultaten van deze query worden als JSON-object teruggestuurd naar de frontend, zodat deze informatie zichtbaar kan worden gemaakt in het dashboard.
-
-Verder is een extra endpoint toegevoegd voor debuggingdoeleinden:
-
-# 9. Frontend koppeling
-
-Voor het testen van de backend is een eenvoudige frontend gerealiseerd met behulp van HTML. Deze frontend bestaat uit twee pagina’s: een startpagina en een overzichtspagina.
-De startpagina (index.html) bevat een knop waarmee de gebruiker kan navigeren naar het databaseoverzicht:
-
-``` html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Smart Heaven Dashboard</title>
-</head>
-<body>
-
-<h1>Smart Heaven Backend</h1>
-
-<button onclick="goToOverview()">Ga naar Database Overzicht</button>
-
-<script>
-function goToOverview() {
-    window.location.href = "overview.html";
-}
-</script>
-
-</body>
-</html>
-```
-Wanneer op deze knop wordt geklikt, wordt de gebruiker doorgestuurd naar de overzichtspagina.
-De overzichtspagina (overview.html) haalt vervolgens data op via een fetch-request naar de backend API:
-
-``` html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Database Overview</title>
-</head>
-<body>
-
-<h1>Database Overzicht</h1>
-
-<button onclick="loadData()">Load Data</button>
-
-<pre id="output"></pre>
-
-<script>
-async function loadData() {
-
-    try {
-
-        const response = await fetch("/overview-data");
-        const data = await response.json();
-
-        document.getElementById("output").textContent =
-            JSON.stringify(data, null, 2);
-
-    } catch (error) {
-
-        document.getElementById("output").textContent =
-            "Error loading data";
-
-        console.error(error);
-    }
-}
-</script>
-
-</body>
-</html>
 ```
 
-# 10. Problemen en oplossingen tijdens de implementatie
+The results are returned as JSON and displayed in the dashboard.
 
-Tijdens de realisatie van de backend zijn meerdere technische problemen opgelost die betrekking hadden op databaseverbindingen en Docker configuraties.
+---
 
-Een belangrijk probleem was dat Node.js in eerste instantie verbonden was met een andere PostgreSQL instantie dan pgAdmin. Dit werd opgelost door de actieve database te controleren met de volgende query:
+# 9. Frontend Connection
 
+A simple HTML frontend was created to test the backend functionality. It consists of two pages:
+
+* index.html (start page)
+* overview.html (database overview page)
+
+The overview page retrieves data from the backend using a fetch request to:
+
+```
+/overview-data
+```
+
+and displays it in the browser.
+
+---
+
+# 10. Problems and Solutions During Implementation
+
+Several technical issues occurred during implementation.
+
+One issue was that Node.js initially connected to a different PostgreSQL instance than pgAdmin. This was resolved by verifying the active database using:
+
+```
 SELECT current_database();
+```
 
-Daarnaast werd een extra debugging endpoint toegevoegd:
+Another issue occurred because Docker container IP addresses change dynamically. Initially, connections were attempted using internal container IP addresses such as:
 
-
-Een tweede probleem ontstond doordat Docker IP-adressen dynamisch veranderen. Aanvankelijk werd geprobeerd verbinding te maken via interne container-IP adressen zoals:
-
+```
 172.17.x.x
+```
 
-Dit leidde tot instabiele verbindingen. Daarom is gekozen om altijd verbinding te maken via:
+This caused unstable connections. The solution was to always connect using:
 
+```
 localhost
+```
 
-Een derde probleem trad op wanneer Docker na het herstarten van de computer niet automatisch opnieuw werd gestart. Hierdoor was de database tijdelijk niet bereikbaar. Dit probleem kon worden opgelost met het commando:
+A third issue occurred when Docker did not automatically restart after rebooting the computer. The database temporarily became unavailable. This was resolved using:
 
 ```
 docker start pg-tutorial
 ```
 
-Een vierde probleem ontstond doordat de frontend HTML ontving in plaats van JSON-data. Dit werd veroorzaakt doordat het verkeerde endpoint werd aangeroepen. Door het fetch-request aan te passen naar:
+A fourth issue occurred when the frontend received HTML instead of JSON. This was caused by calling the wrong endpoint. Updating the fetch request to:
 
+```
 /overview-data
+```
 
-werd dit probleem opgelost.
+resolved the problem.
 
+---
 
+# 11. Implementation Results
 
-# 11. Resultaat van de implementatie
+After completing the implementation, the system functions as intended. The PostgreSQL database runs inside Docker and can be managed using pgAdmin. The Node.js backend successfully connects to the database and provides data through REST endpoints. This data can then be retrieved and displayed on the frontend.
 
-Na afronding van de implementatie functioneert het systeem zoals bedoeld. De PostgreSQL database draait binnen een Docker container en kan worden beheerd via pgAdmin. De Node.js backend maakt succesvol verbinding met deze database en stelt data beschikbaar via REST endpoints. Vervolgens kan deze data worden opgehaald en weergegeven in de frontend.
+This provides a solid foundation for further development of the Smart Heaven backend system.
 
-Hiermee is een werkende basis gerealiseerd voor verdere uitbreiding van het Smart Heaven backend systeem.
+---
 
-# 12. Mogelijke uitbreidingen
+# 12. Possible Future Extensions
 
-In een volgende ontwikkelfase kan het systeem verder worden uitgebreid met aanvullende functionaliteiten. Denk hierbij aan het implementeren van authenticatie voor operators, het registreren van infrastructuur events in logbestanden, het toevoegen van realtime statusupdates en het ontwikkelen van geavanceerde dashboard visualisaties.
+In a future development phase, the system can be extended with additional functionality such as:
 
-Daarnaast kan automatische monitoring van devices worden toegevoegd en kunnen REST-gebaseerde control commands worden geïmplementeerd waarmee infrastructuurcomponenten op afstand kunnen worden aangestuurd. Deze uitbreidingen maken het mogelijk om het systeem verder te ontwikkelen tot een volledig smart city beheerplatform
+* operator authentication
+* infrastructure event logging
+* real-time status updates
+* advanced dashboard visualizations
+* automatic device monitoring
+* REST-based control commands
 
-# 13 sources
-1. PostgreSQL: documentation. (z.d.). The PostgreSQL Global Development Group. https://www.postgresql.org/docs/
+These extensions will support further development toward a complete smart city management platform.
 
-2. GitHub. (z.d.). https://node-postgres.com/ 
+---
 
-3. Eslam. (2023, 9 juli). How to Connect a Postgres Database to Express: A Step-by-Step Guide. DEV Community. https://dev.to/pyies/how-to-connect-a-postgres-database-to-express-a-step-by-step-guide-4hm3
+# 13. Sources
 
-4. Rascia, T. (2026, 27 maart). CRUD REST API with Node.js, Express, and PostgreSQL - LogRocket Blog. LogRocket Blog. https://blog.logrocket.com/crud-rest-api-node-js-express-postgresql/'
+1. PostgreSQL Documentation
+   https://www.postgresql.org/docs/
 
-4. Inc, D. (2025, 3 december). Develop your app. Docker Documentation. https://docs.docker.com/guides/nodejs/develop/
+2. Node-postgres Documentation
+   https://node-postgres.com/
 
-5. Smoljames. (2023, 8 maart). Build a CRUD API with Docker Node.JS Express.JS & PostgreSQL [Video]. YouTube. https://www.youtube.com/watch?v=sDPw2Yp4JwE
+3. Eslam (2023) – Connecting PostgreSQL to Express
+   https://dev.to/pyies/how-to-connect-a-postgres-database-to-express-a-step-by-step-guide-4hm3
+
+4. Rascia (2026) – CRUD REST API with Node.js and PostgreSQL
+   https://blog.logrocket.com/crud-rest-api-node-js-express-postgresql/
+
+5. Docker Documentation
+   https://docs.docker.com/guides/nodejs/develop/
+
+6. Smoljames (2023) – CRUD API with Docker + Node.js + PostgreSQL
+   https://www.youtube.com/watch?v=sDPw2Yp4JwE

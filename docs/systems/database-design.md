@@ -3,26 +3,16 @@
 **Date:** April 2, 2026
 **Subject:** Design document for the backend for smart heaven.
 
-
 <!-- TOC -->
-* [ERD Design Document – Smart City Tile Backend](#erd-design-document--smart-city-tile-backend)
+* [Database design for Smart heaven project](#database-design-for-smart-heaven-project)
   * [1. Introduction](#1-introduction)
   * [2. Stakeholders and System Context](#2-stakeholders-and-system-context)
   * [3. Design Methodology](#3-design-methodology)
   * [4. System Data Requirements](#4-system-data-requirements)
   * [5. Entity Relationship Diagram Overview](#5-entity-relationship-diagram-overview)
   * [6. Entity Descriptions](#6-entity-descriptions)
-    * [6.1 Device Entity](#61-device-entity)
-    * [6.2 Infrastructure Entity](#62-infrastructure-entity)
-    * [6.3 Event Entity](#63-event-entity)
-    * [6.4 Control Command Entity](#64-control-command-entity)
-    * [6.5 User Entity](#65-user-entity)
   * [7. Relationships Between Entities](#7-relationships-between-entities)
-  * [8. Data Integrity and Constraints](#8-data-integrity-and-constraints)
-  * [9. Standards and Design Principles Used](#9-standards-and-design-principles-used)
-  * [10. Security and Ethical Considerations](#10-security-and-ethical-considerations)
-  * [11. Future Scalability Considerations](#11-future-scalability-considerations)
-  * [12. Conclusion](#12-conclusion)
+  * [8. Conclusion](#8-conclusion)
 
 # 1. Introduction
 
@@ -49,7 +39,7 @@ The requirements of the dashboard and the operator were used as input for design
 
 # 3. Design Methodology
 
-The database structure was designed using relational database modelling principles to ensure that infrastructure data from multiple ESP32 devices can be stored in a structured and scalable way. An Entity Relationship Diagram (ERD) was created using Crow’s Foot notation to clearly represent the entities, attributes, and relationships within the system.
+The database structure was designed using relational database modelling principles to ensure that infrastructure data from multiple ESP32 devices can be stored in a structured and scalable way. An Entity Relationship Diagram (ERD) was created using attributes, and relationships within the system.
 
 During the design process, normalization techniques were applied to reduce data redundancy and improve data integrity. The database schema follows the principles of the first and second normal forms (1NF and 2NF), ensuring that each table stores only relevant information and that relationships between tables are clearly defined through primary and foreign keys.
 
