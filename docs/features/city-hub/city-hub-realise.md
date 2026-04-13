@@ -10,13 +10,14 @@
 
 This evidence represents the realization of a small-scale City Hub prototype.
 
-The goal is to validate the core architectural concepts of the Smart City system before full integration.
+The goal is to validate the core architectural concepts of the Smart City system—specifically the shared communication
+bus—using available hardware (ESP32-C3) before moving to the final ESP32-S3 integration.
 
 Specifically, this prototype focuses on:
 
-- shared bus communication (I2C)
-- safe voltage interfacing (5V ↔ 3.3V)
-- Rust-based hardware interaction
+- Shared bus communication (I2C)
+- Multi-device addressing (MPU-6050 and OLED)
+- Rust-based hardware interaction using the Embassy framework
 
 ---
 
@@ -32,18 +33,17 @@ Specifically, this prototype focuses on:
 
 The goal of this evidence is to demonstrate that:
 
-- multiple devices can share a single communication bus
-- 5V devices can safely interact with a 3.3V MCU using a logic level shifter
-- Rust (Embassy) can reliably communicate with multiple devices
-- the system is stable under real-world conditions
+- Multiple devices (Sensors and Displays) can share a single communication bus
+- Rust (Embassy) can reliably scan, detect, and communicate with multiple devices on the same lines
+- The logic and bus architecture are transferable between different ESP32 variants (C3 to S3)
 
 ---
 
 ## 4. Introduction
 
-This prototype serves as a proof-of-concept for the City Hub architecture.
-
-Instead of connecting all devices directly via GPIO, a shared communication bus is used to reduce pin usage and improve scalability.
+This prototype serves as a proof-of-concept for the City Hub architecture. Instead of connecting all devices directly
+via GPIO, a shared I2C bus is used. This reduces pin usage and allows the system to scale as more "tiles" or modules are
+added to the Smart City.
 
 ---
 
@@ -53,13 +53,10 @@ Instead of connecting all devices directly via GPIO, a shared communication bus 
 
 The prototype consists of:
 
-- ESP32-S3
-- Logic Level Shifter (TXS0108E)
-- I2C bus (SDA / SCL)
-- 2–3 devices:
-    - example: Wii Nunchuck (I2C)
-    - example: 5V Ultrasonic sensor
-    - optional: IO expander / sensor module
+- ESP32-C3 (Used as a functional stand-in for the S3)
+- I2C bus (Shared SDA / SCL lines)
+- MPU-6050 (6-axis IMU)
+- OLED Display (SSD1306 via I2C)
 
 ---
 
@@ -69,10 +66,9 @@ The system is implemented in Rust using the Embassy framework.
 
 Key features:
 
-- shared-bus implementation
-- asynchronous task execution
-- I2C communication layer
-- device scanning and reading
+- Asynchronous I2C driver implementation
+- Bus Scanner script: A custom routine that iterates through I2C addresses to identify connected hardware
+- Real-time output: Serial logging of detected device addresses
 
 ---
 
@@ -80,23 +76,22 @@ Key features:
 
 ### Step 1 – Bus Setup
 
-- SDA and SCL configured
-- pull-up resistors applied
-- bus initialized in Rust
+- SDA and SCL pins configured on the ESP32-C3
+- Bus initialized within the Embassy async executor
 
 ---
 
-### Step 2 – Logic Level Shifting
+### Step 2 – Device Integration
 
-- LLS connected between ESP32 and 5V devices
-- verified safe voltage translation
+- The MPU-6050 and OLED were wired in parallel to the same bus
+- Verified that both devices have unique hardcoded I2C addresses to avoid collisions
 
 ---
 
-### Step 3 – Device Integration
+### Step 3 – Scanner Script Development
 
-- multiple devices connected to same bus
-- unique I2C addresses used
+- Developed a Rust script to "ping" every possible address on the bus
+- Logged successes to the console to verify hardware connectivity
 
 ---
 
@@ -108,115 +103,21 @@ Key features:
 
 #### 🎥 What am I watching?
 
-This video shows the I2C bus scanner detecting connected devices.
+This video shows the ESP32-C3 running the I2C scanner script. You can see the serial monitor identifying the specific
+hex addresses for the MPU-6050 and the OLED display.
 
 <video controls width="70%">
-  <source src="PLACEHOLDER_bus_scanner.mp4" type="video/mp4">
+  <source src="../../assets/videos/rocco/city-hub-prototype.mp4" type="video/mp4">
 </video>
-
----
-
-#### 🎬 What to film
-
-1. Start system
-2. Open serial monitor
-3. Show detected I2C addresses
-4. Connect/disconnect device → show change
-
----
-
-#### Expected behavior
-
-- All connected devices are detected
-- No address conflicts
 
 ---
 
 #### Observed behavior
 
-The system successfully detects all connected devices on the bus.
-
----
-
-## 7.2 Sensor Communication
-
-#### 🎥 What am I watching?
-
-This video shows real-time data being read from a sensor via the I2C bus.
-
-<video controls width="70%">
-  <source src="PLACEHOLDER_sensor_reading.mp4" type="video/mp4">
-</video>
-
----
-
-#### 🎬 What to film
-
-1. Sensor connected via LLS
-2. Show live readings in terminal
-3. Interact with sensor (move object etc.)
-
----
-
-#### Expected behavior
-
-- Stable sensor readings
-- No crashes or invalid values
-
----
-
-#### Observed behavior
-
-Sensor data is read correctly through the shared bus.
-
----
-
-## 7.3 Voltage Safety Validation
-
-#### 🎥 What am I watching?
-
-This video shows a 5V sensor safely interacting with the ESP32 through the logic level shifter.
-
-<video controls width="70%">
-  <source src="PLACEHOLDER_lls_test.mp4" type="video/mp4">
-</video>
-
----
-
-#### 🎬 What to film
-
-1. Show wiring (LLS clearly visible)
-2. Show 5V device connected
-3. Show working communication
-
----
-
-#### Expected behavior
-
-- No MCU resets
-- No unstable behavior
-
----
-
-#### Observed behavior
-
-The system operates safely with mixed voltage levels.
-
----
-
-## 7.4 Error / Panic Handling
-
-#### What is shown?
-
-This section documents issues encountered during development.
-
----
-
-### Example issue
-
-- Problem: I2C bus locked when device disconnected during operation
-- Cause: incomplete error handling
-- Solution: reinitialize bus / add retry logic
+- MPU-6050 detected at its expected address (typically 0x68)
+- OLED detected at its expected address (typically 0x3C)
+- The script confirms that the shared bus is electrically sound and that the software can distinguish between multiple
+  nodes
 
 ---
 
@@ -224,33 +125,32 @@ This section documents issues encountered during development.
 
 The prototype confirms that:
 
-- I2C reduces GPIO usage significantly
-- multiple devices can share the same bus
-- LLS enables safe voltage translation
-- Rust is suitable for embedded bus control
+- **I2C effectively reduces GPIO usage:** Two devices are handled using only two data pins
+- **Hardware Agnostic Logic:** The I2C implementation on the C3 successfully validates the architecture intended for the
+  S3
+- **Rust Reliability:** The Embassy framework handles the shared bus without timing conflicts between the sensor and the
+  display
 
 ---
 
 ## 9. Reflection
 
-Key insights:
-
-- bus-based systems scale better than direct wiring
-- hardware errors must be handled in software
-- asynchronous execution improves responsiveness
+- Hardware Availability: Using the C3 was a successful pivot that allowed development to continue without waiting for S3
+  stock
+- Scalability: The ease of adding the OLED alongside the MPU-6050 proves that the City Hub can expand simply by adding
+  addresses to the bus
 
 ---
 
-## 10. Next Steps (Transfer)
+## 10. Next Steps
 
-- integrate multiple tiles into one system
-- combine Rust + C++
-- expand address mapping strategy
+- Migration: Port the code to the ESP32-S3 once available
+- Data Passthrough: Move from just "detecting" the devices to displaying real-time MPU-6050 data on the OLED screen
 
 ---
 
 ## 11. Conclusion
 
-The City Hub prototype demonstrates that a shared bus architecture is feasible and safe.
-
-This validates the core design decisions for the Smart City system.
+The use of the ESP32-C3 provided a perfect testbed for the City Hub's communication layer. By successfully scanning and
+identifying the MPU-6050 and OLED on a shared bus, we have validated that the system's core communication architecture
+is ready for full-scale integration.
