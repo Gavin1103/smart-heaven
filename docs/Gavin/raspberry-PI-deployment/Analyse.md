@@ -1,251 +1,242 @@
 # Raspberry PI deployment - Analyse
 
-## What is a raspberry Pi
+## The problem:
 
-A Raspberry Pi is a small and affordable computer that contains all the essential components of a traditional PC,
-including a processor, memory (RAM), and a GPU.
+In our Smart City project "Smart Heaven", there are multiple
+hardware components such as traffic lights, parking sensors and railway barriers that
+continuously send data that needs to be processed and stored.
 
-It runs its own operating system, most commonly Raspberry Pi OS, which is based on Linux.
+As a backend developer I am responsible for designing and managing the system that
+receives this data. Most systems are normally deployed in the cloud, but for a smart city environment,
+this can introduce challenges such as latency, network dependency, and reduced
+reliability if the internet connection fails.
 
-With a Raspberry Pi, you can perform many of the same tasks as on a regular computer, such as browsing the internet,
-watching videos, and writing documentation. In addition, it can interact with hardware components and the physical
-environment, making it suitable for projects like weather stations, smart home systems, and motion detection.
+To make our system more robust and independent, there is a need to explore running the
+API locally on edge hardware, such as a raspberry pi. With edge hardware the system can
+continue functioning even without a constant internet connection. This is very important where
+local processing is often required.
 
-The Raspberry Pi is widely used for educational purposes, especially by people who want to learn programming,
-electronics, and how computer systems work in real-world applications.
-(S, 2026)
+At this moment, I have limited experience with deploying API's on embedded ore edge devices like a Raspberyy Pi
+,which makes this an important learning opportunity within this sprint
 
-## How to install a Raspberry Pi
+## Research question: How can a NestJS application be deployed on a Raspberry Pi?
 
-Setting up a Raspberry Pi is a straightforward process that involves preparing hardware and installing an operating
-system.
+### Subquestions:
 
-### 1. Required components
+- What are the requirements and limitations of running Docker on a Raspberry Pi?
+    - Why: With answering this question I know if it is compatible and what limitations there are
+- What is needed to run a NestJS application on a Raspberry Pi
+    - Why: because then I know which software, dependencies, and system setup are required before deployment is possible
+- How can Docker be used to deploy a NestJs application on a Raspberry Pi?
+    - Why: Because then I know which containers are compatible and how to set it up
+- What limitations does a Raspberry Pi have for hosting a NestJs application?
+    - Why: Is it really worth it compared to cloud hosting
 
-Before you can start, there are a few things you need:
+## Subquestion 1: What are the requirements and limitations of running docker on a Raspberry Pi
 
-- A Raspberry Pi board
-- A microSD card
-- A power supply
-- A keyboard, mouse, and monitor
-- An SD card reader for your computer
+### What is docker?
 
-### 2. Install the operating system
+Docker is a platform where you can package and run applications in isolated environments called containers. These
+containers include everything the application needs to run code, libraries and dependencies, with ensuring consistency
+across different environments.
+(Sun & Sun, 2024)
 
-For the installation of the operating system, the official tool **Raspberry Pi Imager** can be used.
+### Requirements
 
-1. Download and install Raspberry Pi Imager on your computer
-2. Insert the microSD card into your computer
-3. Open the Imager and choose an operating system
-4. Select the correct storage
-5. Click "write" to install the OS on the SD card.
+To run Docker Engine on a Raspberry Pi there are a few things that are necessary.
+If you have a 32-bit Pi OS you need a 32-bit Raspberry Pi OS Bookworm 12 (stable) or Bullseye 11 (oldstable).
+Do you have a 64-bit (ARM64)? Then you need Debian Trixie (stable), Debian Bookworm (oldstable) or
+Debian Bullseye 11 (oldoldstable). One of the very important things to do before installation, is to make sure you have
+deleted old packages
+(related to docker) to avoid package conflicts.
+(Inc, 2025)
 
-### 3. Insert SD card and connect hardware
-
-- Place the microSD card into the Raspberry Pi
-- Connect the monitor via HDMI
-- Plug in keyboard and mouse
-- Connect the power supply
-
-Once powered, the Raspberry Pi will automatically boot.
-
-### 4. Initial configuration
-
-On first startup, you will be guided through basic setup:
-
-- Set your country, language, and timezone
-- Connect to Wi-Fi or Ethernet
-- Update the system software
-- Create a username and password
-
-### 5. Remote access (optional but recommended)
-
-For development purposes (like our Smart City project), remote access is useful:
-
-- Enable SSH in the settings
-- Connect via terminal using:
-
-```ssh pi@<ip-address>```
-
-This allows you to control the Raspberry Pi without needing a monitor.
-
-(Getting Started - Raspberry Pi Documentation, n.d.)
-
-## Running an API on a Raspberry Pi
-
-A Raspberry Pi can be used to run a backend API, similar to a traditional server.
-
-For example:
-
-- A Node.js (NestJS) API can run using npm run start
-- A Java (Spring Boot) API can run using java -jar
-
-The API listens on a specific port (for example 3000) and can be accessed through the IP address of the Raspberry Pi.
-This allows the Raspberry Pi to function as a local server within a network, which is useful for Smart City systems.
-
-(Jaime, 2025)
-
-## Using Docker for API deployment
-
-Docker can be used to run the API in a container on the Raspberry Pi.
-
-Advantages:
-
-- Easy and consistent deployment
-- Same environment as development
-- Isolation of dependencies
-
-However, the Raspberry Pi uses an ARM-based processor. This means that Docker images must support ARM architecture,
-otherwise they will not run.
-
+It is also recommended to have at least 2 GB of RAM( 4 of 8 GB RAM is the sweetspot).
+And to use a microSD card (of quality) or a USB-SSD. SSD is recommended for Docker workloads because they are faster.
 (Dhandala, 2026)
 
-## Network accessibility
+### Installation
 
-The API running on the Raspberry Pi can be accessed via:
+Docker Engine has multiple ways to be installed. The easiest and quickest way to install it is
+with the Docker Desktop for Linux. But this method is not compatible for every Raspberry Pi,
+one of the requirements are for example a 64-bit kernel and 4 GB of RAM
 
-- Local IP address (for example: http://192.168.x.x:3000)
-- Devices within the same network
+The second method is to install it using the apt repository. For this method you need
+to set up the Docker apt repository before you can install and update the Docker Engine.
 
-This makes it possible for other systems or users to interact with the API.
+If you cant install it with the apt repository, you can do it manually (from package).
+You have to download the **deb** file for your release and install it manually. You have to download a new file each
+time you want to upgrade the Docker Engine
 
-(Remote Access - Raspberry Pi Documentation, n.d.)
+The last method is to install it using the convenience script. Docker provides this convenience script
+to install docker into development environments non-interactively. This script is not recommended for production
+environments, but mostly for testing and development
+(Inc, 2025)
 
-## Edge computing in Smart City systems
+### Limitations
 
-Running an API on a Raspberry Pi allows the system to operate locally, which is known as edge computing.
+There are some limitations to keep in mind when using the Docker Engine on a Raspberry Pi.
+Not every Docker image supports ARM64. When pulling an image, check if the image supports
+multi-architecture. Most official images (nginx, postgres, node, etc) support
+**linux/arm64** natively. So if you are using an image that only supports **linux/arm64**
+it will not work with your Pi.
 
-This has several advantages:
+Another thing is to keep in mind that a Pi has limited RAM and CPU usage. But fortunately you can configure
+Docker to be conservative with your memory usage. Just know that running multiple or
+resource-intensive containers can overwhelm the limited CPU and memory of the Pi.
 
-- No dependency on cloud infrastructure
-- Lower latency (faster response times)
-- The system continues working without internet connection
+Also be aware that microSD cards are slow and wear out with heavy writing.
+Dockers image layers and container writes can quickly wear a SD card out.
+(Dhandala, 2026)
 
-This is important for Smart City applications such as:
+### Conclusion
 
-- Railway barriers
-- Traffic lights
-- Sensor-based systems
+Now that we know the requirements and limitations, here are the things to keep in mind
+when using docker on a raspberry Pi
 
-Where real-time responses are required.
+- To install a stable version of Docker Engine make sure you have a compatible Raspberry
+  Pi OS (32/64 bit) to install a stable version of Docker Engine
+- Have at least 2 GB of RAM (4 or 8 highly recommended) so that you can run lightweight images
+  without having too much memory trouble
+- Manage your memory and CPU usage well, because they run out fast and will overload you
+  Pi. Also consider using a lightweight image and/or limit container resources.
+- Check if your docker image is compatible before building something only to find out
+  the image you are using is not compatible.
+- Keep your application small. The raspberry Pi is not a superpowerful computer where
+  you can run every app on.
 
-(KIO Networks, 2025)
+In conclusion, running Docker on a Raspberry Pi is feasible, but only suitable for
+lightweight applications due to hardware limitations.
 
-## Performance considerations
+## Subquestion 2: What is needed to run a NestJS application on a Raspberry Pi?
 
-Although a Raspberry Pi can run an API, it has limited processing power compared to traditional servers.
+### What is NestJs
 
-This means:
+NestJS is a framework based on Node.js to build web-application. It uses TypeScript
+as the standard language. It supports structure, clean code, modularity, and the
+MVC pattern.
+(NestJS: The Perfect JavaScript Backend Framework For Structure, Clean Code, And Modularity, z.d.)
 
-- It is suitable for small-scale or prototype systems
-- It may struggle with high traffic or many concurrent users
-- Response times can increase under heavy load
+### Requirements
 
-Because of this, the Raspberry Pi is best used for local or edge-based systems rather than large-scale cloud systems.
+NestJS requires Node.js (version ⇒ 20).
+(Documentation | NestJS - a Progressive Node.js Framework, n.d.) And for running
+node on a Pi you need at least 2-4 GB of RAM and a microSD card with 16GB+.
 
-## Advantages and disadvantages
+For installing packages and running scripts you need a package manager like:
+npm, pnpm and yarn. This research is not focused on package managers, but if you
+have to choose, choose npm because that is the standard package manager for Node.js.
+(An Introduction to the Npm Package Manager | Node.js Learn, n.d.)
 
-The Raspberry Pi is one of the most popular single-board computer available today. Knowing the pros and cons of the
-raspberry Pi can help make an informed decision on if it is suitable in our smart city.
+NestJs is also written in TypeScript, so it needs a TypeScript compiler (tsc) to
+turn the code into JavaScript. But most of the time you won't be using this directly
+if you work with a framework like NestJS, because you can just run the command: npm run
+build or npm run start (for dev) and it wil compile it for you (using tsc).
+(Understanding The TypeScript Compiler And Its Options, z.d.)
 
-### Advantages
+### Possible limitations
 
-**1. GPIO and hardware integration:**
-The Raspberry Pi has 26 General Purpose Input/Output pins, which allows users to
-connect it to hardware components such
-as sensors, modules and displays. This makes it a very good choice for embedded projects and learning about hardware
-interfacing.
+Because Node.js runs fine on a Raspberry Pi, the main limitations are
+hardware-related. If you have for an example many
+requests to process, it will cost you CPU performance. The same for RAM usage when
+your application is getting bigger.
 
-**2. Support all types of codes:**
-One of the best things of a raspberry Pi is that you can code in almost any programming language, it can be C, C++,
-Ruby,
-Python, etc...
+### Conclusion
 
-This support for all types of codes makes this board so popular, one of the main reasons of the raspberry
-Pi foundation
-was to provide cheap computing to people, so that they can learn programming.
+Node.js can run fine on a Pi as long as you have the right hardware requirements, and
+keep your application and usage small. If your app requires too much hardware it
+will overload the Pi
 
-**3. It has a faster processor:**
-Compared to microcontroller boards such as Arduino, the Raspberry Pi is equipped with a significantly more powerful
-processor. This results in higher overall performance, especially considering its low cost.
+## Subquestion 3: How can Docker be used to deploy a NestJs application on a Raspberry Pi?
 
-Unlike traditional microcontrollers, the Raspberry Pi functions as a full single-board computer. For example, the
-Raspberry Pi 4 Model B features a quad-core processor running at approximately 1.5–1.8 GHz, which enables it to handle
-more complex tasks.
+Now that we know what we need and what the limitations are of running docker and Node.js
+on a Pi. We have to find out how Docker can be used to deploy an NestJS application.
 
-This increased processing power makes the Raspberry Pi suitable for applications such as: Running web servers, Media
-streaming
-and Multitasking with a full operating system
+### Common Node.js Docker images
 
-**4. A portable Computer:**
-One of the greatest advantage of the Raspberry Pi is that is can be used as a mini-computer.
-When you connect it to a monitor, keyboard and mouse, it can perform tasks similar to a normal PC, like web browsing and
-programming.
+With Docker, we containerize our application, and to containerize it, you need an image.
+NestJS runs on Node.js, so we need a Node image that is compatible with ARM 64 or 32.
 
-## Disadvantages
+**Node:latest:**
+This is the default Node official image. It is Debian and includes everything;
+the full operating system, package managers, build tools and many more things that
+you probably won't be using in production.
 
-**1. Lack of built-in storage:**
-The raspberry Pi does not come with any internal storage, it requires a micro SD card to work as an internal storage.
-SD card generally have slower read/write speeds compared to internal storages, which can lead to slower boot times and
-system lag
+Pros:
 
-**2. Absent dedicated Graphics Processor(GPU):**
-A raspberry Pi does also not come with a dedicated GPU. This makes it less viable for users who are interested in
-graphics-intensive tasks such as gaming, 3D modeling or video editing. While it can handle playing simple video's, it is
-not meant for high-end graphics processing
+- Complete environment with all the tools
+- Big community support and documentation
+- Debian based, Debian supports ARM 64/32
 
-**3. Limited performance as a desktop computer:**
-Although the Raspberry Pi can be used as a normal PC, its performance is nothing compared to a traditional PC or laptop.
-Running multiple browser tabs or applications can slow down the system heavily. And it also struggles with streaming
-high-resolution videos, which may result in lag, making it less ideal for media consumption.
+Cons:
 
-**4. Overheating problems:**
-The Raspberry Pi's comes with powerful processors, but because of its compact design, it lacks efficient cooling.
-Without external cooling solutions such as a fan, the device can heat up very fast, especially when performing demanding
-tasks
+- It is a massive image size
+- Slow to pull and deploy
 
-**5. No Windows OS support:**
-There have been unofficial attempts to run Windows on a Raspberry Pi, there is no stable, fully supported Windows
-version available. Most users rely on Linux-based operating systems like Raspberry Pi OS. This limitation may be a
-drawback for users who prefer Windows or require Windows-exclusive apps.
+**Node:slim**
+This is a small version of the official image (node:latest). It removes all the
+unnecessary packages while keeping the debian base.
 
-(Abusuwaleh, 2025) (Macfos, n.d.)
+Pros:
 
-## Conclusion
+- About 50% size compared to the full image
+- It is still Debian based
+- Debian based, Debian supports ARM 64/32
 
-The Raspberry Pi is a powerful and affordable single-board computer that is well suited for learning, prototyping, and
-embedded applications.
+Cons:
 
-In the context of this project, it can effectively be used to run a backend API locally as part of a Smart City system.
-This enables edge computing, where the system operates independently from the cloud and can respond in real-time.
+- Still has a lot of packages you won't be needing
+- Manual patching required
+- Has a lot of vulnerabilities
 
-However, due to its limited performance, it is mainly suitable for small-scale or local deployments rather than
-large-scale production systems.
+**Node:alpine**
+This one is based on Alpine Linux. It is smaller because it used the "musl libc"
+library instead of the "glibc".
 
-This makes the Raspberry Pi a suitable solution for small-scale Smart City prototypes where reliability and local
-processing are important.
+Pros:
 
-## References
+- Image size is very small (often < 100MB)
+- Fewer packages
+- Fast to pull and deploy
+- Alpine Linux support ARM 64/32
 
-[//]: # (what is raspberry pi?)
+Cons:
 
-- https://opensource.com/resources/raspberry-pi
-- https://www.raspberrypi.com/for-home/
-- S, R. A. (2026, February 15). What is Raspberry Pi? Here’s the best guide to get started.
-  Simplilearn.com. https://www.simplilearn.com/tutorials/programming-tutorial/what-is-raspberry-pi#what_is_raspberry_pi
-- Macfos. (n.d.). Pros and Cons of Raspberry Pi: Detailed guide in 2020. Robu.in | Indian Online Store | RC Hobby |
-  Robotics. https://robu.in/5-pros-and-5-cons-of-raspberry-pi/
-- Abusuwaleh, S. (2025, March 27). 5 Pros and 5 Cons of Raspberry Pi. Regent
-  Electronics. https://regentelectronics.com/raspberry-pi/5-pros-and-5-cons-of-raspberry-pi?utm_source=chatgpt.com
-  [//]: #
-- Getting started - Raspberry Pi Documentation. (
-  n.d.). https://www.raspberrypi.com/documentation/computers/getting-started.html#setting-up-your-raspberry-pi
-- Jaime. (2025, January 20). How to set up a Node.js web server on Raspberry Pi. DEV
-  Community. https://dev.to/garciadiazjaime/how-to-set-up-a-nodejs-web-server-on-raspberry-pi-3d46
+- Compatibility issues with modules expecting glibc
+- Requires manual security updates
+
+(Choosing the Best Node.js Docker Image, 2025)
+
+### How to deploy 
+Now that we know which Docker images can be used on our Pi, we need to know how to
+deploy it. And for that we need a Dockerfile.
+
+A Dockerfile is a simple text file that contains a script of instruction for building
+a Docker Image. You can see it as a blueprint for the image. The Docker engine
+reads the file, executes the commando's, and assembles a runnable image. This
+automated process is the foundation of containerization, ensuring that your 
+application runs the same way on other devices.
+
+
+References:
+
+- Choosing the best Node.js Docker image. (2025, November
+  14). https://www.chainguard.dev/supply-chain-security-101/choosing-the-best-node-js-docker-image
+- NestJS: The Perfect Javascript Backend Framework for Structure, Clean Code, and Modularity. (z.d.).
+  Medium. https://medium.com/@ajonesb/nestjs-the-perfect-javascript-backend-framework-for-structure-clean-code-and-modularity-ae1b3a6e1418
+- Understanding the TypeScript Compiler and Its Options. (z.d.).
+  Medium. https://medium.com/@leroyleowdev/understanding-the-typescript-compiler-and-its-options-63bbc3c494ab
+- Documentation | NestJS - A progressive Node.js framework. (n.d.). Documentation | NestJS - a Progressive Node.js
+  Framework. https://docs.nestjs.com/first-steps
+- An introduction to the npm package manager | Node.js Learn. (
+  n.d.). https://nodejs.org/learn/getting-started/an-introduction-to-the-npm-package-manager
+
 - Dhandala, N. (2026, February 8). How to install Docker on Raspberry Pi OS (64-bit). OneUptime | One Complete
   Observability
   Platform. https://oneuptime.com/blog/post/2026-02-08-how-to-install-docker-on-raspberry-pi-os-64-bit/view
-- Remote access - Raspberry Pi Documentation. (
-  n.d.). https://www.raspberrypi.com/documentation/computers/remote-access.html
-- KIO Networks. (2025, 29 augustus). Advantages and disadvantages of Edge Computing. Kio Data
-  Center. https://kiodatacenters.com/en/blog-data-center/en-us/blog/data-center/advantages-and-disadvantages-of-edge-computing#:~:text=Speed,Reduce%20data%20storage%20requirements.
+- Inc, D. (2025, October 7). Raspberry Pi OS (32-bit / armhf). Docker
+  Documentation. https://docs.docker.com/engine/install/raspberry-pi-os/
+- Sun, F., & Sun, F. (2024, September 29). Raspberry Pi Docker: From installation to advanced usage and troubleshooting.
+  SunFounder. https://www.sunfounder.com/blogs/news/raspberry-pi-docker-from-installation-to-advanced-usage-and-troubleshooting?srsltid=AfmBOorW-9klXZAPYio47FJS4Vc_K6MozirF-qonCspz_Mm1KI9b3UVZ
+
+
