@@ -245,7 +245,8 @@ After the image is pushed and available in a registry. You can run the image wit
 If you want to run the container on port 3000, for example:
 ``docker run -p 3000:3000 <image-name>``
 
-Now the container (instance of the image) is running, and you can access it on port 3000.
+Now the container (instance of the image) is running, and you can access it on port <raspberry-pi-ip>:3000.
+
 (GeeksforGeeks, 2026)(Inc, 2024)
 
 ### Conclusion
