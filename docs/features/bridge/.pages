@@ -5,6 +5,7 @@ nav:
   - Technical Specs: bridge_components_list.md
   - Wiring & Power: bridge_wiring_and_power.md
   - Architecture: bridge_architecture.md
+  - Firmware: bridge_firmware.md
   - References: references.md
   - Power Analysis: power_analysis.md
   - Bridge Realise: bridge_realise.md
