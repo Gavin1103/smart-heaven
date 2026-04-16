@@ -35,7 +35,8 @@ Welcome to our learning group’s city! A friendly, solarpunk–futuristic smart
   Our working demo modules.
 
 - [Traffic lights](features/traffic-lights.md)
-- [Bridge](features/bridge/index.md)
+- [Traffic lights2](features/traffic-light2.md)
+- [Bridge](features/bridge.md)
 - [Railway barrier](features/railway-barrier.md)
 - [Parking](features/parking.md)
 

@@ -1,6 +1,5 @@
 # Traffic lights
-
-> One-liner: Smart intersection lights that react to cars/pedestrians and coordinate with other features.
+One-liner: Smart intersection lights that react to cars/pedestrians and coordinate with other features.
 
 ## Status
 - Owner: TBD
