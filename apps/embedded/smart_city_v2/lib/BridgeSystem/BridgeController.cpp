@@ -4,7 +4,9 @@ BridgeController::BridgeController(I2CManager& bus, uint8_t address)
     : _bus(bus), _address(address) {}
 
 bool BridgeController::begin() {
-    // TODO: perform any one-time hardware initialisation via _bus (e.g. set I2C addresses, reset peripherals)
+    _signaling.begin();
+    _motion.begin();
+    _sensors.begin();
     transitionTo(State::Startup);
     return true;
 }
@@ -15,6 +17,12 @@ bool BridgeController::begin() {
 void BridgeController::transitionTo(State newState) {
     _currentState = newState;
     _stateTimer   = millis();
+
+    // Tare the load cell every time we reach IdleClosed so the weight
+    // baseline is always fresh (bridge deck empty, bridge seated).
+    if (newState == State::IdleClosed) {
+        _sensors.tareLoadCell();
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -22,7 +30,12 @@ void BridgeController::transitionTo(State newState) {
 // Translated from BridgeState::next() in legacy/bridge/src/state_machine.rs
 // -----------------------------------------------------------------------------
 void BridgeController::update() {
-    // Refresh sensor cache once per tick
+    // Drive all hardware subsystems first so sensor readings are current.
+    _signaling.update();
+    _motion.update();
+    _sensors.update();
+
+    // Refresh sensor cache once per tick.
     _boatDetected     = readBoatSensor();
     _obstacleDetected = readObstacleSensor();
     _reedClosed       = readReedSensor();
@@ -108,8 +121,8 @@ void BridgeController::update() {
         // WarningRoadTraffic — flash lights to alert road users               //
         // ------------------------------------------------------------------ //
         case State::WarningRoadTraffic:
-            // Light flashing is driven by setTrafficLightsWarning(); call it
-            // each tick so the caller can manage flash timing internally.
+            // Flash traffic lights at 500 ms intervals each tick.
+            setTrafficLightsWarning((elapsed / 500UL) % 2 == 0);
             if (elapsed >= WARNING_DURATION_MS) {
                 setBuzzer(false);
                 setTrafficLightsStop();
@@ -132,11 +145,10 @@ void BridgeController::update() {
             break;
 
         // ------------------------------------------------------------------ //
-        // LowerBarriers — wait for servo travel to complete                   //
+        // LowerBarriers — wait for BridgeMotion to complete the sequence      //
         // ------------------------------------------------------------------ //
         case State::LowerBarriers:
-            if (elapsed >= BARRIER_MOVE_MS) {
-                stopBarriers();
+            if (!_motion.isBarrierMoving()) {
                 transitionTo(State::WaterPrepRedGreen);
                 setWaterLightsRedGreen();
             }
@@ -206,6 +218,7 @@ void BridgeController::update() {
         case State::Closing:
             if (_obstacleDetected) {
                 // Boat/obstacle crossed while closing — reverse
+                stopMotor();
                 transitionTo(State::Opening);
                 startOpeningMotor();
             } else if (elapsed >= BRIDGE_TIMEOUT_MS) {
@@ -220,11 +233,10 @@ void BridgeController::update() {
             break;
 
         // ------------------------------------------------------------------ //
-        // RaiseBarriers — wait for servo travel to complete                   //
+        // RaiseBarriers — wait for BridgeMotion to complete the sequence      //
         // ------------------------------------------------------------------ //
         case State::RaiseBarriers:
-            if (elapsed >= BARRIER_MOVE_MS) {
-                stopBarriers();
+            if (!_motion.isBarrierMoving()) {
                 transitionTo(State::IdleClosed);
                 setTrafficLightsIdle();
             }
@@ -244,116 +256,128 @@ void BridgeController::update() {
 }
 
 // =============================================================================
-// SENSOR STUBS
-// Replace each body with a real I2C read via _bus at the appropriate address.
+// SENSOR READS
+// Delegate to BridgeSensors; cached into _boatDetected etc. at top of update().
 // =============================================================================
 
 bool BridgeController::readBoatSensor() {
-    // TODO: read ultrasonic distance sensor via _bus
-    //   uint32_t dist_mm = _bus.readUltrasonic(_address, BOAT_SENSOR_REG);
-    //   return dist_mm < BOAT_DETECTION_DISTANCE_MM;
-    return false;
+    // Boat detected from either approach direction.
+    return _sensors.isBoatDetectedEast() || _sensors.isBoatDetectedWest();
 }
 
 bool BridgeController::readObstacleSensor() {
-    // TODO: read IR obstacle sensor via _bus
-    //   return _bus.readDigital(_address, IR_OBSTACLE_REG);
-    return false;
+    return _sensors.isObstacleBlocking();
 }
 
 bool BridgeController::readReedSensor() {
-    // TODO: read reed switch via _bus
-    //   return _bus.readDigital(_address, REED_SENSOR_REG);
-    return false;
+    return _sensors.isReedClosed();
 }
 
 bool BridgeController::readCarDetected() {
-    // TODO: read weight / IR car-presence sensor via _bus
-    //   return _bus.readDigital(_address, CAR_SENSOR_REG);
-    return false;
+    return _sensors.isWeightDetected();
 }
 
 int BridgeController::readStepperPosition() {
-    // TODO: read stepper position counter from motor driver via _bus
-    //   return _bus.readInt16(_address, STEPPER_POS_REG);
-    return _stepperPos;  // return cached value until real read is wired up
+    // Encoder position is reset at the start of each homing/opening move,
+    // providing a relative step count for the current motion segment.
+    return static_cast<int>(_sensors.getEncoderPosition());
 }
 
 bool BridgeController::readEncoderSwitch() {
-    // TODO: read rotary encoder push-button via _bus
-    //   return _bus.readDigital(_address, ENCODER_SW_REG);
-    return false;
+    return _sensors.isEncoderPressed();
 }
 
 // =============================================================================
-// ACTUATOR STUBS
-// Replace each body with a real I2C command via _bus.
+// ACTUATORS — MOTOR
 // =============================================================================
 
 void BridgeController::startHomingMotor() {
-    // TODO: send "move toward closed position" command to stepper driver via _bus
-    //   _bus.writeCommand(_address, STEPPER_CMD_REG, CMD_HOMING);
+    // Safety interlock: do not start stepper while barriers are in motion
+    // (power budget constraint, see docs/features/bridge/power_analysis.md).
+    if (_motion.isBarrierMoving()) return;
+    _motion.stopAll();                                      // cancel any in-flight move
+    _sensors.resetEncoderPosition();                        // fresh position baseline
+    // Queue a reverse move large enough to reach home from any position.
+    // The Homing state calls stopMotor() once reed + HOMING_EXTRA_STEPS are satisfied.
+    _motion.moveBy(-(FULL_ROTATION + HOMING_EXTRA_STEPS + 500));
 }
 
 void BridgeController::startOpeningMotor() {
-    // TODO: send "move to open position" command to stepper driver via _bus
-    //   _bus.writeCommand(_address, STEPPER_CMD_REG, CMD_OPEN);
+    if (_motion.isBarrierMoving()) return;
+    _motion.stopAll();                    // cancel any in-flight move (e.g. Closing reversal)
+    _sensors.resetEncoderPosition();      // count steps from zero so Opening can check >= FULL_ROTATION
+    _motion.moveBy(FULL_ROTATION + 500);  // slightly over-queue; stopped at FULL_ROTATION by state machine
 }
 
 void BridgeController::startClosingMotor() {
-    // TODO: send "move to closed position" command to stepper driver via _bus
-    //   _bus.writeCommand(_address, STEPPER_CMD_REG, CMD_CLOSE);
+    if (_motion.isBarrierMoving()) return;
+    _motion.stopAll();
+    // Closing does not rely on encoder position; it stops on reed trigger.
+    _motion.moveBy(-(FULL_ROTATION + 500));
 }
 
 void BridgeController::stopMotor() {
-    // TODO: de-energize all stepper coils to prevent overheating
-    //   _bus.writeCommand(_address, STEPPER_CMD_REG, CMD_STOP);
+    _motion.stopAll();
 }
 
+// =============================================================================
+// ACTUATORS — BARRIERS
+// =============================================================================
+
 void BridgeController::lowerBarriers() {
-    // TODO: command servo barrier pair to lower via _bus
-    //   _bus.writeCommand(_address, BARRIER_CMD_REG, CMD_BARRIER_DOWN);
+    // false = closed/lowered (road blocked for boat passage).
+    // BridgeMotion handles the staggered Sequential Activation Guard internally.
+    _motion.setBarriers(false);
 }
 
 void BridgeController::raiseBarriers() {
-    // TODO: command servo barrier pair to raise via _bus
-    //   _bus.writeCommand(_address, BARRIER_CMD_REG, CMD_BARRIER_UP);
+    // true = open/raised (road re-opened after bridge closes).
+    _motion.setBarriers(true);
 }
 
 void BridgeController::stopBarriers() {
-    // TODO: stop servo barrier pair via _bus
-    //   _bus.writeCommand(_address, BARRIER_CMD_REG, CMD_BARRIER_STOP);
+    // BridgeMotion manages its own barrier completion sequence.
+    // LowerBarriers / RaiseBarriers states now check isBarrierMoving() directly,
+    // so this explicit stop is no longer needed and is intentionally a no-op.
 }
 
+// =============================================================================
+// ACTUATORS — SIGNALING
+// =============================================================================
+
 void BridgeController::setTrafficLightsIdle() {
-    // TODO: set shift register to "green for road traffic" via _bus
-    //   _bus.writeCommand(_address, LIGHTS_CMD_REG, LIGHTS_IDLE);
+    // Bridge is closed and seated — road traffic may proceed.
+    _signaling.setRoadTraffic(bridge::Color::Green);
 }
 
 void BridgeController::setTrafficLightsWarning(bool flashOn) {
-    // TODO: toggle amber/flash state via _bus
-    //   uint8_t state = flashOn ? LIGHTS_WARN_ON : LIGHTS_WARN_OFF;
-    //   _bus.writeCommand(_address, LIGHTS_CMD_REG, state);
-    (void)flashOn;
+    // flashOn toggles Yellow on/off to create the flashing warning pattern.
+    _signaling.setRoadTraffic(flashOn ? bridge::Color::Yellow : bridge::Color::Off);
 }
 
 void BridgeController::setTrafficLightsStop() {
-    // TODO: set traffic lights to red (road stopped) via _bus
-    //   _bus.writeCommand(_address, LIGHTS_CMD_REG, LIGHTS_STOP);
+    // Bridge sequence in progress — road traffic must stop.
+    _signaling.setRoadTraffic(bridge::Color::Red);
 }
 
 void BridgeController::setWaterLightsRedGreen() {
-    // TODO: set water traffic lights to red+green (preparation signal) via _bus
-    //   _bus.writeCommand(_address, WATER_LIGHTS_REG, WATER_PREP);
+    // Preparation signal: bridge is about to open (Red = wait, approach slowly).
+    // Full Red+Green simultaneous output requires a future BridgeSignaling API
+    // extension (two independent water-light channels).
+    _signaling.setWaterTraffic(bridge::Color::Red);
 }
 
 void BridgeController::setWaterLightsGreen() {
-    // TODO: set water traffic lights to green (bridge open, proceed) via _bus
-    //   _bus.writeCommand(_address, WATER_LIGHTS_REG, WATER_OPEN);
+    // Bridge is fully open — waterway is clear to proceed.
+    _signaling.setWaterTraffic(bridge::Color::Green);
 }
 
 void BridgeController::setBuzzer(bool on) {
-    // TODO: toggle buzzer via _bus
-    //   _bus.writeCommand(_address, BUZZER_REG, on ? 1 : 0);
-    (void)on;
+    // Use the non-blocking alarm pattern from BridgeSignaling rather than
+    // a raw on/off, so update() can drive the 500 ms toggle automatically.
+    if (on) {
+        _signaling.triggerAlarm();
+    } else {
+        _signaling.stopAlarm();
+    }
 }

@@ -3,6 +3,9 @@
 
 #include "CityModule.h"
 #include "I2CManager.h"
+#include "BridgeSignaling.h"
+#include "BridgeMotion.h"
+#include "BridgeSensors.h"
 
 class BridgeController : public CityModule {
 public:
@@ -13,8 +16,13 @@ public:
     const char* getName() override { return "BridgeNode"; }
 
 private:
-    I2CManager& _bus;
-    uint8_t _address;
+    I2CManager& _bus;      // reserved for future I2C peripheral integration
+    uint8_t     _address;  // reserved for future I2C peripheral integration
+
+    // Hardware subsystems (direct GPIO, no I2C yet)
+    bridge::BridgeSignaling _signaling;
+    bridge::BridgeMotion    _motion;
+    bridge::BridgeSensors   _sensors;
 
     // -------------------------------------------------------------------------
     // Timing constants (translated from legacy/bridge/src/config.rs)
