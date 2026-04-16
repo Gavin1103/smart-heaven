@@ -1,5 +1,13 @@
 # Raspberry PI deployment - Analyse
 
+- **Written by:** Gavin Tjin, software engineer
+- **Date:** 16-04-2026
+- **Classifications:** Public
+- **Version:** 1.0 
+- **Target audience:** Backend developers
+- **Keywords:** Raspberry Pi, Docker, NestJS
+
+
 ## The problem:
 
 In our Smart City project "Smart Heaven", there are multiple
