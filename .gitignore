@@ -7,3 +7,4 @@ packages/shared-types/dist
 .env
 
 *.tsbuildinfo
+apps/embedded/smart_city_v2/.pio
