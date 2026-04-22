@@ -9,25 +9,27 @@ datasource db {
 
 model User {
   id        Int      @id @default(autoincrement())
-  email     String   @unique
+  email     String
   password  String
   firstName String
   lastName  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-model ParkingSpot {
-  id        Int      @id @default(autoincrement())
-  spotCode  String   @unique
-  location  String
-  occupied  Boolean
-  updatedAt DateTime @updatedAt
-  createdAt DateTime @default(now())
-}
+CREATE TABLE "ParkingSpot" (
+  "id" SERIAL NOT NULL,
+  "location" TEXT NOT NULL,
+  "occupied" BOOLEAN NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 model BusSchedule {
   id          Int      @id @default(autoincrement())
   line        String
   destination String
   arrivalTime DateTime
+  createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

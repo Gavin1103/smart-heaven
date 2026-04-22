@@ -27,13 +27,6 @@ git --version
 
 #  Project openen
 
-Clone de repository:
-
-```bash
-git clone <repo-url>
-cd smartcity-project
-```
-
 Ga naar backend map:
 
 ```bash
@@ -266,7 +259,7 @@ GET /
 Nieuwe developer setup:
 
 ```bash
-git clone <repo-url>
+
 cd apps/smartcity-api
 docker compose up --build
 ```
