@@ -9,7 +9,7 @@ TBD — we’ll decide with stakeholders (mayors) and teacher input.
 - MkDocs page with embedded iframes/images: simplest showcase
 
 ## First step (suggestion)
-- Start with Node‑RED dashboard or a minimal custom page that shows:
+  - Start with Node‑RED dashboard or a minimal custom page that shows:
   - Traffic lights state
   - Bridge state (open/closed)
   - Railway barrier state (up/down)
