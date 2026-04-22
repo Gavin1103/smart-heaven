@@ -16,4 +16,4 @@ in the scematic you can see a symulation of my smart trafficlight design. It is 
 | 7 | red LED |
 | 3 | orange LED |
 |3|NPN Transistor 2N3904|
-
+|1 |SN74HC595N|
