@@ -7,6 +7,8 @@
 #include "BridgeMotion.h"
 #include "BridgeSensors.h"
 
+namespace bridge {
+
 class BridgeController : public CityModule {
 public:
     BridgeController(I2CManager& bus, uint8_t address);
@@ -96,6 +98,7 @@ private:
     // Internal helpers
     // -------------------------------------------------------------------------
     void transitionTo(State newState);
+    static const char* stateToString(State s);
 
     // Sensor stubs — each will eventually read from an I2C peripheral via _bus.
     bool readBoatSensor();
@@ -120,5 +123,7 @@ private:
     void setWaterLightsGreen();
     void setBuzzer(bool on);
 };
+
+}
 
 #endif
