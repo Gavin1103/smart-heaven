@@ -17,13 +17,13 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
-CREATE TABLE "ParkingSpot" (
-  "id" SERIAL NOT NULL,
-  "location" TEXT NOT NULL,
-  "occupied" BOOLEAN NOT NULL,
-  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+model ParkingSpot {
+  id        Int      @id @default(autoincrement())
+  location  String
+  occupied  Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
 model BusSchedule {
   id          Int      @id @default(autoincrement())
