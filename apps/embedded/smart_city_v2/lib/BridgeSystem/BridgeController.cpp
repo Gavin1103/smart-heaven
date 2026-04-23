@@ -2,8 +2,9 @@
 
 namespace bridge {
 
-BridgeController::BridgeController(I2CManager& bus, uint8_t address)
-    : _bus(bus), _address(address) {}
+BridgeController::BridgeController(I2CManager& bus, uint8_t address,
+                                   telemetry::TelemetryManager* telemetry)
+    : _bus(bus), _address(address), _telemetry(telemetry) {}
 
 bool BridgeController::begin() {
     _signaling.begin();
@@ -37,6 +38,38 @@ const char* BridgeController::stateToString(State s) {
 }
 
 // -----------------------------------------------------------------------------
+// faultReasonToString — human-readable fault label for logs and telemetry
+// -----------------------------------------------------------------------------
+const char* BridgeController::faultReasonToString(FaultReason reason) {
+    switch (reason) {
+        case FaultReason::HomingTimeout:       return "HomingTimeout";
+        case FaultReason::OpeningTimeout:      return "OpeningTimeout";
+        case FaultReason::ClosingTimeout:      return "ClosingTimeout";
+        case FaultReason::InvalidStartupState: return "InvalidStartupState";
+        case FaultReason::SafetyCheckFailed:   return "SafetyCheckFailed";
+        case FaultReason::MotorStall:          return "MotorStall";
+        default:                               return "Unknown";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// toEventCode — maps (from, to) state pairs to the most specific EventCode so
+// the backend can filter events without parsing state-name strings.
+// -----------------------------------------------------------------------------
+telemetry::EventCode BridgeController::toEventCode(State from, State to) {
+    if (to   == State::Fault)                                          return telemetry::EventCode::FaultEntered;
+    if (from == State::Fault)                                          return telemetry::EventCode::FaultRecovered;
+    if (from == State::IdleClosed  && to == State::BoatDetected)       return telemetry::EventCode::BoatDetected;
+    if (from == State::BoatDetected && to == State::IdleClosed)        return telemetry::EventCode::BoatCleared;
+    if (to   == State::Open)                                           return telemetry::EventCode::BridgeOpened;
+    if (from == State::Closing     && to == State::RaiseBarriers)      return telemetry::EventCode::BridgeClosed;
+    if (from == State::Closing     && to == State::Opening)            return telemetry::EventCode::ClosingAborted;
+    if (from == State::Homing      && to == State::IdleClosed)         return telemetry::EventCode::HomingComplete;
+    if (from == State::Startup     && to == State::Homing)             return telemetry::EventCode::StartupValidated;
+    return telemetry::EventCode::StateTransition;
+}
+
+// -----------------------------------------------------------------------------
 // transitionTo — records entry time so every state can use millis()-based timing
 // -----------------------------------------------------------------------------
 void BridgeController::transitionTo(State newState) {
@@ -44,6 +77,22 @@ void BridgeController::transitionTo(State newState) {
                   stateToString(_currentState),
                   stateToString(newState),
                   millis());
+
+    // Enqueue telemetry before updating _currentState so fromState is correct.
+    if (_telemetry) {
+        telemetry::TelemetryPayload payload{};
+        payload.eventCode   = toEventCode(_currentState, newState);
+        payload.fromState   = stateToString(_currentState);
+        payload.toState     = stateToString(newState);
+        payload.faultReason = (newState == State::Fault)
+                                  ? faultReasonToString(_faultReason)
+                                  : nullptr;
+        payload.sensors     = {_boatDetected, _obstacleDetected,
+                                _carDetected,  _reedClosed, _stepperPos};
+        payload.uptimeMs    = millis();
+        _telemetry->enqueue(payload);
+    }
+
     _currentState = newState;
     _stateTimer   = millis();
 

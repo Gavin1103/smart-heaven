@@ -6,12 +6,15 @@
 #include "BridgeSignaling.h"
 #include "BridgeMotion.h"
 #include "BridgeSensors.h"
+#include "TelemetryManager.h"
 
 namespace bridge {
 
 class BridgeController : public CityModule {
 public:
-    BridgeController(I2CManager& bus, uint8_t address);
+    // telemetry is optional — pass nullptr to disable remote logging.
+    BridgeController(I2CManager& bus, uint8_t address,
+                     telemetry::TelemetryManager* telemetry = nullptr);
 
     bool begin() override;
     void update() override;
@@ -25,6 +28,9 @@ private:
     bridge::BridgeSignaling _signaling;
     bridge::BridgeMotion    _motion;
     bridge::BridgeSensors   _sensors;
+
+    // Optional telemetry sink (nullptr = local logging only)
+    telemetry::TelemetryManager* _telemetry;
 
     // -------------------------------------------------------------------------
     // Timing constants (translated from legacy/bridge/src/config.rs)
@@ -99,6 +105,8 @@ private:
     // -------------------------------------------------------------------------
     void transitionTo(State newState);
     static const char* stateToString(State s);
+    static const char* faultReasonToString(FaultReason reason);
+    static telemetry::EventCode toEventCode(State from, State to);
 
     // Sensor stubs — each will eventually read from an I2C peripheral via _bus.
     bool readBoatSensor();
