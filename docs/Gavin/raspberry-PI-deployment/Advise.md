@@ -1,63 +1,49 @@
 # Raspberry PI deployment - Advise
 
-## Introduction
+- **Written by:** Gavin Tjin, software engineer
+- **Date:** 22-04-2026
+- **Classifications:** Public
+- **Version:** 1.0
+- **Target audience:** Embedded engineers
+- **Keywords:** Raspberry Pi, API
 
-Based on the analysis, multiple options exist for deploying a backend API for a Smart City system. The main decision is
-whether to deploy the API on cloud infrastructure or on local edge hardware such as a Raspberry Pi.
+# Table of contents
 
-This advice evaluates both approaches and determines which solution is most suitable for this project.
+1. Introduction
+2. Communication protocol comparison
+   2.1 HTTP (REST)
+   2.2 MQTT
+   2.3 Recommended approach
+   2.4 Communication protocol alternatives
+3. Data structure and API design
+4. Data sending strategy
+5. Reliability and fault tolerance
+6. Device status and heartbeat
+7. Security considerations
+8. Conclusion
 
-## Cloud vs Edge deployment
+# 1. Introduction
 
-A cloud-based deployment offers high performance, scalability, and reliability. Cloud platforms are designed to handle
-large amounts of traffic and provide built-in tools for monitoring, scaling, and security.
+Based on the result of the analysis, a Raspberry Pi can be used as an edge device to host a NestJS API. This means that
+embedded systems, such as ESP32-based devices, need a reliable and structured way to communicate with this API.
 
-However, cloud systems depend on a stable internet connection. In Smart City applications where real-time responses are
-required, this can introduce latency and potential downtime if the connection is lost.
+This rapport provides design recommendations for embedded engineers on how data should
+be sent to the API, based on the system design and database structure shown in the ERD.
 
-In contrast, deploying the API on a Raspberry Pi enables edge computing. The system runs locally within the network,
-which reduces latency and removes dependency on external infrastructure.
+# 2. Communication protocol
 
-## Recommended solution
+It is recommended to use HTTP with a REST-based API for communication between embedded devices
+and the backend.
 
-For this project, it is recommended to deploy the API on a Raspberry Pi.
+HTTP is widely supported in microcontrollers such as the ESP32 and is relatively simple to implement.
+In combination with REST, this allows for clear and structured endpoints such as:
 
-The main reasons for this decision are:
+- POST /device-state
+- POST /logs
+- POST /device/config
 
-- The system must operate locally and independently from the cloud
-- Real-time response is important for Smart City use cases
-- The scale of the system is relatively small
-- The Raspberry Pi provides sufficient performance for a prototype
+All data should be sent in JSON format, as this is lightweight and easily processed by a NestJS backend.
 
-This makes the Raspberry Pi a suitable solution for running the API as an edge device.
-
-## Use of Docker
-
-It is recommended to use Docker for deploying the API on the Raspberry Pi.
-
-Docker provides several benefits:
-
-- Consistent environment between development and deployment
-- Easy setup and reproducibility
-- Isolation of dependencies
-
-This ensures that the API can be deployed reliably and reduces configuration issues.
-
-## Limitations and considerations
-
-Although the Raspberry Pi is suitable for this project, there are some limitations:
-
-- Limited processing power compared to cloud servers
-- Not suitable for high traffic or large-scale systems
-- Requires ARM-compatible software and Docker images
-
-Because of these limitations, the Raspberry Pi should mainly be used for small-scale or prototype systems.
-
-## Final advice
-
-In conclusion, deploying the API on a Raspberry Pi is the most suitable approach for this project.
-
-It supports edge computing, reduces latency, and allows the system to operate independently from cloud infrastructure.
-
-Combined with Docker, this approach provides a practical and efficient solution for developing a Smart City system on a
-small scale.
+# References
+- https://www.geeksforgeeks.org/computer-networks/difference-between-mqtt-and-http-protocols/
+- https://mqtt.org/
