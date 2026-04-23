@@ -65,7 +65,7 @@ void BridgeMotion::update() {
             // (mirrors Timer::after(Duration::from_millis(200)).await in servo_barrier.rs).
             if (now - _barrierTimer >= BARRIER_STAGGER_MS) {
                 _servoRight.attach(PIN_SERVO_RIGHT);
-                _servoRight.write(_barrierTarget ? SERVO_OPEN_DEG : SERVO_CLOSED_DEG);
+                _servoRight.write(_barrierTarget ? R_SERVO_OPEN : R_SERVO_CLOSED);
                 _barrierTimer = now;
                 _barrierPhase = BarrierPhase::MovingRight;
             }
@@ -139,7 +139,7 @@ void BridgeMotion::setBarriers(bool open) {
 
     // Activate left servo immediately — right servo follows after the stagger.
     _servoLeft.attach(PIN_SERVO_LEFT);
-    _servoLeft.write(open ? SERVO_OPEN_DEG : SERVO_CLOSED_DEG);
+    _servoLeft.write(open ? L_SERVO_OPEN : L_SERVO_CLOSED);
     _barrierTimer = millis();
     _barrierPhase = BarrierPhase::MovingLeft;
 }

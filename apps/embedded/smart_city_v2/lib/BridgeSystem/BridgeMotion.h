@@ -46,23 +46,26 @@ public:
     bool isStepperMoving() const { return _stepperRemaining > 0; }
     bool isBarrierMoving()  const { return _barrierPhase != BarrierPhase::Idle; }
 
-private:
-    // --- Pin constants ---
-    static constexpr uint8_t PIN_IN1         = 15;
-    static constexpr uint8_t PIN_IN2         = 16;
-    static constexpr uint8_t PIN_IN3         = 17;
-    static constexpr uint8_t PIN_IN4         = 18;
+    // --- Public constants (used by test sketches so calibration stays in one place) ---
     static constexpr uint8_t PIN_SERVO_LEFT  = 5;
     static constexpr uint8_t PIN_SERVO_RIGHT = 10;
 
-    // --- Servo calibration (degrees) ---
-    static constexpr uint8_t SERVO_OPEN_DEG   = 90;
-    static constexpr uint8_t SERVO_CLOSED_DEG = 0;
+    // Servo calibration — tune these to match physical mounting.
+    static constexpr uint8_t L_SERVO_OPEN   = 180;
+    static constexpr uint8_t L_SERVO_CLOSED = 90;
+    static constexpr uint8_t R_SERVO_OPEN   = 90;
+    static constexpr uint8_t R_SERVO_CLOSED = 180;
 
-    // --- Barrier timing (Sequential Activation Guards from power_analysis.md) ---
-    // Matches the Timer::after(Duration::from_millis(800)) used in servo_barrier.rs.
-    static constexpr unsigned long BARRIER_MOVE_MS    = 800UL;
+    // Barrier timing — exposed so the test uses the same values as the FSM.
+    static constexpr unsigned long BARRIER_MOVE_MS    = 1200UL;
     static constexpr unsigned long BARRIER_STAGGER_MS = 200UL;
+
+private:
+    // --- Private pin constants ---
+    static constexpr uint8_t PIN_IN1 = 15;
+    static constexpr uint8_t PIN_IN2 = 16;
+    static constexpr uint8_t PIN_IN3 = 17;
+    static constexpr uint8_t PIN_IN4 = 18;
 
     // --- Stepper timing ---
     // 3 ms/step ≈ 333 steps/sec; safe for the 28BYJ-48 at ~200 mA draw.
