@@ -34,6 +34,8 @@ Select a section below to dive into the technical specifics of the build:
 | [Bridge occupancy dicision](./bridge_advise.md)        | Document to advise major on which bridge occupancy detection system to use. |
 | [Safety & Timeing](./bridge_safety_and_timing_spec.md) | How to measure safety goals and prototype hardware limitations.             |
 | [Research](./bridge_research.md)                       | Real-world Dutch infrastructure standards and design justifications.        |
+| [Roadmap](./bridge_roadmap.md)                         | Planned phases: PCB integration, telemetry, override API, signaling fix.   |
+| [PCB Design](./bridge_pcb_design.md)                   | Bridge Node PCB: MCP23017, PCA9685PW, level shifting, connector mapping.   |
 
 ## 🚦 The Demo Experience
 
