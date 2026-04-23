@@ -1,5 +1,8 @@
 # Table of Contents
 
+**Made by:** Denzel Purperhart
+**Date:** April 2, 2026
+**Subject:** Advice document for the backend for smart heaven.
 1. [Introduction: Advisory Report for the Backend Database Selection](#1-introduction-advisoryreport-for-the-backend-database-selection)
 2. [Project Overview](#2-project-overview)
 3. [System Requirements Summary](#3-system-requirements-summary)
@@ -41,19 +44,8 @@ These criteria were used to determine which database solution is most suitable f
 
 # 3. System Requirements Summary
 
-The Smart City Tile system collects infrastructure data such as traffic light status, bridge activity, timestamps, and device identifiers using ESP32 microcontrollers. This data is transmitted to a backend system and visualized through a monitoring dashboard.
+In addition to storing infrastructure status updates, the backend database must support structured experiment-based measurements. During development of the Smart City Tile platform, the system was extended with a measurement session structure that allows infrastructure data to be grouped per experiment run. more on this can be found in my prior research (denzel, 2026)
 
-The database must:
-
-- store structured infrastructure data from multiple ESP32 devices
-- support real-time monitoring through a dashboard interface
-- allow manual control of infrastructure components
-- handle multiple simultaneous device connections
-- provide secure access for authorized users
-- remain scalable for future expansion
-- be free to use (open source) (Denzel · GitLab, 2026)
-
-These requirements formed the basis for evaluating candidate database systems.
 
 ---
 

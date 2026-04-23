@@ -1,5 +1,7 @@
 #include "BridgeController.h"
 
+namespace bridge {
+
 BridgeController::BridgeController(I2CManager& bus, uint8_t address)
     : _bus(bus), _address(address) {}
 
@@ -12,9 +14,36 @@ bool BridgeController::begin() {
 }
 
 // -----------------------------------------------------------------------------
+// stateToString — human-readable label for Serial logs
+// -----------------------------------------------------------------------------
+const char* BridgeController::stateToString(State s) {
+    switch (s) {
+        case State::Startup:               return "Startup";
+        case State::Homing:                return "Homing";
+        case State::IdleClosed:            return "IdleClosed";
+        case State::BoatDetected:          return "BoatDetected";
+        case State::WarningRoadTraffic:    return "WarningRoadTraffic";
+        case State::WaitBridgeClear:       return "WaitBridgeClear";
+        case State::LowerBarriers:         return "LowerBarriers";
+        case State::WaterPrepRedGreen:     return "WaterPrepRedGreen";
+        case State::Opening:               return "Opening";
+        case State::Open:                  return "Open";
+        case State::ClosingCheckClearance: return "ClosingCheckClearance";
+        case State::Closing:               return "Closing";
+        case State::RaiseBarriers:         return "RaiseBarriers";
+        case State::Fault:                 return "Fault";
+        default:                           return "Unknown";
+    }
+}
+
+// -----------------------------------------------------------------------------
 // transitionTo — records entry time so every state can use millis()-based timing
 // -----------------------------------------------------------------------------
 void BridgeController::transitionTo(State newState) {
+    Serial.printf("[Bridge] %s -> %s  (t=%lu ms)\n",
+                  stateToString(_currentState),
+                  stateToString(newState),
+                  millis());
     _currentState = newState;
     _stateTimer   = millis();
 
@@ -71,8 +100,16 @@ void BridgeController::update() {
                 if (!_reedTriggerPosSet) {
                     _reedTriggerPos    = _stepperPos;
                     _reedTriggerPosSet = true;
+                    Serial.printf("[Homing] Reed triggered at pos=%d — seating %d extra steps\n",
+                                  _reedTriggerPos, HOMING_EXTRA_STEPS);
                 }
-                if (_stepperPos <= _reedTriggerPos - HOMING_EXTRA_STEPS) {
+                // Motor moves in the POSITIVE direction, so position increases.
+                // Wait until we have seated HOMING_EXTRA_STEPS beyond the trigger point.
+                int target = _reedTriggerPos + HOMING_EXTRA_STEPS;
+                Serial.printf("[Homing] pos=%d  target=%d  elapsed=%lu ms\n",
+                              _stepperPos, target, elapsed);
+                if (_stepperPos >= target) {
+                    Serial.printf("[Homing] Seated at pos=%d — homing complete\n", _stepperPos);
                     stopMotor();
                     _reedTriggerPosSet = false;
                     transitionTo(State::IdleClosed);
@@ -81,7 +118,10 @@ void BridgeController::update() {
             } else {
                 // Reed not yet triggered — reset sub-state and check timeout
                 _reedTriggerPosSet = false;
+                Serial.printf("[Homing] Searching... pos=%d  elapsed=%lu ms\n",
+                              _stepperPos, elapsed);
                 if (elapsed >= HOMING_TIMEOUT_MS) {
+                    Serial.printf("[Homing] TIMEOUT after %lu ms — entering Fault\n", elapsed);
                     stopMotor();
                     _faultReason = FaultReason::HomingTimeout;
                     transitionTo(State::Fault);
@@ -297,7 +337,7 @@ void BridgeController::startHomingMotor() {
     if (_motion.isBarrierMoving()) return;
     _motion.stopAll();                                      // cancel any in-flight move
     _sensors.resetEncoderPosition();                        // fresh position baseline
-    // Queue a reverse move large enough to reach home from any position.
+    // Queue a forward move large enough to reach home from any position.
     // The Homing state calls stopMotor() once reed + HOMING_EXTRA_STEPS are satisfied.
     _motion.moveBy(-(FULL_ROTATION + HOMING_EXTRA_STEPS + 500));
 }
@@ -380,4 +420,6 @@ void BridgeController::setBuzzer(bool on) {
     } else {
         _signaling.stopAlarm();
     }
+}
+
 }

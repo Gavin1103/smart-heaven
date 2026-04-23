@@ -1,63 +1,78 @@
 # Smart Cities Group Project - 2026
-## Development Setup
 
-This project uses Docker Compose to run the full development environment, including:
+## Overview
 
-- Frontend – Angular
-- Backend – NestJS
-- Database – PostgreSQL
-- ORM – Prisma
+This monorepo contains the backend, frontend, embedded firmware, and documentation for the Smart City simulation project.
 
-## Project structure (Monorepo)
+## Project Structure
 
-````
-smart-heaven-companion/
-├── package.json
-├── package-lock.json
-├── docker-compose.yml
-├── .env
-├── tsconfig.base.json
-├── README.md
-├── README-api-architecture.md
-├── README-web-architecture.md
-├── docs/
-│
+```
+city-smart-heaven/
 ├── apps/
-│   ├── api/
-│   │   ├── src/
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   └── Dockerfile.dev
-│   │
-│   └── web/
-│       ├── src/
-│       ├── package.json
-│       ├── tsconfig.json
-│       └── Dockerfile.dev
+│   ├── api/              # Backend – NestJS
+│   ├── web/              # Frontend – Angular
+│   └── embedded/
+│       ├── smart_city_v2/    # Active: unified embedded firmware (PlatformIO)
+│       └── legacy/           # Archived: older standalone sketches & prototypes
 │
-└── packages/shared-types/src
-    │
-    ├── api
-    │   ├── api-response.type.ts
-    │   ├── api-error-response.type.ts
-    │   └── index.ts
-    │
-    ├── user
-    │   ├── user.enums.ts
-    │   ├── user-response.type.ts
-    │   ├── create-user-request.type.ts
-    │   └── index.ts
-    │
-    └── index.ts
-````
+├── packages/
+│   └── shared-types/     # Shared TypeScript types (api & web)
+│
+├── docs/                 # MkDocs documentation source
+├── mdocotion/            # MkDocs theme/plugin (mdocotion)
+└── docker-compose.mdocotion.yaml
+```
 
-## Environment Variables
+## Apps
 
-All configuration is defined in the root .env file.
+### Backend (`apps/api`)
+- **Framework:** NestJS
+- **Database:** PostgreSQL via Prisma ORM
 
-Copy this into the .env for development:
+### Frontend (`apps/web`)
+- **Framework:** Angular
 
-````
+### Embedded (`apps/embedded`)
+
+#### `smart_city_v2` (active)
+The new unified firmware project built with PlatformIO. All embedded features are being integrated here going forward.
+
+- `src/` – main application entry point
+- `lib/` – hardware abstraction libraries (e.g. `BridgeSystem`, `I2CManager`)
+- `include/` – shared headers
+- `platformio.ini` – PlatformIO build config
+
+#### `legacy` (archived)
+Older standalone implementations kept for reference. Do not add new features here.
+
+- `bridge/` – Rust-based bridge prototype
+- `city-hub-prototype-c3/` – C3 hub prototype (Rust)
+- `ino-files/` – Arduino `.ino` sketches (traffic light, railway barrier, bus stop)
+- `Parkingsensor/`, `Parkingsensor_sign/` – parking sensor prototypes
+
+---
+
+## Documentation
+
+Docs live in `docs/` and are served via MkDocs using the custom `mdocotion` theme/plugin.
+
+Start the docs server:
+
+```bash
+docker compose -f docker-compose.mdocotion.yaml up
+```
+
+---
+
+## Backend Development Setup
+
+The backend and frontend run via Docker Compose.
+
+### Environment Variables
+
+Copy the following into a `.env` file at the project root:
+
+```env
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 POSTGRES_DB=smart-heaven
@@ -66,114 +81,81 @@ DATABASE_URL=postgresql://postgres:postgres@db:5432/smart-heaven?schema=public
 API_PORT=3000
 WEB_PORT=4200
 DB_PORT=5433
-````
+```
 
-Important:
+> Inside Docker the database host is `db`. From your local machine it is available on `localhost:${DB_PORT}`.
 
-- Inside Docker, the database host is db
-- From your local machine, the database is available on localhost:${DB_PORT}
+### Start All Services
 
-## Starting the Development Environment
-
-### Start all services
-
-````
+```bash
 docker compose up
-````
+```
 
-Services will be available at:
+| Service                   | URL                        |
+|:--------------------------|:---------------------------|
+| Frontend                  | http://localhost:4200      |
+| Backend API               | http://localhost:3000      |
+| Swagger API docs          | http://localhost:3000/docs |
+| PostgreSQL                | localhost:5433             |
 
-| Service                   |            URL             | 
-|:--------------------------|:--------------------------:|
-| Frontend                  |   http://localhost:4200    |
-| Backend API               |   http://localhost:3000    | 
-| Swagger API documentation | http://localhost:3000/docs | 
-| postgreSQL                |       localhost:5433       |
+To resolve imports in your editor, also run:
 
-To prevent editor errors about missing packages, also run the following command in the root of the project:
+```bash
+npm install
+```
 
-``npm install``
+> The application itself runs entirely through Docker — this is only for editor type resolution.
 
-This installs the dependencies locally so your editor can resolve imports and types.
-Note: the application itself runs entirely through Docker.
+---
 
-## Running Prisma Migrations / Database Commands
+## Database Commands
 
-All Prisma commands should be executed from the root of the monorepo. After starting the api, run:
+Run all Prisma commands from the monorepo root after starting the API.
 
-```npm run db:migrate```
-
-If you want to update the database directly from the Prisma schema (without creating a migration), run:
-
-``npm run db:push``
+| Command                  | Description                              |
+|:-------------------------|:-----------------------------------------|
+| `npm run db:migrate`     | Generate and apply a migration           |
+| `npm run db:push`        | Push schema changes without a migration  |
+| `npm run db:reset`       | Reset database and reapply all migrations|
+| `npm run db:seed`        | Seed with fake data                      |
 
 Example with migration name:
 
-```npm run db:migrate -- --name init```
+```bash
+npm run db:migrate -- --name init
+```
 
-This will:
+### Database Access (TablePlus / any client)
 
-1. Generate a migration
-2. Apply the migration to the database
-3. Regenerate the Prisma client
-
-### Resetting the database
-To reset the database and reapply all migrations:
-
-``npm run db:reset``
-
-### Seeding the database
-To seed the database with fake data:
-
-``npm run db:seed``
-
-## Database Access
-
-The PostgreSQL database can be accessed locally using tools like TablePlus.
-
-Connection settings:
-
-| Field    |    Value    | 
-|:---------|:-----------:|
-| Host     |  localhost  |
-| Port     |    5433     | 
-| User     |  postgres   |
-| Password |  postgres   |
+| Field    | Value        |
+|:---------|:-------------|
+| Host     | localhost    |
+| Port     | 5433         |
+| User     | postgres     |
+| Password | postgres     |
 | Database | smart-heaven |
+
+---
 
 ## Useful Docker Commands
 
-### View running containers
+```bash
+docker ps                 # view running containers
+docker compose down       # stop all services
+docker compose up --build # rebuild and start
+```
 
-```docker ps```
+---
 
-### Stop all services
+## Development Workflow
 
-```docker compose down```
+1. Start services: `docker compose up`
+2. Run migrations: `npm run db:migrate` (or `db:push` for schema-only)
+3. Open the app:
+   - Frontend: http://localhost:4200
+   - Backend API: http://localhost:3000
 
-### Development Workflow
-
-Typical development workflow:
-
-1. Start the environment
-
-```docker compose up```
-
-2. Run database migrations or without
-
-```npm run db:migrate```
-```npm run db:push```
-
-3. Open the applications
-
-Frontend:
-```http://localhost:4200```
-
-Backend API:
-```http://localhost:3000```
-
-Notes:
-
+**Notes:**
 - Hot reload is enabled for both NestJS and Angular
 - All services run inside Docker containers
-- The database is persisted using a Docker volume (pgdata)
+- The database is persisted via a Docker volume (`pgdata`)

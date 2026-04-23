@@ -1,30 +1,30 @@
 #include <Arduino.h>
 #include "I2CManager.h"
 #include "city_config.h"
+#include "BridgeController.h" 
 
-// Single shared I2C manager – injected into every tile component
+// Single shared I2C manager
 static I2CManager i2c(I2C_SDA_PIN, I2C_SCL_PIN, 400000);
 
-void setup()
-{
-    Serial.begin(115200);
-    vTaskDelay(pdMS_TO_TICKS(500));  // let serial settle
+// Added "bridge::" namespace prefix
+bridge::BridgeController bridgeNode(i2c, 0x10);
 
-    if (!i2c.begin()) {
-        Serial.println("[main] I2C init failed – halting");
-        while (true) { vTaskDelay(pdMS_TO_TICKS(1000)); }
+void bridgeTask(void *pvParameters) {
+    bridgeNode.begin();
+    for(;;) {
+        bridgeNode.update();
+        vTaskDelay(pdMS_TO_TICKS(10)); // 100Hz logic rate
     }
-
-    // Discover which tile modules are present
-    auto devices = i2c.scan();
-    Serial.printf("[main] Found %u I2C device(s)\n", (unsigned)devices.size());
-
-    // TODO: instantiate Bridge / TrafficLight / Parking classes here,
-    //       passing i2c by reference so they share the mutex-protected bus.
 }
 
-void loop()
-{
-    // All tile logic runs in FreeRTOS tasks; nothing needed here.
+void setup() {
+    Serial.begin(115200);
+    i2c.begin();
+
+    // Launch bridge logic as a separate thread
+    xTaskCreate(bridgeTask, "BridgeTask", 4096, NULL, 1, NULL);
+}
+
+void loop() {
     vTaskDelay(pdMS_TO_TICKS(1000));
 }
