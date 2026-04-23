@@ -90,6 +90,8 @@ And to use a microSD card (of quality) or a USB-SSD. SSD is recommended for Dock
 
 ## 2.4 Installation methods
 
+This section is based on (Docker Inc, 2025).
+
 Docker Engine has multiple ways to be installed. The easiest and quickest way to install it is
 with the Docker Desktop for Linux. But this method is not recommended for Raspberry Pi because
 one of the requirements is, for example, 4 GB of RAM
@@ -104,8 +106,6 @@ time you want to upgrade the Docker Engine
 The last method is to install it using the convenience script. Docker provides this convenience script
 to install docker into development environments non-interactively. This script is not recommended for production
 environments but mostly for testing and development
-
-(Docker Inc, 2025)
 
 ## 2.5 Limitations
 
