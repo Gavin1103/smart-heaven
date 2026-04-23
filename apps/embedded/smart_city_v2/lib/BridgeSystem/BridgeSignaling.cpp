@@ -2,42 +2,28 @@
 
 namespace bridge {
 
-// ---------------------------------------------------------------------------
-// Public
-// ---------------------------------------------------------------------------
+BridgeSignaling::BridgeSignaling(MCP23017& mcp, PCA9685& pca)
+    : _mcp(mcp), _pca(pca) {}
 
 bool BridgeSignaling::begin() {
-    pinMode(PIN_SER,    OUTPUT);
-    pinMode(PIN_SRCLK,  OUTPUT);
-    pinMode(PIN_RCLK,   OUTPUT);
-    pinMode(PIN_OE,     OUTPUT);
-    pinMode(PIN_BUZZER, OUTPUT);
+    // Silence buzzer output on PCA9685 CH2
+    _pca.setFullOff(PCA_CH_BUZZER);
 
-    // Enable shift register outputs — OE is active LOW.
-    digitalWrite(PIN_OE, LOW);
-
-    // Silence buzzer on startup.
-    digitalWrite(PIN_BUZZER, LOW);
-
-    // Clear all LEDs by shifting out 0x00.
+    // Clear all LEDs via the shift register
     _outputByte = 0x00;
     _writeByte(_outputByte);
-
     return true;
 }
 
 void BridgeSignaling::update() {
     if (!_alarmActive) return;
-
     unsigned long now = millis();
     if (now - _alarmLastToggle >= ALARM_TOGGLE_MS) {
         _alarmLastToggle = now;
         _alarmBuzzerOn   = !_alarmBuzzerOn;
-        digitalWrite(PIN_BUZZER, _alarmBuzzerOn ? HIGH : LOW);
+        _setBuzzerPwm(_alarmBuzzerOn);
     }
 }
-
-// --- Shift register LED control ---
 
 void BridgeSignaling::setRoadTraffic(Color c) {
     _outputByte &= ~(BIT_ROAD_RED | BIT_ROAD_GREEN | BIT_ROAD_YELLOW);
@@ -55,7 +41,6 @@ void BridgeSignaling::setWaterTraffic(Color c) {
     switch (c) {
         case Color::Red:   _outputByte |= BIT_WATER_RED;   break;
         case Color::Green: _outputByte |= BIT_WATER_GREEN; break;
-        // Water traffic has no Yellow output (no Q5 mapping); treat as Off.
         case Color::Yellow:
         case Color::Off:   break;
     }
@@ -70,52 +55,61 @@ void BridgeSignaling::setStatus(bool s1, bool s2) {
 }
 
 void BridgeSignaling::setFault(bool on) {
-    if (on) {
-        _outputByte |= BIT_FAULT;
-    } else {
-        _outputByte &= ~BIT_FAULT;
-    }
+    if (on) _outputByte |= BIT_FAULT;
+    else    _outputByte &= ~BIT_FAULT;
     _flushOutputs();
 }
 
-// --- Buzzer control ---
-
 void BridgeSignaling::setBuzzer(bool on) {
-    _alarmActive = false;  // Cancel any running alarm pattern.
-    digitalWrite(PIN_BUZZER, on ? HIGH : LOW);
+    _alarmActive = false;
+    _setBuzzerPwm(on);
 }
 
 void BridgeSignaling::triggerAlarm() {
     _alarmActive     = true;
     _alarmBuzzerOn   = true;
     _alarmLastToggle = millis();
-    digitalWrite(PIN_BUZZER, HIGH);
+    _setBuzzerPwm(true);
 }
 
 void BridgeSignaling::stopAlarm() {
     _alarmActive = false;
-    digitalWrite(PIN_BUZZER, LOW);
+    _setBuzzerPwm(false);
 }
 
-// ---------------------------------------------------------------------------
-// Private
-// ---------------------------------------------------------------------------
-
+// Shift 8 bits MSB-first into the 74HC595 via MCP23017, then latch.
+// Each bit requires 3 MCP23017 I2C writes (set DATA, pulse CLK high, CLK low).
+// Total for 8 bits: ~24 I2C writes (~4.8 ms at 400 kHz).
+// This is acceptable for LED state changes (not time-critical).
+//
+// MCP23017 Port A latch is preserved: only SR_DATA (GPA6) and SR_CLK (GPA7)
+// bits change; stepper (GPA0-3) and HX711 (GPA5) bits are left intact.
 void BridgeSignaling::_writeByte(uint8_t data) {
-    // Shift MSB first — matches the Rust write_byte() loop: (0..8).rev()
     for (int8_t i = 7; i >= 0; i--) {
-        digitalWrite(PIN_SER, (data & (1u << i)) ? HIGH : LOW);
-        // Pulse shift clock to push bit into register.
-        digitalWrite(PIN_SRCLK, HIGH);
-        digitalWrite(PIN_SRCLK, LOW);
+        bool bit = (data >> i) & 0x01;
+        _mcp.setBitA(MCP_A_SR_DATA, bit);   // set SER
+        _mcp.setBitA(MCP_A_SR_CLK, true);   // SRCLK rising edge
+        _mcp.setBitA(MCP_A_SR_CLK, false);  // SRCLK falling edge
     }
-    // Pulse latch clock to transfer shift register to output register.
-    digitalWrite(PIN_RCLK, HIGH);
-    digitalWrite(PIN_RCLK, LOW);
+    // Latch pulse on GPB0 (SR_LATCH / RCLK)
+    _mcp.setBitB(MCP_B_SR_LATCH, true);
+    _mcp.setBitB(MCP_B_SR_LATCH, false);
 }
 
 void BridgeSignaling::_flushOutputs() {
     _writeByte(_outputByte);
+}
+
+// Enable or disable the PCA9685 buzzer channel.
+// Full-on (50% duty at 50 Hz = 10 ms HIGH per cycle) drives an active buzzer;
+// full-off silences it. The 500 ms alarm pattern is handled in update().
+void BridgeSignaling::_setBuzzerPwm(bool on) {
+    if (on) {
+        // 50% duty cycle: ON=0, OFF=2048 (half of 4096 counts at 50 Hz)
+        _pca.setChannel(PCA_CH_BUZZER, 0, 2048);
+    } else {
+        _pca.setFullOff(PCA_CH_BUZZER);
+    }
 }
 
 } // namespace bridge

@@ -2,48 +2,33 @@
 
 namespace bridge {
 
-// ---------------------------------------------------------------------------
-// Half-step sequence for 28BYJ-48
-// 8 phases, each column is {IN1, IN2, IN3, IN4}.
-// Translated from the [bool; 4] arrays applied by StepperTrait::apply_step()
-// in legacy/bridge/src/stepper.rs.
-// ---------------------------------------------------------------------------
-const bool BridgeMotion::HALF_STEP_SEQ[8][4] = {
-    {1, 0, 0, 0},
-    {1, 1, 0, 0},
-    {0, 1, 0, 0},
-    {0, 1, 1, 0},
-    {0, 0, 1, 0},
-    {0, 0, 1, 1},
-    {0, 0, 0, 1},
-    {1, 0, 0, 1},
+// 28BYJ-48 half-step sequence � 8 phases, lower nibble only (GPA0-GPA3 = IN1-IN4).
+// Translated from HALF_STEP_SEQ in stepper.rs. Upper nibble kept 0 here;
+// _applyStepperPattern() ORs in the preserved upper bits from the MCP23017 latch.
+const uint8_t BridgeMotion::HALF_STEP_SEQ[8] = {
+    0b00000001,  // IN1
+    0b00000011,  // IN1+IN2
+    0b00000010,  // IN2
+    0b00000110,  // IN2+IN3
+    0b00000100,  // IN3
+    0b00001100,  // IN3+IN4
+    0b00001000,  // IN4
+    0b00001001,  // IN4+IN1
 };
 
-// ---------------------------------------------------------------------------
-// Public
-// ---------------------------------------------------------------------------
+BridgeMotion::BridgeMotion(MCP23017& mcp, PCA9685& pca)
+    : _mcp(mcp), _pca(pca) {}
 
 bool BridgeMotion::begin() {
-    // Stepper coil pins — all low (de-energised) on startup.
-    pinMode(PIN_IN1, OUTPUT);
-    pinMode(PIN_IN2, OUTPUT);
-    pinMode(PIN_IN3, OUTPUT);
-    pinMode(PIN_IN4, OUTPUT);
     _stopStepper();
-
-    // Leave barrier position as Unknown; setBarriers() will move them on first command
-    // regardless of starting position (mirrors BarrierPosition::Unknown in servo_barrier.rs).
+    _pca.setFullOff(PCA_CH_SERVO_LEFT);
+    _pca.setFullOff(PCA_CH_SERVO_RIGHT);
     _barrierPos   = BarrierPosition::Unknown;
     _barrierPhase = BarrierPhase::Idle;
-
     return true;
 }
 
 void BridgeMotion::update() {
-    // -----------------------------------------------------------------------
-    // Barrier state machine — translated from the async open()/close() logic
-    // in BarrierPairTrait (servo_barrier.rs) into a millis()-driven FSM.
-    // -----------------------------------------------------------------------
     unsigned long now = millis();
 
     switch (_barrierPhase) {
@@ -51,67 +36,47 @@ void BridgeMotion::update() {
             break;
 
         case BarrierPhase::MovingLeft:
-            // Wait for left servo to complete its travel, then detach to cut PWM
-            // (mirrors left.stop() → set_duty(0) in servo_barrier.rs).
             if (now - _barrierTimer >= BARRIER_MOVE_MS) {
-                _servoLeft.detach();
+                // Detach left servo by disabling PCA9685 channel (reduces idle draw)
+                _pca.setFullOff(PCA_CH_SERVO_LEFT);
                 _barrierTimer = now;
                 _barrierPhase = BarrierPhase::WaitingBetween;
             }
             break;
 
         case BarrierPhase::WaitingBetween:
-            // Stagger gap between the two servos to prevent inrush current overlap
-            // (mirrors Timer::after(Duration::from_millis(200)).await in servo_barrier.rs).
             if (now - _barrierTimer >= BARRIER_STAGGER_MS) {
-                _servoRight.attach(PIN_SERVO_RIGHT);
-                _servoRight.write(_barrierTarget ? R_SERVO_OPEN : R_SERVO_CLOSED);
+                uint8_t angle = _barrierTarget ? R_SERVO_OPEN : R_SERVO_CLOSED;
+                _pca.setServoAngle(PCA_CH_SERVO_RIGHT, angle);
                 _barrierTimer = now;
                 _barrierPhase = BarrierPhase::MovingRight;
             }
             break;
 
         case BarrierPhase::MovingRight:
-            // Wait for right servo to complete its travel, then detach.
             if (now - _barrierTimer >= BARRIER_MOVE_MS) {
-                _servoRight.detach();
-                _barrierPos   = _barrierTarget ? BarrierPosition::Open : BarrierPosition::Closed;
+                _pca.setFullOff(PCA_CH_SERVO_RIGHT);
+                _barrierPos   = _barrierTarget ? BarrierPosition::Open
+                                               : BarrierPosition::Closed;
                 _barrierPhase = BarrierPhase::Idle;
             }
             break;
     }
 
-    // -----------------------------------------------------------------------
-    // Stepper — mutual exclusion with barriers (power guard).
-    // The 5V rail cannot handle simultaneous servo inrush and stepper current.
-    // Matches the "Mutual Exclusion" rule in docs/features/bridge/power_analysis.md.
-    // -----------------------------------------------------------------------
-    if (_barrierPhase != BarrierPhase::Idle) {
-        return;
-    }
-
-    if (_stepperRemaining <= 0) {
-        return;
-    }
+    // Stepper is blocked while barriers are moving (5V power budget guard)
+    if (_barrierPhase != BarrierPhase::Idle) return;
+    if (_stepperRemaining <= 0) return;
 
     if (now - _stepperLastMs >= STEPPER_STEP_MS) {
         _stepperLastMs = now;
 
-        // Advance or reverse through the 8-phase half-step sequence.
-        if (_stepperDir > 0) {
-            _stepperIdx = (_stepperIdx + 1) % 8;
-        } else {
-            _stepperIdx = (_stepperIdx + 7) % 8;  // Equivalent to (_stepperIdx - 1) mod 8
-        }
+        if (_stepperDir > 0) _stepperIdx = (_stepperIdx + 1) % 8;
+        else                 _stepperIdx = (_stepperIdx + 7) % 8;
 
         _applyStepperPattern(_stepperIdx);
         _stepperRemaining--;
 
-        if (_stepperRemaining == 0) {
-            // De-energise coils when movement is complete (mirrors StepperTrait::stop()
-            // calling apply_step(&[false, false, false, false]) in stepper.rs).
-            _stopStepper();
-        }
+        if (_stepperRemaining == 0) _stopStepper();
     }
 }
 
@@ -123,56 +88,54 @@ void BridgeMotion::moveBy(int steps) {
 }
 
 void BridgeMotion::setBarriers(bool open) {
-    // Guard: ignore if already moving.
-    if (_barrierPhase != BarrierPhase::Idle) {
-        return;
-    }
+    if (_barrierPhase != BarrierPhase::Idle) return;
 
-    // Guard: skip if already in the requested position
-    // (mirrors the BarrierPosition check at the top of open()/close() in servo_barrier.rs).
     BarrierPosition target = open ? BarrierPosition::Open : BarrierPosition::Closed;
-    if (_barrierPos == target) {
-        return;
-    }
+    if (_barrierPos == target) return;
 
     _barrierTarget = open;
-
-    // Activate left servo immediately — right servo follows after the stagger.
-    _servoLeft.attach(PIN_SERVO_LEFT);
-    _servoLeft.write(open ? L_SERVO_OPEN : L_SERVO_CLOSED);
+    uint8_t angle  = open ? L_SERVO_OPEN : L_SERVO_CLOSED;
+    _pca.setServoAngle(PCA_CH_SERVO_LEFT, angle);
     _barrierTimer = millis();
     _barrierPhase = BarrierPhase::MovingLeft;
 }
 
 void BridgeMotion::stopAll() {
-    // Stop stepper and de-energise coils.
     _stepperRemaining = 0;
     _stopStepper();
-
-    // Detach both servos immediately (mirrors BarrierPairTrait::stop() in servo_barrier.rs).
-    if (_servoLeft.attached())  _servoLeft.detach();
-    if (_servoRight.attached()) _servoRight.detach();
-
+    _pca.setFullOff(PCA_CH_SERVO_LEFT);
+    _pca.setFullOff(PCA_CH_SERVO_RIGHT);
     _barrierPhase = BarrierPhase::Idle;
 }
 
-// ---------------------------------------------------------------------------
-// Private
-// ---------------------------------------------------------------------------
-
-void BridgeMotion::_applyStepperPattern(uint8_t idx) {
-    digitalWrite(PIN_IN1, HALF_STEP_SEQ[idx][0] ? HIGH : LOW);
-    digitalWrite(PIN_IN2, HALF_STEP_SEQ[idx][1] ? HIGH : LOW);
-    digitalWrite(PIN_IN3, HALF_STEP_SEQ[idx][2] ? HIGH : LOW);
-    digitalWrite(PIN_IN4, HALF_STEP_SEQ[idx][3] ? HIGH : LOW);
+void BridgeMotion::setLeftServoAngle(uint8_t degrees) {
+    _pca.setServoAngle(PCA_CH_SERVO_LEFT, degrees);
 }
 
+void BridgeMotion::setRightServoAngle(uint8_t degrees) {
+    _pca.setServoAngle(PCA_CH_SERVO_RIGHT, degrees);
+}
+
+void BridgeMotion::detachLeftServo() {
+    _pca.setFullOff(PCA_CH_SERVO_LEFT);
+}
+
+void BridgeMotion::detachRightServo() {
+    _pca.setFullOff(PCA_CH_SERVO_RIGHT);
+}
+
+// Write the 4-bit stepper coil pattern to MCP23017 Port A (GPA0-GPA3).
+// The upper nibble (HX711 + shift register bits) is preserved from the latch.
+void BridgeMotion::_applyStepperPattern(uint8_t idx) {
+    uint8_t portA = (_mcp.latchA() & 0xF0) | HALF_STEP_SEQ[idx];
+    _mcp.writePortA(portA);
+}
+
+// De-energise all stepper coils by clearing GPA0-GPA3.
+// Mirrors StepperTrait::stop() in stepper.rs.
 void BridgeMotion::_stopStepper() {
-    // De-energise all coils — mirrors apply_step(&[false, false, false, false]) in stepper.rs.
-    digitalWrite(PIN_IN1, LOW);
-    digitalWrite(PIN_IN2, LOW);
-    digitalWrite(PIN_IN3, LOW);
-    digitalWrite(PIN_IN4, LOW);
+    uint8_t portA = _mcp.latchA() & 0xF0;  // preserve upper nibble
+    _mcp.writePortA(portA);
 }
 
 } // namespace bridge

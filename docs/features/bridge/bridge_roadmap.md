@@ -2,7 +2,7 @@
 
 > **Owner:** Rocco Reus
 > **Last updated:** 2026-04-23
-> **Status:** Active development — C++ migration complete, PCB integration next
+> **Status:** Active development — Phase 3 telemetry shipped, PCB integration next
 
 ---
 
@@ -11,6 +11,10 @@
 The Rust/Embassy logic has been fully ported into a modular C++ BridgeSystem library running on ESP32-S3.
 The 14-state FSM, all sensor drivers, motor control, and LED signaling are working and tested.
 The bridge runs as a standalone autonomous node at 100 Hz via a FreeRTOS task.
+
+Phase 3 (telemetry) is now implemented. Every FSM state transition is enqueued into a FreeRTOS queue
+and HTTP-POSTed to the backend by a dedicated background task. The full payload schema and event-code
+catalogue are documented in [`telemetry_spec.md`](./telemetry_spec.md).
 
 See [`bridge_firmware.md`](./bridge_firmware.md) for the current implementation details.
 
@@ -59,36 +63,39 @@ See [`bridge_firmware.md`](./bridge_firmware.md) for the current implementation 
 
 ---
 
-### Phase 3 — Telemetry & State Logging (Network Uplink)
+### Phase 3 — Telemetry & State Logging (Network Uplink) ✓ Shipped
 
 **Goal:** Every meaningful event on the bridge — state transitions, sensor triggers, fault conditions, motor actions — is logged and sent to the backend API in real time over Wi-Fi.
 
 **Why:** Right now the bridge is a black box. Operators can only see the physical state. With logging, the backend dashboard can show bridge state history, detect recurring faults, and support maintenance scheduling.
 
-**Events to log (minimum):**
+**Events logged:**
 
 | Event category | Examples |
 |---|---|
 | FSM state changes | `IdleClosed → BoatDetected`, `Opening → Open`, `* → Fault` |
-| Sensor triggers | Boat detected (distance + side), IR obstruction, reed switch hit, car weight reading |
-| Motor actions | Opening started, closing started, homing completed, stall detected |
-| Fault events | Reason, state at fault, elapsed time in state |
-| Override events | Override applied, override lifted (see Phase 4) |
-| Boot/startup | Firmware version, I2C address, tare value |
+| Sensor snapshot | boat, obstacle, car, reed, stepper position — captured at every transition |
+| Fault events | Reason code (`HomingTimeout`, `MotorStall`, etc.) + sensor state at fault |
+| Override events | Override applied, override lifted (Phase 4) |
 
 **Work items:**
 
-- [ ] Add Wi-Fi connection management to `main.cpp` (ESP32-S3 has Wi-Fi built in — use Arduino WiFi or ESP-IDF)
-- [ ] Implement an HTTP client (or MQTT client) for posting log events
-- [ ] Define the log payload schema (JSON): `{ node_id, timestamp_ms, event_type, state, payload }` — align with backend API team
-- [ ] Create a `BridgeLogger` class (or free function) that the FSM calls on every state transition and significant sensor event
-- [ ] Queue log events in a FreeRTOS queue — a separate low-priority task drains the queue and posts to backend (keeps FSM task latency clean)
-- [ ] Handle offline / disconnected case: buffer events in a ring buffer, flush when reconnected
-- [ ] Add NTP time sync on boot so timestamps are wall-clock accurate
-- [ ] Expose `node_id` as a compile-time or runtime config (maps to PCB I2C address or a flashed identifier)
-- [ ] Backend: define `POST /api/bridge/events` endpoint that accepts the log payload (coordinate with API team)
+- [x] Add Wi-Fi connection management to `main.cpp` — blocking connect with 10 s timeout; bridge continues offline if WiFi unavailable
+- [x] Implement an HTTP POST client for log events — `HTTPClient` with 5 s timeout, fires on each dequeued payload
+- [x] Define the log payload schema (JSON) — documented in [`telemetry_spec.md`](./telemetry_spec.md); fields: `device_id`, `uptime_ms`, `event`, `event_code`, `from_state`, `to_state`, `fault_reason`, `sensors{}`
+- [x] Create `TelemetryManager` class — non-blocking `enqueue()` called from `BridgeController::transitionTo()`; 10 specific `EventCode` values (see spec)
+- [x] Queue log events in a FreeRTOS queue (depth 16) — separate priority-2 task drains and POSTs; bridge task is never blocked
+- [x] Expose `device_id` as compile-time config (`TELEMETRY_DEVICE_ID` in `telemetry_config.h`; overridable via `build_flags`)
+- [ ] Handle offline reconnect flush — currently events are dropped when WiFi is down; a persistent ring buffer with flush-on-reconnect is not yet implemented
+- [ ] Add NTP time sync on boot — timestamps are `uptime_ms` (millis since boot), not wall-clock; NTP sync would enable absolute timestamps
+- [ ] Backend: implement `POST /api/v1/telemetry` receiver — schema defined in [`telemetry_spec.md`](./telemetry_spec.md); coordinate with API team
 
-**Definition of done:** Every FSM state transition appears in the backend within 2 seconds. Faults are visible on the dashboard with reason and timestamp.
+**Implementation notes:**
+- Endpoint, credentials, and device ID are set in `include/telemetry_config.h` — override at build time with `build_flags` to avoid committing real credentials
+- HTTP was chosen over MQTT for simplicity; switch to MQTT pub/sub if the city network runs a broker (see Open Questions)
+- `TelemetryManager` is injected into `BridgeController` as a nullable pointer — pass `nullptr` in `hwtest` builds to skip telemetry entirely
+
+**Definition of done:** Every FSM state transition appears in the backend within 2 seconds. Faults are visible on the dashboard with reason and timestamp. *(Core device-side work complete; backend receiver and NTP sync still open.)*
 
 ---
 
@@ -131,11 +138,11 @@ The bridge FSM respects overrides while still enforcing all safety guards. An ov
 ```
 Phase 1 (PCB)
     └── Phase 2 (Red+Green fix) — can ship with Phase 1 or independently
-            └── Phase 3 (Telemetry) — needs Wi-Fi, independent of Phase 1
-                    └── Phase 4 (Override API) — depends on Phase 3 (uses same network stack and log pipeline)
+            └── Phase 3 (Telemetry) ✓ device side done — backend receiver + NTP still open
+                    └── Phase 4 (Override API) — depends on Phase 3 network stack and log pipeline
 ```
 
-Phase 2 is independent and can be done at any time. Phases 3 and 4 are sequential. Phase 1 does not block Phases 3/4.
+Phase 2 is independent and can be done at any time. Phase 3 device-side is complete; Phase 4 can begin once the backend implements the telemetry receiver. Phase 1 does not block Phases 3/4.
 
 ---
 

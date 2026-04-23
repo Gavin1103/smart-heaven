@@ -4,9 +4,29 @@ namespace bridge {
 
 BridgeController::BridgeController(I2CManager& bus, uint8_t address,
                                    telemetry::TelemetryManager* telemetry)
-    : _bus(bus), _address(address), _telemetry(telemetry) {}
+    : _bus(bus),
+      _address(address),
+      _mcp(bus, _mcpAddr(address)),   // must precede subsystems in decl order
+      _pca(bus, _pcaAddr(address)),   // must precede subsystems in decl order
+      _signaling(_mcp, _pca),
+      _motion(_mcp, _pca),
+      _sensors(_mcp, _pca),
+      _telemetry(telemetry) {}
 
 bool BridgeController::begin() {
+    Serial.printf("[Bridge] Node 0x%02X — MCP=0x%02X PCA=0x%02X
+",
+                  _address, _mcpAddr(_address), _pcaAddr(_address));
+
+    if (!_mcp.begin(MCP_A_IODIR, MCP_B_IODIR, MCP_A_PULLUP, MCP_B_PULLUP)) {
+        Serial.println("[Bridge] ERROR: MCP23017 not found — check I2C wiring and address jumpers");
+        return false;
+    }
+    if (!_pca.begin(50.0f)) {
+        Serial.println("[Bridge] ERROR: PCA9685PW not found — check I2C wiring and address jumpers");
+        return false;
+    }
+
     _signaling.begin();
     _motion.begin();
     _sensors.begin();
