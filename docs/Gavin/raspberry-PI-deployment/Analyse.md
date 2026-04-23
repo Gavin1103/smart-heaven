@@ -59,7 +59,7 @@ To answer this, the following subquestions are defined:
 - How can Docker be used to deploy a NestJS application on a Raspberry Pi?
 
 This research first explores Docker on a Raspberry Pi, then the requirements of running a NestJS application, and
-finally the deployment process using Docker.
+finally the deployment steps using Docker.
 
 # 2. Docker on Raspberry Pi
 
@@ -109,6 +109,8 @@ environments but mostly for testing and development
 
 ## 2.5 Limitations
 
+This section is based on (Dhandala, 2026).
+
 There are some limitations to keep in mind when using the Docker Engine on a Raspberry Pi.
 Not every Docker image supports ARM64. When pulling an image, check if the image supports
 multi-architecture. Most official images (nginx, postgres, node, etc.) support
@@ -121,8 +123,6 @@ resource-intensive containers can overwhelm the limited CPU and memory of the Pi
 
 Also, be aware that microSD cards are slow and wear out with heavy writing.
 Docker image layers and container writes can quickly wear a SD card out.
-
-(Dhandala, 2026)
 
 ## 2.6 Partial conclusion
 
@@ -321,22 +321,29 @@ The third subquestion demonstrated that Docker can be used to deploy a NestJS ap
 application using a Dockerfile and running it as a container on the Raspberry Pi.
 
 **Based on these findings, the main research question can be answered as follows:**
-A NestJS application can be deployed on a Raspberry Pi using Docker by creating a container with ARM-compatible images
+A NestJS application can be deployed on a Raspberry Pi using Docker by creating a container with ARM-compatible
+lightweight images
 and running it in a properly configured environment. However, this approach is mainly suitable for lightweight or edge
 computing scenarios due to hardware limitations such as limited CPU, memory, and storage performance.
 
-# 6. Recommendations
+## 6. Recommendations
 
-Based on the conclusion, the following recommendations are made:
+Based on the identified hardware limitations and deployment requirements, the following recommendations are made:
 
-- Use lightweight Docker images such as node:alpine, because hardware resources are limited and smaller images reduce
-  memory and storage usage.
-- Prefer SSD storage over microSD cards, because Docker workloads involve frequent read/write operations that can wear
-  out SD cards and reduce performance.
-- Limit the number of running containers, because the Raspberry Pi has limited CPU and RAM.
-- Use the Raspberry Pi mainly for edge computing tasks, because it is suitable for local processing and low-latency
-  scenarios.
-- Consider a hybrid architecture (edge + cloud), because this combines local reliability with cloud scalability.
+- Use lightweight Docker images such as `node:alpine`, because the Raspberry Pi has limited CPU and memory resources,
+  and smaller images reduce both memory usage and deployment time.
+
+- Prefer SSD storage over microSD cards, because Docker workloads involve frequent read and write operations, which can
+  negatively impact performance and reduce the lifespan of SD cards.
+
+- Limit the number of running containers, because the Raspberry Pi has limited processing power and memory, which can
+  lead to performance issues when running multiple services.
+
+- Use the Raspberry Pi mainly for edge computing tasks, because it is best suited for lightweight, local processing
+  rather than handling high workloads.
+
+- Consider a hybrid architecture (edge + cloud), because the Raspberry Pi alone is not suitable for scalable systems,
+  and combining it with cloud infrastructure improves scalability and reliability.
 
 # 7. References:
 
@@ -362,14 +369,15 @@ Based on the conclusion, the following recommendations are made:
 - Node.js. (n.d.). An introduction to the npm package manager. Retrieved April 16, 2026,
   from https://nodejs.org/learn/getting-started/an-introduction-to-the-npm-package-manager
 
-Dhandala, N. (2026, February 8). How to install Docker on Raspberry Pi OS (64-bit). OneUptime. Retrieved April 16, 2026,
-from https://oneuptime.com/blog/post/2026-02-08-how-to-install-docker-on-raspberry-pi-os-64-bit/view
+- Dhandala, N. (2026, February 8). How to install Docker on Raspberry Pi OS (64-bit). OneUptime. Retrieved April 16,
+  2026,
+  from https://oneuptime.com/blog/post/2026-02-08-how-to-install-docker-on-raspberry-pi-os-64-bit/view
 
-Docker Inc. (2025, October 7). Raspberry Pi OS (32-bit / armhf). Docker Documentation. Retrieved April 16, 2026,
-from https://docs.docker.com/engine/install/raspberry-pi-os/
+- Docker Inc. (2025, October 7). Raspberry Pi OS (32-bit / armhf). Docker Documentation. Retrieved April 16, 2026,
+  from https://docs.docker.com/engine/install/raspberry-pi-os/
 
-Sun, F., & Sun, F. (2024, September 29). Raspberry Pi Docker: From installation to advanced usage and troubleshooting.
-SunFounder. Retrieved April 16, 2026,
-from https://www.sunfounder.com/blogs/news/raspberry-pi-docker-from-installation-to-advanced-usage-and-troubleshooting?srsltid=AfmBOorW-9klXZAPYio47FJS4Vc_K6MozirF-qonCspz_Mm1KI9b3UVZ
+- Sun, F., & Sun, F. (2024, September 29). Raspberry Pi Docker: From installation to advanced usage and troubleshooting.
+  SunFounder. Retrieved April 16, 2026,
+  from https://www.sunfounder.com/blogs/news/raspberry-pi-docker-from-installation-to-advanced-usage-and-troubleshooting?srsltid=AfmBOorW-9klXZAPYio47FJS4Vc_K6MozirF-qonCspz_Mm1KI9b3UVZ
 
 
