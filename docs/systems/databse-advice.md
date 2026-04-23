@@ -41,21 +41,8 @@ These criteria were used to determine which database solution is most suitable f
 
 # 3. System Requirements Summary
 
-n addition to storing infrastructure status updates, the backend database must support structured experiment-based measurements. During development of the Smart City Tile platform, the system was extended with a measurement session structure that allows infrastructure data to be grouped per experiment run.
+In addition to storing infrastructure status updates, the backend database must support structured experiment-based measurements. During development of the Smart City Tile platform, the system was extended with a measurement session structure that allows infrastructure data to be grouped per experiment run. more on this can be found in my prior research (denzel, 2026)
 
-Each experiment creates a measurement session in which sensor data such as RSSI values, accelerometer readings, or communication protocol results can be stored together with timestamps and device identifiers. This makes it possible to analyse infrastructure behaviour over time and compare results between multiple experiments.
-
-The database must therefore support:
-
-- grouping measurements per experiment session
-- linking sensor data to individual devices
-- storing multiple measurements per timeframe
-- logging timestamps for reproducibility
-- supporting concurrent data ingestion from multiple ESP32 nodes
-
-Relational database systems such as PostgreSQL are well suited for this structure because they support relationships between experiments, devices, and measurement records through foreign keys. This enables reliable storage of structured infrastructure datasets while maintaining flexibility for future wireless communication experiments such as ESP-NOW, WiFi RSSI scanning, and BLE beacon tracking.(Denzel · GitLab, 2026)
-
-These requirements formed the basis for evaluating candidate database systems.
 
 ---
 
