@@ -2,36 +2,69 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <WiFi.h>
 
 // --- Config --- 
+// Sign
 const int SDA_PIN = 8;
 const int SCL_PIN = 9;
 const int SCREEN_WIDTH = 128;
 const int SCREEN_HEIGHT = 64;
 const int SCREEN_ADDRESS = 0x3C;
-
+// Acoustic sensor
 const int trigPin = 5;
 const int echoPin = 4;
+const int sensitivity = 5;
+// LED
 const int redpin = 38; 
 const int greenpin = 36; 
-const int sensitivity = 5;
+// WiFi
+const char* WIFI_SSID = "iotroam";
+const char* WIFI_PASS = "x";
 
+
+// necessary for the LED's
+int val;
+// measured distance from sensor
+float duration, distance;
+// todo
 void renderParkingStatus(int count);
-
+// todo
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
-int val;
 
-float duration, distance;
-
-
-void setup() {
-	
+void initLED() {
   pinMode(redpin, OUTPUT);
-	pinMode(greenpin, OUTPUT);
+  pinMode(greenpin, OUTPUT);
+}
+
+void initAcousticSensor() {
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
+}
 
+void initSign() {
+  if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) { 
+    Serial.println(F("SSD1306 allocation failed! Check wiring or address."));
+    for(;;); 
+  }
+  Serial.println("Display initialized successfully!");
+  display.clearDisplay();
+  display.display(); 
+}
+
+void initWiFi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  Serial.print("Connecting to WiFi...");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print('.');
+    delay(1000);
+  }
+  Serial.println(WiFi.localIP());
+}
+
+void setup() {
   Serial.begin(115200);
   delay(1000); 
   Serial.println("System Initializing...");
@@ -39,39 +72,34 @@ void setup() {
   Wire.begin(SDA_PIN, SCL_PIN);
   Serial.println("I2C Bus Started.");
 
-  if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) { 
-    Serial.println(F("SSD1306 allocation failed! Check wiring or address."));
-    for(;;); 
-  }
+  initLED();
+  initAcousticSensor();
+  initSign();
+  initWiFi();
 
-  Serial.println("Display initialized successfully!");
-  display.clearDisplay();
-  display.display(); 
 }
 
 void loop() {
+  // updates the display TODO connect with websocket to db
   int freeParkingSpots = 12; 
   Serial.print("Updating display with: ");
   Serial.println(freeParkingSpots);
-
   renderParkingStatus(freeParkingSpots);
   
-  delay(1000); 
-
+  // pulse for the acoustic sensor
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2); // no magic numbers todo
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10); // no magic numbers todo
   digitalWrite(trigPin, LOW);
 
+  // calculates distance based on time delay in the pulse
   duration = pulseIn(echoPin, HIGH);
   distance = duration * 0.034 / 2; // no magic numbers todo
-
   Serial.print("Distance: ");
   Serial.println(distance);
 
-  delay(500); // no magic numbers todo
-
+  // occupied and free light
   if (distance < sensitivity) {
 		analogWrite(redpin, 255 - val); 
     analogWrite(greenpin, val); 
@@ -82,19 +110,19 @@ void loop() {
 		analogWrite(greenpin, 255 - val); 
     Serial.print("Parkingspot empty");
   }
-  delay(500); 
 }
 
+// handles what text and where it should be displayed.
 void renderParkingStatus(int count) {
   display.clearDisplay(); 
   
-  display.setTextSize(1); // Smaller text for header
+  display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.print("FREE PARKING:");
   
   display.setTextSize(4);
-  display.setCursor(35, 20); // Centering the big number better
+  display.setCursor(35, 20);
   display.print(count);
   
   display.display(); 
