@@ -50,3 +50,62 @@ void setup() {
   Serial.begin(115200);
 
 }
+
+void loop() {
+  // Example: Display a pattern on the 8 LEDs connected to the shift register
+  //   measure(1);
+  traffic1();
+  // measure(2);
+  traffic2();
+  pad();
+  // traffic3();
+
+}
+
+void pad() {
+
+  led = (1 << 0) | (1 << 3) | (1 << 6);   // alle LEDs aan
+  
+
+  digitalWrite(latchPin, LOW);
+  shiftOut(dataPin, clockPin, MSBFIRST, led);
+  digitalWrite(latchPin, HIGH);
+  
+  padTone();
+  led =   (1 << 3) | (1 << 6)|(1 << 7);   // alle LEDs aan
+  
+
+  digitalWrite(latchPin, LOW);
+  shiftOut(dataPin, clockPin, MSBFIRST, led);
+  digitalWrite(latchPin, HIGH);
+
+  
+
+  }
+
+  
+  void traffic1() {
+    if(measure(1)){
+      Serial.println("Vehicle detected at traffic 1");
+   for (int i = 1; i <= 3; i++) {
+    led = (1 << i) | ( 1 << 6 ) | (1 << 7); // Create a pattern with one LED on at a time
+     digitalWrite(redTraffic, HIGH);
+    digitalWrite(latchPin, LOW); // Prepare to send data
+    shiftOut(dataPin, clockPin, MSBFIRST, led); // Send the byte to the shift register
+    digitalWrite(latchPin, HIGH); // Latch the data to the output pins
+    if (i == 1){
+      wachtMillis(delayGreenToYellow);
+    } else if (i == 2){
+      wachtMillis(delayYellowToRed);
+    } else if (i == 3){
+      wachtMillis(redCleantime);
+    }
+  }
+   
+   
+    } else {
+      Serial.println("No vehicle detected at traffic 1");
+    }
+  
+  
+}
