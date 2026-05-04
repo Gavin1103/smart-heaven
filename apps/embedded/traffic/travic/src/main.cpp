@@ -83,7 +83,7 @@ void pad() {
 
   }
 
-  
+
   void traffic1() {
     if(measure(1)){
       Serial.println("Vehicle detected at traffic 1");
@@ -101,11 +101,73 @@ void pad() {
       wachtMillis(redCleantime);
     }
   }
-   
-   
     } else {
       Serial.println("No vehicle detected at traffic 1");
     }
+}
+void traffic2() {
+  if(measure(2)){
+      Serial.println("Vehicle detected at traffic 2");
+    for (int i = 4; i <= 6; i++) {
+
+      led = (1 << i) | (1 << 3) | (1 << 7);   // zet steeds volgende LED aan
+        digitalWrite(redTraffic, HIGH);
+        digitalWrite(latchPin, LOW);
+        shiftOut(dataPin, clockPin, MSBFIRST, led);
+        digitalWrite(latchPin, HIGH);
+        if(i == 4){
+          wachtMillis(delayGreenToYellow);
+        }
+        else if (i == 5){
+          wachtMillis(delayYellowToRed);
+        } else if (i == 6){
+          wachtMillis(redCleantime);
+        }
+      }
+  } else {
+      Serial.println("No vehicle detected at traffic 2");
+  } 
+}
+
+void traffic3(){
+  led = (1 << 3) | (1 << 6)| (1 << 7) ;
+   digitalWrite(redTraffic, HIGH);
+    digitalWrite(latchPin, LOW);
+    shiftOut(dataPin, clockPin, MSBFIRST, led);
+  for (int i = 1; i <= 3; i++ ){
   
+    if (i == 1){
+      digitalWrite(redTraffic, LOW);
+      digitalWrite(greenTraffic, HIGH);
+        wachtMillis(delayGreenToYellow);
+      } else if (i == 2){
+        digitalWrite(greenTraffic, LOW);
+        digitalWrite(orangeTraffic, HIGH);
+        wachtMillis(delayYellowToRed);
+        
+      }else if (i == 3){
+        digitalWrite(orangeTraffic, LOW);
+        digitalWrite(redTraffic, HIGH);
+        wachtMillis(redCleantime);
+      }
+      Serial.println("red");
+    }
+}
+
+void padTone(){
+  unsigned long start = millis();
+  while (millis() - start < padDuration)
+  {
+    if (millis() - start < (padDuration* 0.74)){
+      tone(tonePin, 440); 
+    wachtMillis(70);
+    noTone(tonePin);
+    } else{
+    tone(tonePin, 440); 
+    wachtMillis(710);
+    noTone(tonePin);
+    }
+  wachtMillis(10);
+  }
   
 }
