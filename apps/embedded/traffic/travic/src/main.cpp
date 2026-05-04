@@ -171,3 +171,52 @@ void padTone(){
   }
   
 }
+void wachtMillis(unsigned long tijd) {
+    unsigned long start = millis();
+    while (millis() - start < tijd) {
+        // Wachten tot de tijd verstreken is
+    }
+}
+bool measure(int trafficNumber){
+   int echoPin;
+
+  // Kies de juiste echo pin op basis van het verkeersnummer
+  switch(trafficNumber) {
+    case 1:
+      echoPin = echoPinT1;
+      break;
+    case 2:
+      echoPin = echoPinT2;
+      break;
+    case 3:
+      echoPin = echoPinT3;
+      break;
+    default:
+      return false; // Ongeldig verkeersnummer
+  }
+
+ // Zorg dat trig LOW is
+  digitalWrite(triggerPin, LOW);
+  delayMicroseconds(2);
+
+  // Stuur een pulse van 10 microseconden
+  digitalWrite(triggerPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(triggerPin, LOW);
+
+  // Meet tijd van echo
+   int duration = pulseIn(echoPin, HIGH);
+
+  // Bereken afstand (cm)
+   int distance = duration * 0.034 / 2;
+   wachtMillis(500);
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+  if (distance < 10) { // Als er een object binnen 10 cm is
+    return true; // Er is een voertuig gedetecteerd
+  } else {
+    return false; // Geen voertuig gedetecteerd
+  }
+  
+}
