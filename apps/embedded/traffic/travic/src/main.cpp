@@ -33,3 +33,20 @@ void pad();
 void wachtMillis(unsigned long tijd);
 bool detectVehicle;
 byte led = 0;
+
+void setup() {
+  pinMode(dataPin, OUTPUT);
+  pinMode(latchPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  pinMode(tonePin, OUTPUT);
+  pinMode(greenTraffic,OUTPUT);
+  pinMode(orangeTraffic, OUTPUT);
+  pinMode(redTraffic, OUTPUT);
+  pinMode(triggerPin, OUTPUT);
+  pinMode(echoPinT1, INPUT);
+  pinMode(echoPinT2, INPUT);
+  pinMode(echoPinT3, INPUT);
+  digitalWrite(redTraffic, HIGH);
+  Serial.begin(115200);
+
+}
