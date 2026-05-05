@@ -20,9 +20,8 @@ in the scematic you can see a symulation of my smart trafficlight design. It is 
 
 
 
-v.2
-  ss
-Schematic of Traffic Light System
+# v.2
+## Schematic of Traffic Light System
 
 In this schematic, you can see the system of my smart traffic light design. The system is intended for use by students, developers, and researchers who want to explore how intelligent traffic systems work.
 
