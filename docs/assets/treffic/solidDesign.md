@@ -29,6 +29,9 @@ In this report I want to analys circuit designs and understand how to improve re
 ---
 
 ## Problem Analysis
+When using a breadboard, the circuit is not fixed in place. Wires can easily come loose, and connections are not always clear. It is difficult to see where connections go due to the large number of wires. This can cause the system to stop working unexpectedly and makes it hard to identify problems.
+
+In a real-world situation, such as a smart traffic light system, it is a major issue if the system fails, as it can cause a variety of problems. A system needs to be stable, safe, and reliable at all times.
 
 
 ---
