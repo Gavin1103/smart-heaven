@@ -6,6 +6,7 @@
 **Function:** Backend developer  
 **Date:** May 6, 2026  
 **Version:** 2.0
+**clasification:** open
 
 ---
 # Table of Contents
