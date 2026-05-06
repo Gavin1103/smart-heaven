@@ -23,6 +23,9 @@ const char* WIFI_SSID = "iotroam";
 const char* WIFI_PASS = "x";
 
 
+
+// Parking counter
+int parkingcount;
 // necessary for the LED's
 int val;
 // measured distance from sensor
@@ -31,6 +34,10 @@ float duration, distance;
 void renderParkingStatus(int count);
 // todo
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+void initwebsocket() {
+
+}
 
 
 void initLED() {
@@ -42,6 +49,11 @@ void initAcousticSensor() {
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
 }
+
+void initparkingcount() {
+  parkingcount = 2;
+}
+
 
 void initSign() {
   if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) { 
@@ -82,33 +94,37 @@ void setup() {
 void loop() {
   // updates the display TODO connect with websocket to db
   int freeParkingSpots = 12; 
+
+
+
   Serial.print("Updating display with: ");
   Serial.println(freeParkingSpots);
   renderParkingStatus(freeParkingSpots);
-  
+
   // pulse for the acoustic sensor
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2); // no magic numbers todo
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10); // no magic numbers todo
-  digitalWrite(trigPin, LOW);
+  digitalWrite(trigPin, LOW); 
 
   // calculates distance based on time delay in the pulse
   duration = pulseIn(echoPin, HIGH);
   distance = duration * 0.034 / 2; // no magic numbers todo
   Serial.print("Distance: ");
-  Serial.println(distance);
+  Serial.println(distance); 
 
   // occupied and free light
   if (distance < sensitivity) {
-		analogWrite(redpin, 255 - val); 
+  	analogWrite(redpin, 255 - val); 
     analogWrite(greenpin, val); 
     Serial.print("Vehicle in parkingspot");
   }
   else {
     analogWrite(redpin, val); 
-		analogWrite(greenpin, 255 - val); 
+  	analogWrite(greenpin, 255 - val); 
     Serial.print("Parkingspot empty");
+    
   }
 }
 
