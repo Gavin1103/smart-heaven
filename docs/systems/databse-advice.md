@@ -190,60 +190,6 @@ The database must handle increasing amounts of sensor data and concurrent device
 The backend system must remain operational even when some ESP32 devices temporarily disconnect.
 
 The database system must minimize data loss during communication failures.
-
----
-
-### 4. Security
-
-Only authorized users may access dashboard control functionality.
-
-Communication between ESP32 devices and the backend must be secured.
-
-Infrastructure data stored in the database must be protected against unauthorized access.
-
----
-
-### 5. Compatibility
-
-The backend must support integration with:
-
-- web dashboards
-- REST APIs
-- embedded ESP32 hardware
-- Docker-based deployment environments
-
----
-
-### 6. Cost Efficiency
-
-The selected database solution should preferably be open source and free to use.
-
-This is important because the Smart City Tile platform is intended for educational, research, and municipal prototype environments.
-
----
-
-## 3.3 Project Constraints
-
-Several technical constraints influence the backend architecture and database selection.
-
-The Smart City Tile platform uses ESP32 microcontrollers with wireless communication capabilities. Because these devices continuously transmit infrastructure data, the backend database must support multiple simultaneous write operations.
-
-The backend infrastructure is deployed using Docker containers to improve portability, maintainability, and scalability across development environments.
-
-The system must also support structured storage of:
-
-- device identifiers
-- timestamps
-- infrastructure states
-- control commands
-- experiment measurement sessions
-
-These constraints were used during evaluation of the relational database management systems discussed in later chapters.
-
----
-
-### Reference
-
 Purperhart, D. (2026). *Relational database selection for the Smart City Tile backend*.
 
 # 4. Database Comparison
@@ -370,18 +316,7 @@ The backend architecture should include:
 PostgreSQL provides a future-proof solution capable of supporting additional smart infrastructure components and future analytics integrations.
 
 ---
-
-# 8. Societal Impact
-
-Using PostgreSQL as the backend database improves the reliability of infrastructure monitoring systems such as traffic lights and bridges.
-
-Reliable monitoring enables operators to respond faster to technical failures and contributes to improved traffic safety within smart city environments.
-
-Because PostgreSQL is open source, implementation costs remain accessible for municipalities, educational institutions, and research projects.
-
-Secure and structured storage of infrastructure data also contributes to improved system stability and protection against unauthorized access.
-
----
+   
 
 # 9. References
 
