@@ -54,8 +54,6 @@
 
 # 1. Introduction
 This advisory report analyses multiple relational database management systems for the Smart City Tile backend infrastructure. The report evaluates technical requirements, scalability, reliability, cost efficiency, and compatibility with ESP32-based smart city monitoring systems. Based on this analysis, a recommendation is provided for the most suitable database solution.
-
-1. Introduction  
 ## 1.1 Role and Context
 
 This advisory report was written by Denzel as part of the Smart City Tile project. Within this project, the role of backend infrastructure research and database selection was assigned to the author.
