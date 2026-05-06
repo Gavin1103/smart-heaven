@@ -26,3 +26,12 @@
 - dual wire
 - 
 
+
+
+MQ 
+What protocol would be best suited for our city to reduce the number of pins used?
+
+SQ
+How many cables are necessary to run for every protocol to function properly?
+How compatible are the components we are using with different protocols?
+

@@ -11,13 +11,23 @@ const int SCL_PIN = 9;
 const int SCREEN_WIDTH = 128;
 const int SCREEN_HEIGHT = 64;
 const int SCREEN_ADDRESS = 0x3C;
-// Acoustic sensor
-const int trigPin = 5;
-const int echoPin = 4;
-const int sensitivity = 5;
-// LED
-const int redpin = 38; 
-const int greenpin = 36; 
+
+// Acoustic sensor 1
+const int trigPin1 = 5;
+const int echoPin1 = 4;
+const int sensitivity1 = 5;
+// LED 1
+const int redpin1 = 38; 
+const int greenpin1 = 36; 
+
+// Acoustic sensor 2
+const int trigPin2 = 99;
+const int echoPin2 = 99;
+const int sensitivity2 = 99;
+// LED 2
+const int redpin2 = 99; 
+const int greenpin2 = 99; 
+
 // WiFi
 const char* WIFI_SSID = "iotroam";
 const char* WIFI_PASS = "x";
@@ -40,14 +50,24 @@ void initwebsocket() {
 }
 
 
-void initLED() {
-  pinMode(redpin, OUTPUT);
-  pinMode(greenpin, OUTPUT);
+void initLED1() {
+  pinMode(redpin1, OUTPUT);
+  pinMode(greenpin1, OUTPUT);
 }
 
-void initAcousticSensor() {
-  pinMode(trigPin, OUTPUT);
-  pinMode(echoPin, INPUT);
+void initLED2() {
+  pinMode(redpin2, OUTPUT);
+  pinMode(greenpin2, OUTPUT);
+}
+
+void initAcousticSensor1() {
+  pinMode(trigPin1, OUTPUT);
+  pinMode(echoPin1, INPUT);
+}
+
+void initAcousticSensor2() {
+  pinMode(trigPin2, OUTPUT);
+  pinMode(echoPin2, INPUT);
 }
 
 void initparkingcount() {
@@ -84,8 +104,8 @@ void setup() {
   Wire.begin(SDA_PIN, SCL_PIN);
   Serial.println("I2C Bus Started.");
 
-  initLED();
-  initAcousticSensor();
+  initLED1();
+  initAcousticSensor1();
   initSign();
   initWiFi();
 
@@ -102,27 +122,27 @@ void loop() {
   renderParkingStatus(freeParkingSpots);
 
   // pulse for the acoustic sensor
-  digitalWrite(trigPin, LOW);
+  digitalWrite(trigPin1, LOW);
   delayMicroseconds(2); // no magic numbers todo
-  digitalWrite(trigPin, HIGH);
+  digitalWrite(trigPin1, HIGH);
   delayMicroseconds(10); // no magic numbers todo
-  digitalWrite(trigPin, LOW); 
+  digitalWrite(trigPin1, LOW); 
 
   // calculates distance based on time delay in the pulse
-  duration = pulseIn(echoPin, HIGH);
+  duration = pulseIn(echoPin1, HIGH);
   distance = duration * 0.034 / 2; // no magic numbers todo
   Serial.print("Distance: ");
   Serial.println(distance); 
 
   // occupied and free light
-  if (distance < sensitivity) {
-  	analogWrite(redpin, 255 - val); 
-    analogWrite(greenpin, val); 
+  if (distance < sensitivity1) {
+  	analogWrite(redpin1, 255 - val); 
+    analogWrite(greenpin1, val); 
     Serial.print("Vehicle in parkingspot");
   }
   else {
-    analogWrite(redpin, val); 
-  	analogWrite(greenpin, 255 - val); 
+    analogWrite(redpin1, val); 
+  	analogWrite(greenpin1, 255 - val); 
     Serial.print("Parkingspot empty");
     
   }
