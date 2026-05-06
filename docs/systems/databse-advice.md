@@ -2,13 +2,12 @@
 ## Advisory Report
 
 **Author:** Denzel  
-**Institution:** [Your School Name]  
-**Course:** [Course Name]  
+**Company:** Smart heaven  
+**Function:** Backend developer  
 **Date:** May 6, 2026  
-**Version:** 1.0
+**Version:** 2.0
 
 ---
-
 # Table of Contents
 
 1. Introduction  
@@ -21,6 +20,23 @@
 2. Project Overview  
 
 3. System Requirements  
+   3.1 Functional Requirements  
+      3.1.1 Data Collection  
+      3.1.2 Data Storage  
+      3.1.3 Real-Time Monitoring  
+      3.1.4 Manual Infrastructure Control  
+      3.1.5 Device Identification  
+      3.1.6 Communication  
+
+   3.2 Non-Functional Requirements  
+      3.2.1 Performance  
+      3.2.2 Scalability  
+      3.2.3 Reliability  
+      3.2.4 Security  
+      3.2.5 Compatibility  
+      3.2.6 Cost Efficiency  
+
+   3.3 Project Constraints  
 
 4. Database Comparison  
    4.1 PostgreSQL  
@@ -34,16 +50,12 @@
 
 7. Recommendation  
 
-8. Societal Impact  
-
-9. References  
-
-10. Appendix  
-
----
+8. References  
 
 # 1. Introduction
+This advisory report analyses multiple relational database management systems for the Smart City Tile backend infrastructure. The report evaluates technical requirements, scalability, reliability, cost efficiency, and compatibility with ESP32-based smart city monitoring systems. Based on this analysis, a recommendation is provided for the most suitable database solution.
 
+1. Introduction  
 ## 1.1 Role and Context
 
 This advisory report was written by Denzel as part of the Smart City Tile project. Within this project, the role of backend infrastructure research and database selection was assigned to the author.
