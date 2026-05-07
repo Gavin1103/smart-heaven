@@ -2,6 +2,16 @@
 
 # Introduction
 
+This design document presents the development of a smart traffic light system. The project is created as part of a Smart City context and is intended for students, developers, and researchers who want to understand and experiment with intelligent traffic systems.
+
+The goal of this project is to design a system that can respond to real-time traffic conditions instead of relying on fixed timing cycles. By using sensors and a microcontroller, the system can detect traffic presence and adjust the behavior of the traffic lights accordingly. This helps to improve traffic flow, reduce waiting time, and simulate more realistic city scenarios.
+
+The system is built around an ESP32 microcontroller and uses multiple HC-SR04 ultrasonic sensors to detect vehicles. Based on this input, the system controls LED traffic lights. In later versions, additional components such as a shift register are used to improve efficiency and expand the system.
+
+This document shows the evolution of the design through multiple versions. Each version includes a schematic and a bill of materials (BOM).
+
+After reviewing this document, you will understand how my smart traffic light system is built and how the hardware components are connected and used. It also shows multiple versions of the design and how it improves over time.
+
 
 ## Table of Contents
 - [Version 1](#version-1)
@@ -43,6 +53,9 @@ The ESP32 processes input from multiple HC-SR04 ultrasonic sensors and controls 
 ---
 
 # Version 2
+The second version was created to give the design a more professional appearance and to improve the clarity of the schematic. In Version 1, it was not always clear where specific connections were going or what their purpose was.
+
+To do this, KiCad was used instead of Fritzing for the schematic design. KiCad is a more professional and industry-standard tool, which allows for clearer schematics, better organization of components, and improved readability. This makes the design easier to understand and more suitable for further development and real-world implementation.
 
 ## Schematic of Traffic Light System (V2)
 
