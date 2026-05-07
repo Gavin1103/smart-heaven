@@ -107,7 +107,7 @@ Which relational database management system is most suitable for the Smart City 
 ---
 
 
-# 2. System Requirements
+# 2. Systemrequirements
 
 ## 2.1 Introduction
 
