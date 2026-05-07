@@ -102,7 +102,7 @@ Which relational database management system is most suitable for the Smart City 
 
 1. What are the functional and non functional requirements of the Smart City Tile backend?  
 2. Which relational database systems are there?   
-3. Which database solution provides the best balance between cost, scalability, maintainability, and reliability?  
+3. Which database solution provides the best cost belance?  
 
 ---
 
@@ -251,7 +251,7 @@ Based on these requirements, the most suitable relational database management sy
 ## 4.1 Introduction
 
 This chapter compares multiple relational database systems based on scalability, reliability, concurrency support, maintainability, and operational costs.
-The selected systems were PostgreSQL, MySQL/MariaDB, Microsoft SQL Server, and SQLite because these systems are commonly used within backend infrastructure environments(Purperhart, 2026).
+The selected systems were PostgreSQL, MySQL/MariaDB, Microsoft SQL Server, and SQLite because these systems are commonly used within backend infrastructure environments and in the research from Denzel Purperhart he looked at which RDMS is most suitable for the tile city project the conclusion was that these RMDS are most suitable if you look at the requirments which where explained in the last chapter.(Purperhart, 2026).
 
 ---
 
