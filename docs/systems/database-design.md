@@ -1,6 +1,8 @@
 # Database design for Smart heaven project
 **Made by:** Denzel Purperhart
-**Date:** April 2, 2026
+**Company** Smart heaven
+**version:** 0.9
+**Date:** May 2, 2026
 **Subject:** Design document for the backend for smart heaven.
 
 <!-- TOC -->
@@ -78,11 +80,6 @@ The Entity Relationship Diagram (ERD) represents the structure of the backend da
 The central entity in the diagram is the Infrastructure table. This table stores general information about infrastructure components in the city, such as their unique identifier and location. Each infrastructure object represents a smart system element, for example a parking space, traffic light, bridge, or railway crossing.
 
 The ESP32 entity represents the smart tile devices that collect and send infrastructure data to the backend system. Each ESP32 device has its own unique identifier and location so the system can determine where the data originates.
-
-
-
-
-
 
 # 7. Relationships Between Entities
 
