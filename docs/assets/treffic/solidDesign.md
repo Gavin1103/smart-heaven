@@ -1,35 +1,49 @@
 # Analysing a PCB Design for Reliable Smart Systems
-
+Made by: Hugo Janse  
+Date: 07-05-2026  
+Version: 1.1  
+Classification: Student HBO-ICT  
+Client: Mayor of the city  
+Company: Smart Haven  
 
 ## Table of Contents
 
-- [Introduction](#introduction)
-- [Problem Analysis](#problem-analysis)
-- [Research](#research)
-  - [Breadboards](#breadboards)
-  - [Perfboards](#perfboards)
-  - [Printed Circuit Boards (PCBs)](#printed-circuit-boards-pcbs)
-- [Results](#results)
-- [Advise](#advise)
-- [Sources](#sources)
+- [1. Introduction](#1-introduction)
+- [2. Problem Analysis](#2-problem-analysis)
+- [Different Ways to Design](#3-different-ways-to-design)
+  - [3.1 Breadboards](#31-breadboards)
+  - [3.2 Perfboards](#32-perfboards)
+  - [3.3 Printed Circuit Boards (PCBs)](#33-printed-circuit-boards-pcbs)
+- [4. Results](#4-results)
+- [5. Advise](#5-advise)
+- [6. Sources](#6-sources)
 
 
 ---
 
 
-## Introduction
+## 1. Introduction
 
-In modern smart systems, such as smart traffic lights, reliability is very important. A system that fails can cause unsafe situations and disrupt traffic flow. During this project, I worked with a breadboard to build my circuit. However, I noticed that this method caused several problems, such as loose wires and unstable connections.
+In modern smart systems, such as smart traffic lights, reliability is critical. System failures can lead to unsafe situations and disrupt traffic flow. During the development process, a breadboard was used to construct the circuit. However, this approach resulted in several issues, including loose wires and unstable connections.
 
-Because of these issues, I wanted to understand how to create a more reliable system. This led to the following learning question:
+Because of these issues, we wanted to understand how to create a more reliable system. This led to the following learning question:
+he main question of this report is:
 
-**Why is it important to analyse a PCB design before implementing it in a city-based smart system?**
+**How can we design a reliable and readable circuit system for use in a smart city environment?**
 
-In this report, I want to analyse circuit designs and understand how to improve reliability before creating a final system.
+To answer this question, the following sub-questions are used:
+
+- what different was are ther to make a sercet?  
+- What are the characteristics of a breadboard, and what are its advantages and disadvantages?  
+- What are the characteristics of a Perfboards, and what are its advantages and disadvantages?  
+- What are the characteristics of a pcb, and what are its advantages and disadvantages?  
+- What is the best approach for moving from a prototype to a final system?
+
+
 
 ---
 
-## Problem Analysis
+## 2. Problem Analysis
 
 When using a breadboard, the circuit is not fixed in place. Wires can easily come loose, and connections are not always clear. It is difficult to see where connections go due to the large number of wires. This can cause the system to stop working unexpectedly and make it hard to identify problems.
 
@@ -37,11 +51,12 @@ In a real-world situation, such as a smart traffic light system, it is a major i
 
 ---
 
-## Research 
+## 3. Different Ways to Design
 
-### Breadboards
+### 3.1 Breadboards
+Designing your circuit on a breadboard is a good way to start developing and testing system designs, because it allows you to quickly build, modify, and experiment with circuits without permanent connections, making it easier to identify and fix errors .(SparkFun Electronics, n.d.)
 
-Breadboards are commonly used for testing and prototyping purposes. They are easy to use and make it simple to build small projects and test designs. This is because they allow components to be connected without soldering, making it easy to modify and experiment with circuits.
+Breadboards are commonly used for testing and prototyping purposes. They are easy to use and make it simple to build small projects and test designs. This is because they allow components to be connected without soldering, making it easy to modify and experiment with circuits.(Robocraze, 2022)
 
 However, breadboards have several disadvantages. The connections are not permanent, wires can easily come loose, and the large number of wires can make the circuit difficult to read and understand. This can lead to unwanted errors and makes it harder to identify problems. Breadboards are also hard to transport.
 
@@ -59,11 +74,11 @@ However, breadboards have several disadvantages. The connections are not permane
 - Less reliable for long-term use  
 - Hard to transport  
 
-### Perfboards
+### 3.2 Perfboards
 
 Perfboards (prototype boards) are a step up from breadboards. Components are soldered onto the board, creating more permanent and stable connections. This makes the circuit more stable compared to a breadboard. Because they are soldered, they are also better for transport, but they still need to be handled with care.
 
-However, perfboards can still become messy if not designed properly, and the layout is not always as clear or structured as a PCB. It can also be difficult to maintain a clean and readable design. This also requires a certain level of soldering.
+However, perfboards can still become messy if not designed properly, and the layout is not always as clear or structured as a PCB. It can also be difficult to maintain a clean and readable design. This also requires a certain level of soldering.(Instructables, 2024)
 
 #### Advantages
 - More stable and reliable connections than a breadboard  
@@ -78,11 +93,11 @@ However, perfboards can still become messy if not designed properly, and the lay
 - Requires soldering skills  
 - Harder to modify compared to a breadboard  
 
-### Printed Circuit Boards (PCBs)
+### 3.3 Printed Circuit Boards (PCBs)
 
 PCBs are used for final and professional designs. Components are placed and connected through a structured layout, which makes the circuit more reliable, organized, and easier to read. Because the connections are fixed, there is no risk of loose wires. PCBs also allow for a more technical and clean design, which improves both reliability and readability. PCBs are easy to transport without the worry of wires coming loose.
 
-However, a PCB requires careful planning before making one. It is always recommended to first create and test a design on a breadboard or, if needed, a perfboard. The design must be completed in advance, because once the PCB is made, it is difficult to make changes. Therefore, it is important to ensure that the design is fully working and tested before creating the PCB.
+However, a PCB requires careful planning before making one. It is always recommended to first create and test a design on a breadboard or, if needed, a perfboard. The design must be completed in advance, because once the PCB is made, it is difficult to make changes. Therefore, it is important to ensure that the design is fully working and tested before creating the PCB.(Lotay, 2026)
 
 #### Advantages
 - Very reliable and stable connections  
@@ -101,9 +116,9 @@ However, a PCB requires careful planning before making one. It is always recomme
 
 ---
 
-## Results 
+## 5. Results 
 
-Now I have a clear understanding of the differences between breadboards, perfboards, and printed circuit boards (PCBs). Each method has its own strengths and weaknesses, so the choice depends on the intended use.
+Now we have a clear understanding of the differences between breadboards, perfboards, and printed circuit boards (PCBs). Each method has its own strengths and weaknesses, so the choice depends on the intended use.
 
 Breadboards are useful for testing and experimenting because they are easy to use and modify. They are also a good way to start prototyping. However, they are not reliable for long-term use due to loose wires and unclear connections. Over time, wires can loosen, which can cause the circuit to fail. Perfboards provide more stable and permanent connections, but they can still become messy and harder to read if they are not designed carefully.
 
@@ -127,17 +142,13 @@ By following this order—breadboard, perfboard, and then PCB—this step-by-ste
 
 ## Sources
 
-Robocraze. (n.d.). *What is a breadboard*.  
-https://robocraze.com/blogs/post/what-is-bread-board (accessed 2026-05-05)
 
-SparkFun Electronics. (n.d.). *How to use a breadboard*.  
-https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard (accessed 2026-05-05)
+Robocraze. (2022, 17 november). What Is a Breadboard? Working, Uses, Types & Best Practices. Robocraze. https://robocraze.com/blogs/post/what-is-bread-board
 
-Wikipedia. (n.d.). *Breadboard*.  
-https://en.wikipedia.org/wiki/Breadboard (accessed 2026-05-05)
+How to Use a Breadboard - SparkFun Learn. (z.d.). https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard
 
-Wikipedia. (n.d.). *Perfboard*.  
-https://en.wikipedia.org/wiki/Perfboard (accessed 2026-05-05)
+Instructables. (2024, 17 december). Using Perfboard | Soldering Basics. Instructables. https://www.instructables.com/Using-Perfboard/
 
-Altimex. (n.d.). *Breadboard vs PCB: Which is best?*  
-https://altimex.co.uk/blog/breadboard-vs-pcb-which-is-best/ (accessed 2026-05-05)
+Wikipedia contributors. (2026, 1 maart). Perfboard. Wikipedia. https://en.wikipedia.org/wiki/Perfboard
+
+Lotay, D. (2026, 15 april). Breadboard vs PCB: Which is Best? - Altimex. Altimex Ltd. https://altimex.co.uk/blog/breadboard-vs-pcb-which-is-best/
