@@ -16,17 +16,41 @@
   * [7. Relationships Between Entities](#7-relationships-between-entities)
   * [8. Conclusion](#8-conclusion)
 
-# 1. Introduction
 
-Explain:
+# 1. Introduction
 
 This document describes the initial backend database design for the Smart Heaven system. The purpose of this document is to present and explain the Entity Relationship Diagram (ERD) that has been created for the backend architecture. The ERD defines how infrastructure data from multiple ESP32 smart tiles will be structured and stored in the database.
 
-The goal of this design is to createdatabase structure that can be implemented in a later development phase of the backend system. The database will store infrastructure-related data such as traffic light status, bridge activity, timestamps.
+The goal of this design is to create a structured and scalable database architecture that can be implemented in a later development phase of the the Smart Heaven backend system. The database will store infrastructure-related data such as traffic light status, bridge activity, timestamps, device identifiers, and operator actions.
 
-Based on previous research, PostgreSQL was selected as the most suitable relational database management system (RDBMS) for this project. PostgreSQL supports structured data storage, reliable multi-device communication, and scalability for future expansion of the Smart Heaven infrastructure monitoring platform.
+Based on previous research, PostgreSQL was selected as the most suitable relational database management system (RDBMS) for this project. PostgreSQL supports structured data storage, reliable multi-device communication, and scalability for future expansion of the Smart Heaven infrastructure monitoring platform (Purperhart, 2026).
 
 The backend database will function as the central storage component of the system and will support communication between ESP32 devices and the monitoring dashboard. The ERD presented in this document defines the entities, attributes, and relationships required to ensure reliable storage and retrieval of infrastructure monitoring data.
+
+---
+
+## 1.1 Purpose of the Document
+
+The purpose of this document is to explain the database structure of the Smart Heaven backend system and provide insight into how infrastructure monitoring data will be stored, processed, and managed within the platform.
+
+This document also explains the relationships between entities, the applied database modelling principles, and the technical decisions made during the design process.
+
+---
+
+## 1.2 Main Research Question
+
+How can a structured and scalable relational database design support the Smart Heaven smart city monitoring platform?
+
+---
+
+## 1.3 Sub-Questions
+
+1. Which infrastructure data must be stored within the backend database?  
+2. How should entities and relationships be structured within the ERD?  
+3. How can the database design support scalability and maintainability?  
+4. How does the database design support communication between ESP32 devices and the monitoring dashboard?  
+
+---
 
 # 2. Stakeholders and System Context
 
@@ -34,20 +58,14 @@ This document is intended for the backend developers who are responsible for des
 
 The main goal of the system is to allow city operators to monitor infrastructure in real time and manually control components such as traffic lights and bridges when necessary. For this reason, all infrastructure events must be stored in the database together with timestamps and device identifiers.
 
-In the final system, a dashboard will be used by the operator to view infrastructure status and send control commands to devices in the city. The dashboard must therefore support both data visualization and manual interaction with infrastructure components. To support this functionality, the backend database must store historical infrastructure data and log all changes made by the operator.
-
-The requirements of the dashboard and the operator were used as input for designing the ERD structure presented in this document.
+In the final system, a dashboard will be used by the operator to view infrastructure status and send control commands to devices in the city. The dashboard must therefore support both data visualization and manual interaction with infrastructure components. To support this functionality, the backend database must store historical infrastructure data and log all changes made by the operator. (purperhart, 2026)
 
 
 # 3. Design Methodology
 
 The database structure was designed using relational database modelling principles to ensure that infrastructure data from multiple ESP32 devices can be stored in a structured and scalable way. An Entity Relationship Diagram (ERD) was created using attributes, and relationships within the system.
 
-During the design process, normalization techniques were applied to reduce data redundancy and improve data integrity. The database schema follows the principles of the first and second normal forms (1NF and 2NF), ensuring that each table stores only relevant information and that relationships between tables are clearly defined through primary and foreign keys.
-
 Primary keys were used to uniquely identify each record in the database, while foreign keys were implemented to create relationships between infrastructure devices, events, and control commands. This allows the system to store infrastructure updates from multiple smart tiles in a consistent and reliable structure.
-
-The database design was also created to support compatibility with a REST-based backend architecture. This ensures that the backend server can efficiently receive infrastructure status updates from ESP32 devices and provide data to the monitoring dashboard through API endpoints.
 
 These modelling methods improve the maintainability, scalability, and reliability of the backend system and follow standard practices used in professional database design.
 
@@ -65,7 +83,7 @@ The database stores control commands that are sent from the dashboard to infrast
 
 Finally, the system stores user actions to record which operator made changes to infrastructure components. This improves security and accountability within the monitoring system.
 
-Together, these data types ensure that the backend system can support reliable monitoring, control, and long-term analysis of smart city infrastructure.
+Together, these data types ensure that the backend system can support reliable monitoring, control, and long-term analysis of smart city infrastructure.(purperhart. 2026)
 
 # 5. Entity Relationship Diagram Overview
 
@@ -75,7 +93,7 @@ Together, these data types ensure that the backend system can support reliable m
 
 # 6. Entity Descriptions
 
-The Entity Relationship Diagram (ERD) represents the structure of the backend database used in the Smart Heaven infrastructure monitoring system. The diagram shows how data collected from ESP32 devices is stored and how different infrastructure components are connected within the database.
+The Entity Relationship Diagram (ERD) represents the structure of the backend database used in the Smart Heaven infrastructure monitoring system. The diagram shows how data collected from ESP32 devices is stored and how different infrastructure components are connected within the database. (What Is An Entity Relationship Diagram (ERD)?, z.d.)
 
 The central entity in the diagram is the Infrastructure table. This table stores general information about infrastructure components in the city, such as their unique identifier and location. Each infrastructure object represents a smart system element, for example a parking space, traffic light, bridge, or railway crossing.
 
@@ -83,7 +101,7 @@ The ESP32 entity represents the smart tile devices that collect and send infrast
 
 # 7. Relationships Between Entities
 
-Each of these infrastructure tables is connected to the Infrastructure entity using a foreign key relationship. This ensures that every infrastructure component belongs to one central infrastructure record while still allowing detailed subsystem-specific data to be stored separately.
+Each of these infrastructure tables is connected to the Infrastructure entity using a foreign key relationship. This ensures that every infrastructure component belongs to one central infrastructure record while still allowing detailed subsystem-specific data to be stored separately. 
 
 The relationships between ESP32 devices, infrastructure components, and events make it possible to store structured monitoring data, track historical infrastructure behaviour, and support real-time dashboard interaction for operators.
 
@@ -99,3 +117,9 @@ The relational structure of the database improves scalability because new infras
 Security and accountability are supported by storing user actions and control commands in the database. This allows operators to safely interact with infrastructure systems while maintaining a history of all changes made through the dashboard.
 
 Overall, the ERD provides a structured and maintainable foundation for the Smart Heaven backend system and supports future expansion of the smart city monitoring platform.
+
+# sources
+
+1. What is an Entity Relationship Diagram (ERD)? (z.d.). geraadpleegd: 7-5-2026 Lucidchart. https://www.lucidchart.com/pages/er-diagrams
+
+2. Purperhart, D. (2026). *Relational database selection for the Smart City Tile backend*. Retrieved May 2, 2026, from https://gitlab.fdmci.hva.nl/
