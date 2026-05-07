@@ -7,6 +7,8 @@
 - **Client:** Gerald Stap (mayor)
 - **Company:** Smart Heaven
 - **Keywords:** Raspberry Pi, Docker, NestJS
+- **Client:** Gerald Stap (mayor)
+- **Company:** Smart Heaven
 
 # Table of contents
 

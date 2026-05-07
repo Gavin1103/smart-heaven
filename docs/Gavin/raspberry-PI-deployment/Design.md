@@ -6,6 +6,8 @@
 - **Version:** 1.0
 - **Target audience:** Backend and embedded engineers
 - **Keywords:** ERD, Database design, Smart City, IoT, NestJS
+- **Client:** Gerald Stap (mayor)
+- **Company:** Smart Heaven
 
 # Table of contents
 

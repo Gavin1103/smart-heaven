@@ -60,7 +60,7 @@ device must be uniquely identified using a `deviceCode`, which corresponds to th
 
 ```json
 {
-  "deviceCode": "TL 01-04",
+  "deviceId": "43",
   "state": "GREEN",
   "statusMessage": "Traffic flowing normally",
   "data": {
@@ -79,7 +79,7 @@ This payload maps directly to the DEVICE_STATE entity in the database:
 
 ```json
 {
-  "deviceCode": "RB 02-01",
+  "deviceId": "44",
   "level": "WARNING",
   "eventType": "SENSOR_TIMEOUT",
   "message": "Ultrasonic sensor did not respond",
@@ -184,7 +184,7 @@ first-class concern in a smart city deployment.
 
 ## Authentication options
 
-According to Userfront and Zuplo, API keys are a simpler and more lightweight authentication method for
+According to Kumar (2026), API keys are a simpler and more lightweight authentication method for
 machine-to-machine communication, while JWT tokens are more suitable for scalable systems that require identity
 validation, token expiration, and granular access control.
 
@@ -258,4 +258,4 @@ smart city platform.
   from https://www.pusr.com/blog/The-Practical-Application-Value-of-Heartbeat-Packet-Function-in-4g-industrial-router
 - Kumar, K. V. D. (2026, March 6). OAuth vs JWT vs API Keys: Which Authentication Should You Use? DEV
   Community. Retrieved May 6,
-  2026, https://dev.to/kancherla_venkatadileep/oauth-vs-jwt-vs-api-keys-which-authentication-should-you-use-e46?utm_source=chatgpt.com
+  2026, https://dev.to/kancherla_venkatadileep/oauth-vs-jwt-vs-api-keys-which-authentication-should-you-use-e46
