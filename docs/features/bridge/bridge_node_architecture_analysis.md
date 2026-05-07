@@ -2,8 +2,8 @@
 
 **Author:** Rocco Reus – Embedded & Robotics Engineer  
 **Date:** April 22, 2026  
-**Version:** 1.5
-**Classification:** Internal
+**Version:** 1.5 <br>
+**Classification:** Internal <br>
 **Company**: Smart Heaven B.V.
 
 ---
