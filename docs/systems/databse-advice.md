@@ -328,7 +328,7 @@ SQLite is not recommended for concurrent infrastructure monitoring systems becau
 
 # 5. Cost–Benefit Analysis
 
-The following comparison evaluates operational and implementation factors for each database system.
+The following comparison evaluates operational and implementation factors for each database system.(purperhart, 2026)
 
 | Database System | License Costs | Hardware Costs | Maintenance Costs | Scalability | Educational Suitability |
 |---|---|---|---|---|---|
@@ -374,12 +374,6 @@ It is recommended to implement PostgreSQL as the backend database system for the
 
 The database should communicate with ESP32 devices through a secure API connection and store infrastructure data using structured relational tables.
 
-The backend architecture should include:
-
-- device identifiers  
-- timestamps  
-- infrastructure status updates  
-- experiment-based measurement sessions  
 
 #### Follow-Up Steps
 
@@ -387,12 +381,7 @@ To continue development of the Smart City Tile backend infrastructure, the follo
 
 1. Set up a PostgreSQL development server environment.  
 2. Design relational database schemas for infrastructure data.  
-3. Develop secure API communication between ESP32 devices and the backend system.  
-4. Implement authentication and authorization for dashboard users.  
-5. Perform scalability and load testing with multiple ESP32 devices.  
-6. Integrate dashboard monitoring and analytics functionality.  
 
-PostgreSQL provides a future-proof solution capable of supporting additional smart infrastructure components and future analytics integrations.
 
 ---
 
