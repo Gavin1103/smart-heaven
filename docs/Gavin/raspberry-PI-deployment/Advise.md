@@ -162,7 +162,7 @@ during temporary connection failures.
 
 ## Rate limiting awareness
 
-In environments with many devices communicating simultaneously, the backend may apply rate limiting. Devices should
+In environments with many devices communicating simultaneously, the backend May apply rate limiting. Devices should
 handle HTTP `429 Too Many Requests` responses by respecting the `Retry-After` header value if provided, or by applying
 an additional backoff delay.
 
@@ -197,18 +197,31 @@ first-class concern in a smart city deployment.
 
 ## Authentication options
 
-The following approaches are recommended, in order of preference:
+According to Userfront and Zuplo, API keys are a simpler and more lightweight authentication method for
+machine-to-machine communication, while JWT tokens are more suitable for scalable systems that require identity
+validation, token expiration, and granular access control.
 
-- **Bearer token (JWT)** – suitable for authenticated communication with token expiry and identity validation
-- **API key per device** – simple and effective for device-level access control
+The following authentication approaches are recommended:
 
-Example request with a Bearer token:
+- **Bearer token (JWT)** – suitable for user-facing applications such as dashboards or web interfaces, where token
+  expiry, identity validation, and role-based access control are required
+- **API key per device** – recommended for embedded devices because it is lightweight, straightforward to implement, and
+  easier to manage on microcontrollers such as the ESP32
+
+Example requests using a Bearer token and an API key:
 
 ```http
 POST /device-state HTTP/1.1
 Host: api.smartcity.local
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+```http
+POST /device-state HTTP/1.1
+Host: api.smartcity.local
+Content-Type: application/json
+x-api-key: device-secret-key
 ```
 
 ## HTTPS required
@@ -247,12 +260,14 @@ smart city platform.
 # 9. References
 
 - ESP HTTP Client - ESP32 - — ESP-IDF Programming Guide v6.0.1 documentation. (
-  n.d.). Retrieved may 2, 2026,
+  n.d.). Retrieved May 2, 2026,
   from https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/protocols/esp_http_client.html
-- What is JSON? | Oracle. (n.d.). Retrieved may 7, 2026, from https://www.oracle.com/database/what-is-json/
+- What is JSON? | Oracle. (n.d.). Retrieved May 7, 2026, from https://www.oracle.com/database/what-is-json/
 - Gupta, A. (2024, May 3). JavaScript Secrets: How to implement retry logic like a Pro. DEV
-  Community. Retrieved may 5, 2026,
+  Community. Retrieved May 5, 2026,
   from https://dev.to/officialanurag/javascript-secrets-how-to-implement-retry-logic-like-a-pro-g57
 - The Practical Application Value of Heartbeat Packet Function in 4g industrial router. (
-  n.d.). Retrieved may 6, 2026,
+  n.d.). Retrieved May 6, 2026,
   from https://www.pusr.com/blog/The-Practical-Application-Value-of-Heartbeat-Packet-Function-in-4g-industrial-router
+- Kumar, K. V. D. (2026, March 6). OAuth vs JWT vs API Keys: Which Authentication Should You Use? DEV
+  Community. Retrieved May 6, 2026, https://dev.to/kancherla_venkatadileep/oauth-vs-jwt-vs-api-keys-which-authentication-should-you-use-e46?utm_source=chatgpt.com
