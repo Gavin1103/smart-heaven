@@ -32,34 +32,21 @@ maintainable, and reliable way.
 
 # 2. Communication with the API
 
-The backend system is built around a REST-based NestJS API. Embedded devices should therefore communicate with the
-backend using HTTP requests. According to Espressif Systems documentation, HTTP is widely supported on microcontrollers
-such as the ESP32 and is relatively simple to implement.
+The backend system is built around a REST-based NestJS API. Embedded devices should therefore communicate with the backend using HTTP requests. According to Espressif Systems documentation, HTTP is widely supported on microcontrollers such as the ESP32 and is relatively simple to implement.
 
 Example endpoints:
 
-```
+```text
 POST /device-state
 POST /logs
 POST /heartbeat
 ```
 
 All data should be sent in JSON format. JSON is lightweight, readable, and easy to process within a NestJS backend
-application. (What Is JSON? | Oracle, n.d.)
+application (What Is JSON? | Oracle, n.d.).
 
-## Authentication header
-
-Every request must include an authentication header. The recommended approach is to use a Bearer token:
-
-```
-Authorization: Bearer <device-token>
-```
-
-Alternatively, an API key header can be used:
-
-```
-x-api-key: <device-api-key>
-```
+Requests sent to the API should include authentication headers. The recommended authentication approaches are discussed
+further in the Security considerations chapter.
 
 Although alternatives such as MQTT exist for IoT communication, this project uses an HTTP REST-based architecture
 because the backend system is built around a NestJS API.
@@ -270,4 +257,5 @@ smart city platform.
   n.d.). Retrieved May 6, 2026,
   from https://www.pusr.com/blog/The-Practical-Application-Value-of-Heartbeat-Packet-Function-in-4g-industrial-router
 - Kumar, K. V. D. (2026, March 6). OAuth vs JWT vs API Keys: Which Authentication Should You Use? DEV
-  Community. Retrieved May 6, 2026, https://dev.to/kancherla_venkatadileep/oauth-vs-jwt-vs-api-keys-which-authentication-should-you-use-e46?utm_source=chatgpt.com
+  Community. Retrieved May 6,
+  2026, https://dev.to/kancherla_venkatadileep/oauth-vs-jwt-vs-api-keys-which-authentication-should-you-use-e46?utm_source=chatgpt.com
