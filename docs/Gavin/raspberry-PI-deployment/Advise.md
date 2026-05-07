@@ -1,63 +1,261 @@
-# Raspberry PI deployment - Advise
+# Raspberry PI Deployment - Advise
 
-## Introduction
+- **Written by:** Gavin Tjin, software engineer
+- **Date:** 22-04-2026
+- **Classifications:** Public
+- **Version:** 1.1
+- **Target audience:** Embedded engineers
+- **Keywords:** API, JSON, HTTP, Security, IoT, ESP32
 
-Based on the analysis, multiple options exist for deploying a backend API for a Smart City system. The main decision is
-whether to deploy the API on cloud infrastructure or on local edge hardware such as a Raspberry Pi.
+# Table of contents
 
-This advice evaluates both approaches and determines which solution is most suitable for this project.
+1. Introduction
+2. Communication with the API
+3. Data structure and JSON payloads
+4. Logging and device states
+5. Reliability and retry handling
+6. Heartbeat/status updates
+7. Security considerations
+8. Conclusion
+9. References
 
-## Cloud vs Edge deployment
+# 1. Introduction
 
-A cloud-based deployment offers high performance, scalability, and reliability. Cloud platforms are designed to handle
-large amounts of traffic and provide built-in tools for monitoring, scaling, and security.
+Based on the results of the analysis, a Raspberry Pi can be used as an edge device to host a NestJS API. This means that
+embedded systems, such as ESP32-based devices, need a reliable and structured way to communicate with this API.
 
-However, cloud systems depend on a stable internet connection. In Smart City applications where real-time responses are
-required, this can introduce latency and potential downtime if the connection is lost.
+This report provides design recommendations for embedded engineers on how data should be sent to the API, based on the
+system design and database structure shown in the ERD.
 
-In contrast, deploying the API on a Raspberry Pi enables edge computing. The system runs locally within the network,
-which reduces latency and removes dependency on external infrastructure.
+The goal of these recommendations is to ensure that hardware devices can communicate with the backend in a consistent,
+maintainable, and reliable way.
 
-## Recommended solution
+# 2. Communication with the API
 
-For this project, it is recommended to deploy the API on a Raspberry Pi.
+The backend system is built around a REST-based NestJS API. Embedded devices should therefore communicate with the backend using HTTP requests. According to Espressif Systems documentation, HTTP is widely supported on microcontrollers such as the ESP32 and is relatively simple to implement.
 
-The main reasons for this decision are:
+Example endpoints:
 
-- The system must operate locally and independently from the cloud
-- Real-time response is important for Smart City use cases
-- The scale of the system is relatively small
-- The Raspberry Pi provides sufficient performance for a prototype
+```text
+POST /device-state
+POST /logs
+POST /heartbeat
+```
 
-This makes the Raspberry Pi a suitable solution for running the API as an edge device.
+All data should be sent in JSON format. JSON is lightweight, readable, and easy to process within a NestJS backend
+application (What Is JSON? | Oracle, n.d.).
 
-## Use of Docker
+Requests sent to the API should include authentication headers. The recommended authentication approaches are discussed
+further in the Security considerations chapter.
 
-It is recommended to use Docker for deploying the API on the Raspberry Pi.
+Although alternatives such as MQTT exist for IoT communication, this project uses an HTTP REST-based architecture
+because the backend system is built around a NestJS API.
 
-Docker provides several benefits:
+# 3. Data structure and JSON payloads
 
-- Consistent environment between development and deployment
-- Easy setup and reproducibility
-- Isolation of dependencies
+Data sent by embedded devices should directly map to the backend data model to ensure consistency and simplicity. Each
+device must be uniquely identified using a `deviceCode`, which corresponds to the DEVICE entity in the database.
 
-This ensures that the API can be deployed reliably and reduces configuration issues.
+## Device state payload
 
-## Limitations and considerations
+```json
+{
+  "deviceCode": "TL 01-04",
+  "state": "GREEN",
+  "statusMessage": "Traffic flowing normally",
+  "data": {
+    "duration": 30
+  }
+}
+```
 
-Although the Raspberry Pi is suitable for this project, there are some limitations:
+This payload maps directly to the DEVICE_STATE entity in the database:
 
-- Limited processing power compared to cloud servers
-- Not suitable for high traffic or large-scale systems
-- Requires ARM-compatible software and Docker images
+- `DEVICE_STATE.state`
+- `DEVICE_STATE.status_message`
+- `DEVICE_STATE.data`
 
-Because of these limitations, the Raspberry Pi should mainly be used for small-scale or prototype systems.
+## Log message payload
 
-## Final advice
+```json
+{
+  "deviceCode": "RB 02-01",
+  "level": "WARNING",
+  "eventType": "SENSOR_TIMEOUT",
+  "message": "Ultrasonic sensor did not respond",
+  "payload": {
+    "sensor": "HC-SR04"
+  }
+}
+```
 
-In conclusion, deploying the API on a Raspberry Pi is the most suitable approach for this project.
+This payload maps directly to the LOG entity in the database:
 
-It supports edge computing, reduces latency, and allows the system to operate independently from cloud infrastructure.
+- `LOG.level`
+- `LOG.event_type`
+- `LOG.message`
+- `LOG.payload`
 
-Combined with Docker, this approach provides a practical and efficient solution for developing a Smart City system on a
-small scale.
+Using structured payloads ensures that devices communicate consistently with the backend system.
+
+# 4. Logging and device states
+
+Embedded devices should separate device states from logs. A device state represents the current state of the device,
+such as:
+
+- `GREEN`
+- `RED`
+- `OPEN`
+- `CLOSED`
+- `ACTIVE`
+- `INACTIVE`
+
+Logs should only be used for events, warnings, and errors. Examples:
+
+- Sensor failures
+- Unexpected behavior
+- Connection issues
+- Startup events
+
+This separation keeps the system organised and improves maintainability within the backend.
+
+# 5. Reliability and retry handling
+
+Because the system operates in a smart city environment, reliability is important. Embedded devices should implement:
+
+- Retry mechanisms when a request fails
+- Request timeouts (recommended: 5 seconds)
+- Basic error handling for HTTP error codes (4xx / 5xx)
+
+## Exponential backoff
+
+There are several retry strategies available, such as fixed delay, linear backoff, and immediate retry. For this system,
+exponential backoff is recommended. The main advantage over alternatives is that it doubles the wait time after each
+failed attempt, which significantly reduces the risk of overloading the backend during an outage. Fixed delay and
+immediate retry strategies do not offer this protection, as they keep sending requests at a constant rate even when the
+server is struggling to recover (Gupta, 2024).
+
+When a request fails, devices should therefore not immediately retry. Instead, use exponential backoff:
+
+```
+Attempt 1: retry after 1 second
+Attempt 2: retry after 2 seconds
+Attempt 3: retry after 4 seconds
+Max attempts: After the maximum number of retry attempts, the device should queue the data locally until the connection is restored.
+```
+
+It is also recommended to store important data temporarily in memory until the request succeeds. This prevents data loss
+during temporary connection failures.
+
+## Rate limiting awareness
+
+In environments with many devices communicating simultaneously, the backend May apply rate limiting. Devices should
+handle HTTP `429 Too Many Requests` responses by respecting the `Retry-After` header value if provided, or by applying
+an additional backoff delay.
+
+# 6. Heartbeat/status updates
+
+In IoT environments, devices can unexpectedly disconnect due to network fluctuations or hardware failures. Without a
+heartbeat mechanism, the backend has no way of knowing whether a device is still operational. By periodically sending a
+status signal, the backend can detect offline or malfunctioning devices in time and trigger the appropriate
+response (The Practical Application Value of Heartbeat Packet Function in 4g Industrial Router, n.d.).
+
+Devices should therefore periodically send a heartbeat request to indicate that they are still online:
+
+```json
+{
+  "deviceCode": "PS 01-02",
+  "status": "ONLINE"
+}
+```
+
+This allows the backend to update:
+
+- `DEVICE.status`
+- `DEVICE.last_seen_at`
+
+Heartbeat requests help the backend detect offline or malfunctioning devices. It is recommended to send a heartbeat
+every 30–60 seconds.
+
+# 7. Security considerations
+
+To prevent unauthorised access, embedded devices must authenticate when communicating with the API. Security is a
+first-class concern in a smart city deployment.
+
+## Authentication options
+
+According to Userfront and Zuplo, API keys are a simpler and more lightweight authentication method for
+machine-to-machine communication, while JWT tokens are more suitable for scalable systems that require identity
+validation, token expiration, and granular access control.
+
+The following authentication approaches are recommended:
+
+- **Bearer token (JWT)** – suitable for user-facing applications such as dashboards or web interfaces, where token
+  expiry, identity validation, and role-based access control are required
+- **API key per device** – recommended for embedded devices because it is lightweight, straightforward to implement, and
+  easier to manage on microcontrollers such as the ESP32
+
+Example requests using a Bearer token and an API key:
+
+```http
+POST /device-state HTTP/1.1
+Host: api.smartcity.local
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+```http
+POST /device-state HTTP/1.1
+Host: api.smartcity.local
+Content-Type: application/json
+x-api-key: device-secret-key
+```
+
+## HTTPS required
+
+All communication between embedded devices and the API must use HTTPS. Plain HTTP must not be used in production, as
+credentials and payload data would be transmitted in plaintext and could be intercepted.
+
+## Backend validation
+
+The backend should validate all incoming requests:
+
+- Reject requests with missing or invalid authentication tokens
+- Validate `deviceCode` against a known device registry
+- Sanitize and validate all incoming JSON fields
+
+## API key management
+
+Sensitive information such as API keys and tokens must not be hardcoded in publicly accessible repositories. Use
+environment variables or a secrets manager and rotate keys periodically.
+
+# 8. Conclusion
+
+Embedded devices can reliably communicate with the NestJS API on a Raspberry Pi by using HTTP-based communication with
+structured JSON payloads.
+
+By following consistent payload structures, separating logs from device states, implementing retry handling with
+exponential backoff, and using heartbeat updates, the system becomes easier to maintain and more reliable.
+
+Security must be enforced from the start: all endpoints should require authentication via Bearer token or API key, and
+HTTPS must be used in production. Rate-limiting awareness and backend validation further strengthen the system against
+misuse.
+
+These recommendations ensure that data from hardware devices can be processed efficiently and consistently within the
+smart city platform.
+
+# 9. References
+
+- ESP HTTP Client - ESP32 - — ESP-IDF Programming Guide v6.0.1 documentation. (
+  n.d.). Retrieved May 2, 2026,
+  from https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/protocols/esp_http_client.html
+- What is JSON? | Oracle. (n.d.). Retrieved May 7, 2026, from https://www.oracle.com/database/what-is-json/
+- Gupta, A. (2024, May 3). JavaScript Secrets: How to implement retry logic like a Pro. DEV
+  Community. Retrieved May 5, 2026,
+  from https://dev.to/officialanurag/javascript-secrets-how-to-implement-retry-logic-like-a-pro-g57
+- The Practical Application Value of Heartbeat Packet Function in 4g industrial router. (
+  n.d.). Retrieved May 6, 2026,
+  from https://www.pusr.com/blog/The-Practical-Application-Value-of-Heartbeat-Packet-Function-in-4g-industrial-router
+- Kumar, K. V. D. (2026, March 6). OAuth vs JWT vs API Keys: Which Authentication Should You Use? DEV
+  Community. Retrieved May 6,
+  2026, https://dev.to/kancherla_venkatadileep/oauth-vs-jwt-vs-api-keys-which-authentication-should-you-use-e46?utm_source=chatgpt.com

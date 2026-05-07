@@ -1,337 +1,315 @@
-# Smart Heaven Backend – Database Implementation Documentation
+# Smart City Backend – Database Implementation Documentation (Prisma + TypeScript)
 
+**Made by:** Denzel Purperhart  
+**Date:** April 2026  
+**Subject:** Database implementation document for the Smart City ParkingSpot backend
 <!-- TOC -->
 
-* [Smart Heaven Backend – Database Implementation Documentation](#smart-heaven-backend--database-implementation-documentation)
-
+* [Smart City Backend – Database Implementation Documentation (Prisma + TypeScript)](#smart-city-backend--database-implementation-documentation-prisma--typescript)
   * [1. Introduction](#1-introduction)
   * [2. Purpose of the Implementation](#2-purpose-of-the-implementation)
   * [3. Technologies Used](#3-technologies-used)
-  * [4. Database Design](#4-database-design)
-  * [5. Docker Database Setup](#5-docker-database-setup)
-  * [6. Connection with pgAdmin](#6-connection-with-pgadmin)
-  * [7. Node.js Backend Connection](#7-nodejs-backend-connection)
-
-    * [7.1 Explanation of the server.js Backend Implementation](#71-explanation-of-the-serverjs-backend-implementation)
-    * [7.2 Importing Required Libraries](#72-importing-required-libraries)
-    * [7.3 Creating the Overview Data Endpoint](#73-creating-the-overview-data-endpoint)
-    * [7.4 Starting the Server](#74-starting-the-server)
-  * [8. API Endpoints](#8-api-endpoints)
-  * [9. Frontend Connection](#9-frontend-connection)
-  * [10. Problems and Solutions During Implementation](#10-problems-and-solutions-during-implementation)
-  * [11. Implementation Results](#11-implementation-results)
-  * [12. Possible Future Extensions](#12-possible-future-extensions)
-  * [13. Sources](#13-sources)
-
----
+  * [4. Database Design with Prisma](#4-database-design-with-prisma)
+  * [5. Prisma Schema Structure](#5-prisma-schema-structure)
+  * [6. Database Connection Configuration](#6-database-connection-configuration)
+  * [7. Running Prisma Migrations](#7-running-prisma-migrations)
+  * [8. Backend Integration with Prisma Client (NestJS)](#8-backend-integration-with-prisma-client-nestjs)
+  * [9. Backend Module Structure – Parking Module Implementation](#9-backend-module-structure--parking-module-implementation)
+  * [10. Problems During Implementation and Conclusion](#10-problems-during-implementation-and-conclusion)
 
 # 1. Introduction
 
-This document describes the implementation of the backend database infrastructure for the **Smart Heaven project**. The goal of this implementation was to set up a scalable PostgreSQL database capable of registering and managing infrastructure components within a smart city environment through a backend API.
+This document describes the implementation of the backend database infrastructure for the Smart City ParkingSpot system using PostgreSQL and Prisma ORM within a TypeScript-based NestJS backend environment.
 
-Within this project, multiple smart infrastructure systems are supported, including:
+The database supports storage and retrieval of infrastructure data related to:
 
-* smart parking system
-* smart traffic light system
-* smart bridge system
-* railway crossing system
+- parking occupancy measurements
+- public transport arrival schedules
+- device monitoring information
+- location-based infrastructure metadata
 
-The database runs inside a Docker container to ensure a reproducible and portable development environment. Additionally, a simple Node.js API was developed to retrieve data from the database and make it available to a frontend dashboard.
+Prisma ORM is used as the database abstraction layer to ensure type-safe queries and structured schema migrations.
 
 ---
 
 # 2. Purpose of the Implementation
 
-The purpose of this implementation was to:
+The purpose of this implementation was to create a structured and maintainable relational database architecture that integrates with the Smart City backend API.
 
-* set up a PostgreSQL database in Docker
-* implement an ERD structure
-* create database tables
-* connect the Node.js backend to PostgreSQL
-* retrieve data from the database
-* display data on a simple frontend page
-* test database connectivity through API routes
+This included defining Prisma models, configuring PostgreSQL connections, generating migrations, and exposing infrastructure datasets through REST endpoints implemented inside the NestJS backend.
 
-These steps form the foundation for further expansion toward a complete smart city dashboard.
+The resulting architecture supports scalable smart city infrastructure monitoring.
 
 ---
 
 # 3. Technologies Used
 
-The following technologies were used in this implementation:
+The following technologies were used:
 
-| Technology | Purpose                       |
-| ---------- | ----------------------------- |
-| PostgreSQL | relational database           |
-| Docker     | database containerization     |
-| pgAdmin    | database management interface |
-| Node.js    | backend API                   |
-| Express.js | REST routing                  |
-| HTML       | simple frontend visualization |
-
----
-
-# 4. Database Design
-
-The database was designed according to relational modeling principles using:
-
-* primary keys (PK)
-* foreign keys (FK)
-* normalization
-* crow’s foot ERD notation
-
-The structure supports logging and monitoring of infrastructure components within the smart city environment.
-
-The following tables were implemented:
-
-* device
-* infrastructure
-* traffic_light
-* bridge
-* railway_crossing
-* parking_spot
-* event
-* users
-* control_command
-
-Together, these tables form the core of the smart city backend system.
+| Technology | Purpose |
+|-----------|---------|
+| PostgreSQL | relational database |
+| Prisma ORM | schema modelling and queries |
+| Prisma Migrate | database version control |
+| TypeScript | backend development language |
+| NestJS | backend API framework |
+| Docker | containerized database environment |
+| Angular frontend | infrastructure dashboard interface |
 
 ---
 
-# 5. Docker Database Setup
+# 4. Database Design with Prisma
 
-The PostgreSQL database runs inside a Docker container so that:
+Each model represents a relational PostgreSQL table. Prisma automatically translates these models into SQL migrations and keeps the schema synchronized with the database.
 
-* local installation is not required
-* configuration remains reproducible
-* deployment becomes easier
-* multiple developers can use the same environment
+The current schema includes:
 
-The container was started with:
+- Location
+- Device
+- ParkingSpot
+- ParkingLog
+- BusSchedule
+- BusLog
 
-```
-docker run --name pg-tutorial \
--e POSTGRES_PASSWORD=denzel \
--p 5432:5432 \
--d postgres
-```
-
-PostgreSQL is then available at:
-
-```
-localhost:5432
-```
+This modular structure supports extensibility for future smart city datasets.
 
 ---
 
-# 6. Connection with pgAdmin
+# 5. Prisma Schema Structure
 
-Within this project, pgAdmin was used as a graphical management interface for the PostgreSQL database running inside Docker. This interface allowed tables to be inspected, queries to be executed, and test data to be inserted without using the terminal.
+Example Prisma model:
 
-The database connection used the following settings:
+``` ts
+model ParkingSpot {
+  id        Int      @id @default(autoincrement())
+  occupied  Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  locationId Int
+  deviceId   Int
+} 
+```
+After running migrations, this model becomes a PostgreSQL table automatically.
+
+Prisma ensures schema consistency across development environments.
+
+# 6. Database Connection Configuration
+
+Database connectivity is configured using the .env file:
 
 ```
-host: localhost
-port: 5432
-user: postgres
-password: denzel
-database: smartheaven
+DATABASE_URL="postgresql://user:password@localhost:5433/smartcity"
 ```
 
-Using this configuration, pgAdmin successfully connected to the PostgreSQL instance running inside Docker. Tables could then be created and modified, and test data could be inserted to verify backend functionality. SQL queries were also executed to confirm that the database structure matched the previously designed ERD model.
+This connection string is used by Prisma Client inside the NestJS backend.
+
+Using environment variables improves portability and security.
+
+# 7. Running Prisma Migrations
+
+Database tables are created using Prisma migration commands:
+```
+npx prisma migrate dev --name init
+```
+
+This command:
+
+- generates migration files
+- applies schema changes
+- updates Prisma Client automatically
+
+After execution, PostgreSQL matches the schema definition exactly.
+
+# 8 Backend Integration with Prisma Client (NestJS)
+
+The backend communicates with the database using Prisma Client inside NestJS services.
+
+Example Prisma service:
+```
+import { PrismaClient } from '@prisma/client';
+
+export const prisma = new PrismaClient();
+``` 
+Example query:
+```
+const parkingSpots = await prisma.parkingSpot.findMany();
+```
+This replaces raw SQL queries and ensures type-safe database interaction inside the backend architecture.
+
+# 9. Backend Module Structure – Parking Module Implementation
+
+Within the Smart City backend architecture, the parking functionality is implemented as a dedicated NestJS module. This module is responsible for handling parking occupancy data received from sensors and exposing this information through REST API endpoints.
+
+The module follows a layered architecture consisting of:
+
+- controller layer
+- service layer
+- repository layer
+- DTO definitions
+
+This structure improves maintainability, scalability, and separation of responsibilities within the backend system.
 
 ---
 
-# 7. Node.js Backend Connection
+# 9. Backend Module Implementation – Parking Module (NestJS + Prisma)
 
-The backend of the system was implemented using Node.js with the Express framework. Communication with PostgreSQL was handled using the **pg** library, which allows SQL queries to be executed from the server.
+This chapter explains how the Parking module is implemented inside the Smart City backend architecture. The module is responsible for receiving parking occupancy updates from ESP32 devices and exposing parking availability information through REST API endpoints.
 
-The database connection was created using a connection pool:
-
-```
-const { Pool } = require("pg");
-
-const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "smartheaven",
-  password: "denzel",
-  port: 5432,
-});
-```
-
-This configuration connects the backend server to the Docker PostgreSQL database.
+The backend follows a layered architecture consisting of a controller layer, service layer, repository layer, and DTO validation layer. This structure improves maintainability, scalability, and separation of responsibilities between components.
 
 ---
 
-## 7.1 Explanation of the server.js Backend Implementation
+## 9.1 Module Architecture Overview
 
-The backend server connects the PostgreSQL database to the frontend interface. It provides API routes that allow the dashboard to retrieve infrastructure data from the database.
+The Parking module is implemented using the NestJS modular architecture pattern:
 
----
 
-## 7.2 Importing Required Libraries
-
-Several libraries are imported at the beginning of the backend file:
-
-```
-express
-cors
-path
-pg
-```
-
-These libraries enable server creation, cross-origin communication, file handling, and database connectivity.
-
-Middleware is then configured to:
-
-* accept JSON requests
-* allow frontend-backend communication
-* serve static HTML files
-
-This setup allows the browser to automatically load `index.html` when visiting the server.
+Each layer has a specific responsibility within the system.
 
 ---
 
-## 7.3 Creating the Overview Data Endpoint
+## 9.2 parking.controller.ts
 
-An endpoint retrieves all rows from the device table:
+The controller handles incoming HTTP requests from the dashboard frontend or embedded devices. It defines API routes and forwards requests to the service layer.
 
+Example controller implementation:
+
+```ts
+import { Controller, Get, Patch, Param, Body } from '@nestjs/common';
+import { ParkingService } from './parking.service';
+import { UpdateParkingDto } from './dto/update-parking.dto';
+
+@Controller('parking-spots')
+export class ParkingController {
+  constructor(private readonly parkingService: ParkingService) {}
+
+  @Get()
+  findAll() {
+    return this.parkingService.getAllParkingSpots();
+  }
+
+  @Patch(':id')
+  updateStatus(
+    @Param('id') id: number,
+    @Body() updateParkingDto: UpdateParkingDto,
+  ) {
+    return this.parkingService.updateParkingSpotStatus(
+      id,
+      updateParkingDto,
+    );
+  }
+}
+
+The controller ensures structured communication between frontend requests and backend logic.
 ```
-GET /overview-data
+# 9.3 parking.service.ts
+
+The service layer contains the business logic of the Parking module. It processes incoming data and coordinates database operations through the repository layer.
+
+```ts
+import { Injectable } from '@nestjs/common';
+import { ParkingRepository } from './parking.repository';
+import { UpdateParkingDto } from './dto/update-parking.dto';
+
+@Injectable()
+export class ParkingService {
+  constructor(
+    private readonly parkingRepository: ParkingRepository,
+  ) {}
+
+  getAllParkingSpots() {
+    return this.parkingRepository.findAll();
+  }
+
+  updateParkingSpotStatus(
+    id: number,
+    updateParkingDto: UpdateParkingDto,
+  ) {
+    return this.parkingRepository.updateStatus(
+      id,
+      updateParkingDto.occupied,
+    );
+  }
+}
+```
+# 9.4 parking.repository.ts
+
+The repository layer communicates directly with the database through Prisma Client. This abstraction improves code readability and separates database queries from business logic.
+
+```ts
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+@Injectable()
+export class ParkingRepository {
+  constructor(private prisma: PrismaService) {}
+
+  findAll() {
+    return this.prisma.parkingSpot.findMany();
+  }
+
+  updateStatus(id: number, occupied: boolean) {
+    return this.prisma.parkingSpot.update({
+      where: { id },
+      data: { occupied },
+    });
+  }
+}
+```
+# 9.5 DTO Validation – update-parking.dto.ts
+
+DTO files define the structure of incoming request data and ensure type safety within the backend system.
+
+Example DTO:
+```ts 
+import { IsBoolean } from 'class-validator';
+
+export class UpdateParkingDto {
+  @IsBoolean()
+  occupied: boolean;
+}
 ```
 
-This endpoint executes a query on the database and returns the result as JSON so it can be displayed on the frontend page.
+# 9.6 parking.module.ts
 
----
+The module file registers all Parking components inside the NestJS dependency injection system.
 
-## 7.4 Starting the Server
+```ts
+import { Module } from '@nestjs/common';
+import { ParkingController } from './parking.controller';
+import { ParkingService } from './parking.service';
+import { ParkingRepository } from './parking.repository';
+import { PrismaService } from '../prisma/prisma.service';
 
-The backend server runs on port 3000:
-
+@Module({
+  controllers: [ParkingController],
+  providers: [
+    ParkingService,
+    ParkingRepository,
+    PrismaService,
+  ],
+})
+export class ParkingModule {}
 ```
-http://localhost:3000
-```
+This modular structure keeps the Parking functionality isolated from other infrastructure modules such as BusSchedule or Device monitoring.
 
-After starting the server, the frontend becomes accessible and API routes are available.
+# 10. Problems During Implementation and Conclusion
 
----
+During the implementation of the Smart City ParkingSpot backend database several technical issues occurred related to Prisma configuration, PostgreSQL connectivity, and Docker container networking. Resolving these issues improved stability and ensured that the backend system functioned correctly within the NestJS TypeScript environment.
 
-# 8. API Endpoints
-
-Several API endpoints were implemented to test database connectivity and provide data to the frontend.
-
-The main endpoint:
-
-```
-/overview-data
-```
-
-executes:
-
-```
-SELECT * FROM public.device;
-```
-
-The results are returned as JSON and displayed in the dashboard.
-
----
-
-# 9. Frontend Connection
-
-A simple HTML frontend was created to test the backend functionality. It consists of two pages:
-
-* index.html (start page)
-* overview.html (database overview page)
-
-The overview page retrieves data from the backend using a fetch request to:
-
-```
-/overview-data
-```
-
-and displays it in the browser.
-
----
-
-# 10. Problems and Solutions During Implementation
-
-Several technical issues occurred during implementation.
-
-One issue was that Node.js initially connected to a different PostgreSQL instance than pgAdmin. This was resolved by verifying the active database using:
-
-```
-SELECT current_database();
-```
-
-Another issue occurred because Docker container IP addresses change dynamically. Initially, connections were attempted using internal container IP addresses such as:
-
-```
-172.17.x.x
-```
-
-This caused unstable connections. The solution was to always connect using:
-
-```
-localhost
-```
-
-A third issue occurred when Docker did not automatically restart after rebooting the computer. The database temporarily became unavailable. This was resolved using:
-
-```
-docker start pg-tutorial
-```
-
-A fourth issue occurred when the frontend received HTML instead of JSON. This was caused by calling the wrong endpoint. Updating the fetch request to:
-
-```
-/overview-data
-```
-
-resolved the problem.
-
----
-
-# 11. Implementation Results
-
-After completing the implementation, the system functions as intended. The PostgreSQL database runs inside Docker and can be managed using pgAdmin. The Node.js backend successfully connects to the database and provides data through REST endpoints. This data can then be retrieved and displayed on the frontend.
-
-This provides a solid foundation for further development of the Smart Heaven backend system.
-
----
-
-# 12. Possible Future Extensions
-
-In a future development phase, the system can be extended with additional functionality such as:
-
-* operator authentication
-* infrastructure event logging
-* real-time status updates
-* advanced dashboard visualizations
-* automatic device monitoring
-* REST-based control commands
-
-These extensions will support further development toward a complete smart city management platform.
-
----
+One of the first problems occurred when Prisma could not connect to the PostgreSQL database because the `DATABASE_URL` environment variable was missing or incorrectly configured. This caused runtime errors indicating that the database connection string could not be read. The issue was resolved by correctly defining the database connection inside the `.env` 
 
 
-# 13. Sources
+Another issue appeared when the backend attempted to connect using SSL while the locally running PostgreSQL Docker container did not support SSL connections. This resulted in the error message stating that the server does not support SSL connections. The solution was to disable SSL for the local development database configuration and connect directly through the exposed Docker port.
 
-1. PostgreSQL Documentation
-   https://www.postgresql.org/docs/
+A third issue occurred when the backend attempted to connect to the database using the container hostname instead of `localhost`. Because Docker hostnames are only accessible inside the container network, the connection failed. Updating the connection string to use `localhost:5433` resolved the issue and allowed Prisma to connect successfully from the local development environment.
 
-2. Node-postgres Documentation
-   https://node-postgres.com/
+An additional problem occurred during migration execution when SQL statements were accidentally inserted into the Prisma schema file. Prisma schema files only support Prisma model syntax and cannot contain raw SQL commands such as `CREATE TABLE`. After removing the SQL statements and rewriting the schema using Prisma models, migrations executed successfully.
 
-3. Eslam (2023) – Connecting PostgreSQL to Express
-   https://dev.to/pyies/how-to-connect-a-postgres-database-to-express-a-step-by-step-guide-4hm3
+A final issue occurred when migrations were executed while the PostgreSQL container was not running. This caused connection errors indicating that the database server could not be reached. Restarting the Docker container resolved the problem:
 
-4. Rascia (2026) – CRUD REST API with Node.js and PostgreSQL
-   https://blog.logrocket.com/crud-rest-api-node-js-express-postgresql/
 
-5. Docker Documentation
-   https://docs.docker.com/guides/nodejs/develop/
+After resolving these configuration issues, the backend successfully connected to PostgreSQL using Prisma Client within the NestJS TypeScript environment. The implemented schema now supports storage and retrieval of parking occupancy data and public transport arrival schedules through REST API endpoints that are used by the dashboard interface.
 
-6. Smoljames (2023) – CRUD API with Docker + Node.js + PostgreSQL
-   https://www.youtube.com/watch?v=sDPw2Yp4JwE
+Because the database structure is defined using Prisma migrations and integrated into a modular NestJS backend architecture, the system remains scalable and maintainable for future extensions such as additional sensor datasets, authentication layers, and real-time infrastructure monitoring features. The implemented backend database therefore provides a stable and extensible foundation for further development of the Smart City ParkingSpot platform.

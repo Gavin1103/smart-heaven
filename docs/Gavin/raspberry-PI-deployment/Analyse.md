@@ -3,8 +3,9 @@
 - **Written by:** Gavin Tjin, software engineer
 - **Date:** 16-04-2026
 - **Classifications:** Public
-- **Version:** 2.0
-- **Target audience:** Backend developers
+- **Version:** 3.0
+- **Client:** Gerald Stap (mayor)
+- **Company:** Smart Heaven
 - **Keywords:** Raspberry Pi, Docker, NestJS
 
 # Table of contents
@@ -26,10 +27,11 @@
 4. Deploying NestJS with Docker on Raspberry Pi  
    4.1 Introduction  
    4.2 Node.js Docker images  
-   4.3 Deployment process  
+   4.3 Deployment steps  
    4.4 Partial conclusion
-5. Conclusion and recommendations
-6. References
+5. Conclusion
+6. Recommendations
+7. References
 
 # 1. Introduction
 
@@ -42,16 +44,22 @@ latency, network dependency, and reduced reliability when connectivity is unstab
 To improve reliability and reduce latency, edge computing using devices like a Raspberry Pi is considered. This enables
 local processing, ensuring the system continues functioning even without a stable internet connection.
 
+This research is specifically aimed at backend developers who are responsible for designing, deploying, and maintaining
+APIs in a Smart City environment. It provides insights into how backend services can be deployed on edge hardware
+instead of relying solely on cloud infrastructure.
+
 This research focuses on the following main question:
-**How can a NestJS application be deployed on a Raspberry Pi with Docker?**
+**How can a NestJS application be deployed on a Raspberry Pi with Docker, and what are the requirements and limitations
+of running Docker and NestJS on a Raspberry Pi?**
 
 To answer this, the following subquestions are defined:
 
-- The requirements and limitations of running Docker on a Raspberry Pi
-- The requirements for running a NestJS application on a Raspberry Pi
-- The use of Docker to deploy a NestJS application on a Raspberry Pi
+- What are the requirements and limitations of running Docker on a Raspberry Pi?
+- What are the requirements and limitations of running a NestJS application on a Raspberry Pi?
+- How can Docker be used to deploy a NestJS application on a Raspberry Pi?
 
-This research first explores Docker on Raspberry Pi, then NestJS requirements, and finally the deployment process.
+This research first explores Docker on a Raspberry Pi, then the requirements of running a NestJS application, and
+finally the deployment steps using Docker.
 
 # 2. Docker on Raspberry Pi
 
@@ -63,9 +71,8 @@ suitable for deploying backend applications.
 ## 2.2 Docker as a containerisation platform
 
 According to Sun & Sun (2024), Docker is a platform where you can package and run applications in isolated environments
-called containers. These
-containers include everything the application needs to run code, libraries, and dependencies, with ensuring consistency
-across different environments.
+called containers. These containers include everything an application needs to run, such as code, libraries, and
+dependencies, while ensuring consistency across different environments.
 
 ## 2.3 Requirements
 
@@ -75,13 +82,15 @@ Do you have a 64-bit (ARM64)? Then you need Debian Trixie (stable), Debian Bookw
 Debian Bullseye 11 (oldoldstable). One of the very important things to do before installation is to make sure you have
 deleted old packages
 (related to docker) to avoid package conflicts.
-(Inc, 2025, consulted on 16-04-2026)
+(Docker Inc, 2025)
 
-It is also recommended to have at least 2 GB of RAM (4 of 8 GB RAM is the sweetspot).
+It is also recommended to have at least 2 GB of RAM (4 to 8 GB of RAM is the sweet spot).
 And to use a microSD card (of quality) or a USB-SSD. SSD is recommended for Docker workloads because they are faster.
-(Dhandala, 2026, consulted on 16-04-2026)
+(Dhandala, 2026)
 
 ## 2.4 Installation methods
+
+This section is based on (Docker Inc, 2025).
 
 Docker Engine has multiple ways to be installed. The easiest and quickest way to install it is
 with the Docker Desktop for Linux. But this method is not recommended for Raspberry Pi because
@@ -98,9 +107,9 @@ The last method is to install it using the convenience script. Docker provides t
 to install docker into development environments non-interactively. This script is not recommended for production
 environments but mostly for testing and development
 
-(Inc, 2025, consulted on 16-04-2026)
-
 ## 2.5 Limitations
+
+This section is based on (Dhandala, 2026).
 
 There are some limitations to keep in mind when using the Docker Engine on a Raspberry Pi.
 Not every Docker image supports ARM64. When pulling an image, check if the image supports
@@ -115,14 +124,19 @@ resource-intensive containers can overwhelm the limited CPU and memory of the Pi
 Also, be aware that microSD cards are slow and wear out with heavy writing.
 Docker image layers and container writes can quickly wear a SD card out.
 
-(Dhandala, 2026, consulted on 16-04-2026)
-
 ## 2.6 Partial conclusion
 
-Docker can run on a Raspberry Pi if ARM-compatible images and a suitable operating system are used. However, due to
-hardware limitations, it is only suitable for lightweight applications. This contributes to answering the main research
-question by showing that Docker can be used as a deployment method on a Raspberry Pi, provided that hardware limitations
-are taken into account.
+Docker can be installed and used on a Raspberry Pi when the correct operating system (32-bit or 64-bit) and
+ARM-compatible images are used. The analysis shows that specific requirements such as sufficient RAM (preferably 2–4
+GB), proper storage (preferably SSD), and correct installation methods (e.g. apt repository) are necessary for stable
+operation.
+
+However, there are important limitations. Not all Docker images support ARM architectures, and the limited CPU and
+memory of the Raspberry Pi restrict the number and size of containers that can be run. In addition, storage limitations,
+especially when using microSD cards, can affect performance and durability.
+
+Therefore, Docker is suitable for deploying lightweight backend applications on a Raspberry Pi, as long as these
+requirements and limitations are taken into account.
 
 # 3. NestJS on Raspberry Pi
 
@@ -133,27 +147,27 @@ limitations.
 
 ## 3.2 NestJS as a backend framework
 
-NestJS is a framework based on Node.js to build web-application. It uses TypeScript
+NestJS is a framework based on Node.js to build web applications. It uses TypeScript
 as the standard language. It supports structure, clean code, modularity, and the
 MVC pattern.
-(NestJS: The Perfect JavaScript Backend Framework For Structure, Clean Code, And Modularity, z.d. consulted on
-16-04-2026)
+(NestJS: The Perfect JavaScript Backend Framework For Structure, Clean Code, And Modularity, n.d)
 
 ## 3.3 Requirements
 
-According to the NestJS documentation (n.d. consulted on 16-04-2026), NestJS requires Node.js (version ⇒ 20). And for running
+According to the NestJS documentation (n.d), NestJS requires Node.js (version ⇒ 20). And for
+running
 node on a Pi, you need at least 2–4 GB of RAM and a microSD card with 16GB+.
 
 For installing packages and running scripts, you need a package manager like:
 npm, pnpm, and yarn. This research is not focused on package managers, but if you
 have to choose, choose npm because that is the standard package manager for Node.js.
-(An Introduction to the Npm Package Manager | Node.js Learn, n.d. consulted on 16-04-2026)
+(An Introduction to the Npm Package Manager | Node.js Learn, n.d)
 
 NestJs is also written in TypeScript, so it needs a TypeScript compiler (tsc) to
 turn the code into JavaScript. But most of the time you won't be using this directly
 if you work with a framework like NestJS, because you can just run the command: npm run
 build or npm run start (for dev) and it will compile it for you (using tsc).
-(Understanding The TypeScript Compiler And Its Options, z.d. consulted on 16-04-2026)
+(Understanding The TypeScript Compiler And Its Options, n.d)
 
 ## 3.4 Limitations
 
@@ -164,10 +178,15 @@ your application is getting bigger.
 
 ## 3.5 Partial conclusion
 
-NestJS applications can run on a Raspberry Pi without major software limitations. However, performance is constrained by
-hardware capacity, making it suitable mainly for small-scale or edge applications. This contributes to answering the
-main research question by showing that a NestJS application can run on a Raspberry Pi, as long as hardware constraints
-are considered.
+A NestJS application can run on a Raspberry Pi when the required software environment is available, including Node.js (
+version ≥ 20), a package manager, and sufficient system resources. The analysis shows that the technical requirements
+for running NestJS are relatively straightforward and compatible with the Raspberry Pi platform.
+
+The main limitations are not related to NestJS itself, but to the underlying hardware. Limited CPU power and memory can
+impact performance, especially under higher load or when handling multiple requests.
+
+As a result, NestJS is suitable for running backend applications on a Raspberry Pi in small-scale or edge computing
+scenarios, where resource usage remains limited.
 
 # 4. Deploying NestJS with Docker on Raspberry Pi
 
@@ -176,6 +195,8 @@ are considered.
 This chapter explains how Docker can be used to deploy a NestJS application on a Raspberry Pi.
 
 ## 4.2 Node.js Docker images
+
+This section is based on (Choosing the Best Node.js Docker Image, 2025).
 
 With Docker, we containerise our application, and to containerise it, you need an image.
 NestJS runs on Node.js, so we need a Node image that is compatible with ARM 64 or 32.
@@ -228,9 +249,9 @@ Cons:
 - Compatibility issues with modules expecting glibc
 - Requires manual security updates
 
-(Choosing the Best Node.js Docker Image, 2025, consulted on 16-04-2026)
+## 4.3 Deployment steps
 
-## 4.3 Deployment process
+This section is based on (GeeksforGeeks, 2026; Docker Inc., 2024).
 
 Now that we know which Docker images can be used on our Pi, we need to know how to
 deploy it. And for that we need a Dockerfile.
@@ -244,13 +265,14 @@ application runs the same way on other devices.
 When you create your Dockerfile, you need to build. Here is how a Docker container is built
 using a (basic) Dockerfile.
 
-1. **FROM:** This is the base image that the container will be based on. For this case,
-   we are using a Node image.
-2. **WORKDIR:** This instruction specifies the "directory" or path in the image where files will be copied and commands
-   will be executed
-3. **COPY:** This command copies the contents of the local directory to the container.
-4. **RUN:** This instruction tells the builder to run the specified command (e.g. install packages)
-5. **CMD:** This command sets the default command a container will be using when running the image.
+- **Step 1: FROM:** This is the base image that the container will be based on. For this case,
+  we are using a Node image.
+- **Step 2: WORKDIR:** This instruction specifies the "directory" or path in the image where files will be copied and
+  commands
+  will be executed
+- **Step 3: COPY:** This command copies the contents of the local directory to the container.
+- **Step 4: RUN:** This instruction tells the builder to run the specified command (e.g. install packages)
+- **Step 5: CMD:** This command sets the default command a container will be using when running the image.
 
 Now that we know how to create an image (Dockerfile), we need to build.
 The most basic **docker build** command looks like this:``docker build -t <image-name> .``
@@ -270,82 +292,92 @@ If you want to run the container on port 3000, for example:
 
 Now the container (instance of the image) is running, and you can access it on port <raspberry-pi-ip>:3000.
 
-(GeeksforGeeks, 2026, consulted on 16-04-2026)
-(Inc, 2024, consulted on 16-04-2026)
-
 ## 4.4 Partial conclusion
 
-Docker provides a consistent deployment method for NestJS applications on Raspberry Pi. By using ARM-compatible images
-and lightweight configurations, deployment is feasible. This contributes to answering the main research question by
-demonstrating that Docker can be used to deploy a NestJS application on a Raspberry Pi in a consistent and reliable way.
+Deploying a NestJS application on a Raspberry Pi using Docker is technically feasible and provides a consistent and
+reproducible deployment method. The analysis shows that this process requires the use of ARM-compatible Node.js images,
+a properly configured Dockerfile, and correct port and network configuration.
 
-# 5. Conclusion and recommendations
+At the same time, limitations such as image compatibility (e.g. Alpine vs Debian differences), container size, and
+system resource constraints must be considered when designing the deployment.
 
-This research aimed to answer how a NestJS application can be deployed on a Raspberry Pi.
+Overall, Docker enables a structured way to deploy NestJS applications on a Raspberry Pi, but it is most effective when
+using lightweight configurations and when the hardware limitations of the device are taken into account.
 
-From the first subquestion, it was concluded that Docker can run on a Raspberry Pi when compatible images and
-configurations are used. However, hardware limitations restrict its usage.
+# 5. Conclusion
 
-The second subquestion showed that NestJS applications can run on a Raspberry Pi without major software limitations, but
-performance depends on available hardware resources.
+This research aimed to answer how a NestJS application can be deployed on a Raspberry Pi using Docker, including the
+requirements and limitations of this approach.
 
-The third subquestion demonstrated that Docker can be used to deploy NestJS applications by creating a Dockerfile and
-running the container.
+From the first subquestion, it can be concluded that Docker can run on a Raspberry Pi when the correct operating system,
+sufficient hardware resources, and ARM-compatible images are used. However, limitations such as restricted CPU
+performance, limited memory, and storage constraints must be taken into account.
 
-**This means that the main research question can be answered as follows:** A NestJS application can be deployed on a
-Raspberry Pi by using Docker with ARM-compatible images, creating a suitable
-Dockerfile, and running the application in a lightweight container environment that respects the hardware limitations of
-the device.
+The second subquestion showed that NestJS applications can run on a Raspberry Pi without major software limitations, as
+long as the required environment (Node.js and dependencies) is properly configured. The main constraints are
+hardware-related and affect performance under higher workloads.
 
-Recommendations:
+The third subquestion demonstrated that Docker can be used to deploy a NestJS application by containerising the
+application using a Dockerfile and running it as a container on the Raspberry Pi.
 
-- Use lightweight Docker images such as node:alpine where possible
-- Prefer SSD storage over microSD cards for durability
-- Limit the number of running containers
-- Use Raspberry Pi mainly for edge computing, not heavy workloads
-- Consider a hybrid architecture (edge + cloud) for scalability
+**Based on these findings, the main research question can be answered as follows:**
+A NestJS application can be deployed on a Raspberry Pi using Docker by creating a container with ARM-compatible
+lightweight images
+and running it in a properly configured environment. However, this approach is mainly suitable for lightweight or edge
+computing scenarios due to hardware limitations such as limited CPU, memory, and storage performance.
 
-# References:
+## 6. Recommendations
 
-- GeeksforGeeks. (2026, April 9). Dockerfile.
-  GeeksforGeeks. https://www.geeksforgeeks.org/cloud-computing/what-is-dockerfile/
-  Consulted on: 16-04-2026
+Based on the identified hardware limitations and deployment requirements, the following recommendations are made:
 
-- Inc, D. (2024, October 22). Publishing and exposing ports. Docker
-  Documentation. https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/
-  Consulted on: 16-04-2026
+- Use lightweight Docker images such as `node:alpine`, because the Raspberry Pi has limited CPU and memory resources,
+  and smaller images reduce both memory usage and deployment time.
 
-- Choosing the best Node.js Docker image. (2025, November
-  14). https://www.chainguard.dev/supply-chain-security-101/choosing-the-best-node-js-docker-image
-  Consulted on: 16-04-2026
+- Prefer SSD storage over microSD cards, because Docker workloads involve frequent read and write operations, which can
+  negatively impact performance and reduce the lifespan of SD cards.
 
-- NestJS: The Perfect JavaScript Backend Framework for Structure, Clean Code, and Modularity. (z.d.).
-  Medium. https://medium.com/@ajonesb/nestjs-the-perfect-javascript-backend-framework-for-structure-clean-code-and-modularity-ae1b3a6e1418
-  Consulted on: 16-04-2026
+- Limit the number of running containers, because the Raspberry Pi has limited processing power and memory, which can
+  lead to performance issues when running multiple services.
 
-- Understanding the TypeScript Compiler and Its Options. (z.d.).
-  Medium. https://medium.com/@leroyleowdev/understanding-the-typescript-compiler-and-its-options-63bbc3c494ab
-  Consulted on: 16-04-2026
+- Use the Raspberry Pi mainly for edge computing tasks, because it is best suited for lightweight, local processing
+  rather than handling high workloads.
 
-- NestJS  (n.d.). Documentation | NestJS - a Progressive Node.js
-  Framework. https://docs.nestjs.com/first-steps
-  Consulted on: 16-04-2026
+- Consider a hybrid architecture (edge + cloud), because the Raspberry Pi alone is not suitable for scalable systems,
+  and combining it with cloud infrastructure improves scalability and reliability.
 
-- An introduction to the npm package manager | Node.js Learn. (
-  n.d.). https://nodejs.org/learn/getting-started/an-introduction-to-the-npm-package-manager
-  Consulted on: 16-04-2026
+# 7. References:
 
-- Dhandala, N. (2026, February 8). How to install Docker on Raspberry Pi OS (64-bit). OneUptime | One Complete
-  Observability
-  Platform. https://oneuptime.com/blog/post/2026-02-08-how-to-install-docker-on-raspberry-pi-os-64-bit/view
-  Consulted on: 16-04-2026
+- GeeksforGeeks. (2026, April 9). Dockerfile. GeeksforGeeks. Retrieved April 16, 2026,
+  from https://www.geeksforgeeks.org/cloud-computing/what-is-dockerfile/
 
-- Inc, D. (2025, October 7). Raspberry Pi OS (32-bit / armhf). Docker
-  Documentation. https://docs.docker.com/engine/install/raspberry-pi-os/
-  Consulted on: 16-04-2026
+- Docker Inc. (2024, October 22). Publishing and exposing ports. Docker Documentation. Retrieved April 16, 2026,
+  from https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/
+
+- Choosing the best Node.js Docker image. (2025, November 14). Retrieved April 16, 2026,
+  from https://www.chainguard.dev/supply-chain-security-101/choosing-the-best-node-js-docker-image
+
+- NestJS: The perfect JavaScript backend framework for structure, clean code, and modularity. (n.d.). Medium. Retrieved
+  April 16, 2026,
+  from https://medium.com/@ajonesb/nestjs-the-perfect-javascript-backend-framework-for-structure-clean-code-and-modularity-ae1b3a6e1418
+
+- Understanding the TypeScript compiler and its options. (n.d.). Medium. Retrieved April 16, 2026,
+  from https://medium.com/@leroyleowdev/understanding-the-typescript-compiler-and-its-options-63bbc3c494ab
+
+- NestJS. (n.d.). Documentation | NestJS - A progressive Node.js framework. Retrieved April 16, 2026,
+  from https://docs.nestjs.com/first-steps
+
+- Node.js. (n.d.). An introduction to the npm package manager. Retrieved April 16, 2026,
+  from https://nodejs.org/learn/getting-started/an-introduction-to-the-npm-package-manager
+
+- Dhandala, N. (2026, February 8). How to install Docker on Raspberry Pi OS (64-bit). OneUptime. Retrieved April 16,
+  2026,
+  from https://oneuptime.com/blog/post/2026-02-08-how-to-install-docker-on-raspberry-pi-os-64-bit/view
+
+- Docker Inc. (2025, October 7). Raspberry Pi OS (32-bit / armhf). Docker Documentation. Retrieved April 16, 2026,
+  from https://docs.docker.com/engine/install/raspberry-pi-os/
 
 - Sun, F., & Sun, F. (2024, September 29). Raspberry Pi Docker: From installation to advanced usage and troubleshooting.
-  SunFounder. https://www.sunfounder.com/blogs/news/raspberry-pi-docker-from-installation-to-advanced-usage-and-troubleshooting?srsltid=AfmBOorW-9klXZAPYio47FJS4Vc_K6MozirF-qonCspz_Mm1KI9b3UVZ
-  Consulted on: 16-04-2026
+  SunFounder. Retrieved April 16, 2026,
+  from https://www.sunfounder.com/blogs/news/raspberry-pi-docker-from-installation-to-advanced-usage-and-troubleshooting?srsltid=AfmBOorW-9klXZAPYio47FJS4Vc_K6MozirF-qonCspz_Mm1KI9b3UVZ
 
 
