@@ -10,13 +10,13 @@ erDiagram
     DEVICE {
         int id PK
         string name "Traffic light east"
-        string code "TL 01-04"
+        string code UK "TL 01-04"
         string description
         int hardware_type_id FK
         string location_name
-        float latitude
-        float longitude
         string status "ONLINE | OFFLINE | MAINTENANCE | ERROR"
+        boolean active
+        string api_key_hash
         datetime last_seen_at
         datetime installed_at
         datetime created_at
@@ -26,7 +26,7 @@ erDiagram
     DEVICE_STATE {
         int id PK
         int device_id FK
-        string state
+        string state "Example: OPEN | GREEN | RED | OCCUPIED (device specific)"
         string status_message
         json data
         datetime created_at
@@ -37,12 +37,12 @@ erDiagram
         int id PK
         int device_id FK
         string level "INFO | WARNING | ERROR"
-        string event_type
+        string event_type "STATE_CHANGED | SENSOR_ERROR | DEVICE_STARTED | HEARTBEAT"
         string message
         json payload
         datetime created_at
     }
 
-    HARDWARE_TYPE ||--o{ DEVICE : contains
-    DEVICE ||--o{ LOG : writes
-    DEVICE ||--|| DEVICE_STATE : current_state
+    HARDWARE_TYPE ||--o{ DEVICE: contains
+    DEVICE ||--o{ LOG: writes
+    DEVICE ||--o| DEVICE_STATE : current_state

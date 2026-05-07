@@ -1,101 +1,260 @@
-# Raspberry PI deployment - Design
+# Raspberry PI Deployment - Design
 
-## Introduction
+- **Written by:** Gavin Tjin, software engineer
+- **Date:** 07-05-2026
+- **Classifications:** Public
+- **Version:** 1.0
+- **Target audience:** Backend and embedded engineers
+- **Keywords:** ERD, Database design, Smart City, IoT, NestJS
 
-Based on the analysis and advice, the chosen design is to deploy the API locally on a Raspberry Pi. In this design, the
-Raspberry Pi acts as an edge device within the Smart City system.
+# Table of contents
 
-The Raspberry Pi hosts the backend API and can communicate with other devices in the same network, such as sensors,
-controllers, or user applications. This setup allows the system to operate locally without relying on cloud
-infrastructure.
+1. Introduction
+2. Design goals
+3. Hardware type design
+4. Device design
+5. Device state design
+6. Log design
+7. Relationship design
+8. Security considerations
+9. Conclusion
 
----
+# 1. Introduction
 
-## Chosen architecture
+This document describes the database design for the Smart City platform used within the Smart Heaven project. And is
+meant for Backend and embedded engineers
 
-The chosen architecture consists of the following components:
+The purpose of this design is to create a structured and scalable system that can store and process data from embedded
+devices such as traffic lights, railway barriers, and parking sensors.
 
-- A Raspberry Pi
-- A backend API running on the Raspberry Pi
-- Smart City devices or sensors
-- A client application or dashboard
-- A local network
+The database design is based on the communication and deployment architecture described in the previous analysis and
+advice reports. The system is intended to run on a NestJS backend hosted on a Raspberry Pi edge device.
 
-In this setup, the API is deployed on the Raspberry Pi and listens on a specific port. Other devices within the same
-network can send requests to the API by using the IP address of the Raspberry Pi.
+The Entity Relationship Diagram (ERD) is designed to support:
 
-This design supports local communication and fast responses, which are important in Smart City systems.
+- Real-time device monitoring
+- Device state tracking
+- Event logging
+- Device authentication
+- Scalability for additional hardware types
 
----
+# 2. Design goals
 
-## Docker-based deployment design
+The following goals were considered during the design process:
 
-To simplify deployment, the API will run inside a Docker container on the Raspberry Pi.
+- Create a generic structure that supports multiple hardware types
+- Keep the communication between embedded devices and the backend simple
+- Separate device metadata from runtime state information
+- Support logging and debugging for smart city devices
+- Allow future scalability without major structural changes
+- Support secure device authentication using API keys
 
-This means:
+These goals influenced the structure of the entities and relationships within the ERD.
 
-- The Raspberry Pi runs Raspberry Pi OS
-- Docker is installed on the Raspberry Pi
-- The API is packaged and started as a container
-- The container exposes a port, for example port 3000
+# 3. Hardware type design
 
-Using Docker improves consistency between development and deployment. It also makes it easier to restart or redeploy the
-API when changes are made.
+The ``HARDWARE_TYPE`` entity is used to categorise devices within the system.
 
----
+Examples:
 
-## Communication flow
+- Railway barriers
+- Traffic lights
+- Parking spots
 
-The communication flow in the system works as follows:
+This entity allows the system to support multiple hardware categories without changing the database structure.
 
-1. A Smart City device, sensor, or client sends a request
-2. The request goes through the local network
-3. The Raspberry Pi receives the request
-4. The API processes the request
-5. The API sends back a response
+### Fields
 
-Because the system runs locally, communication is faster and does not depend on internet access.
-
----
-
-## Design considerations
-
-The following design choices were made:
-
-### 1. Local deployment
-
-The API is deployed locally on the Raspberry Pi instead of in the cloud. This reduces dependency on external
-infrastructure and supports edge computing.
-
-### 2. Docker containerization
-
-Docker is used to make deployment more reliable and consistent.
-
-### 3. Network-based access
-
-The API is accessible through the local IP address of the Raspberry Pi, allowing devices in the same network to interact
-with it.
-
-### 4. Small-scale focus
-
-The design is intended for a prototype or small-scale Smart City system. It is not designed for large-scale production
-use.
-
----
-
-## Mermaid diagram
-
-```mermaid
-flowchart LR
-    A[Smart City Device / Sensor] --> B[Local Network]
-    C[Client App / Dashboard] --> B
-    B --> D[Raspberry Pi]
-    D --> E[Docker Container]
-    E --> F[Backend API]
+```
+- key: A unique system identifier used internally by the backend.
+- name: A readable display name for dashboards or management interfaces.
 ```
 
-## Conclusion
+This separation improves maintainability and scalability.
 
-The final design consists of a backend API running in Docker on a Raspberry Pi within a local network. This design
-supports edge computing and is suitable for small-scale Smart City scenarios where low latency and local availability
-are important.
+# 4. Device design
+
+The ``DEVICE`` entity represents a physical IoT device connected to the platform.
+
+```text
+Examples:
+- Traffic light east
+- Railway barrier north
+- Parking sensor 12
+```
+
+This entity stores metadata and operational information about the device.
+
+### Important fields
+
+- ``code``: The code field is unique and is used by embedded devices when communicating with the API.
+    - Example: **TL 01-04**
+    - This makes device identification simple and consistent.
+
+
+- ``status``: The status field represents the operational status of the device itself.
+    - Examples:
+        - ONLINE
+        - OFFLINE
+        - MAINTENANCE
+        - ERROR
+
+
+- ``api_key_hash``: The api_key_hash field stores a hashed API key used for authenticating embedded devices.
+    - The raw API key itself should never be stored directly in the database.
+
+
+- ``active``: The active field allows devices to be disabled without deleting historical data such as logs or state
+  information.
+
+# 5. Device state design
+
+The `DEVICE_STATE` entity stores the functional state of a device.
+
+```text
+Examples:
+
+A traffic light being GREEN
+A railway barrier being OPEN
+A parking spot being OCCUPIED
+```
+
+This information changes frequently and is separated from the static metadata stored in the DEVICE entity.
+
+### Flexible state structure
+
+The `state` field is intentionally generic because different hardware types use different states.
+
+```text
+Examples:
+
+OPEN -> railway barrier
+CLOSED -> railway barrier
+GREEN -> traffic light
+RED- > traffic light
+OCCUPIED -> parking spot
+```
+
+The `data` JSON field allows additional hardware-specific information to be stored without modifying the database
+schema.
+
+Example:
+
+```json
+{
+  "duration": 30,
+  "sensorValue": 82
+}
+```
+
+This design improves flexibility and scalability.
+
+# 6. Log design
+
+The `LOG` entity stores historical events and system messages generated by devices.
+
+Examples:
+
+```text
+- State changes
+- Sensor failures
+- Heartbeat events
+- Startup events
+```
+
+Logs are used for:
+
+```text
+- Monitoring
+- Debugging
+- Error tracking
+- Historical analysis
+```
+
+### Log levels
+
+The level field indicates the severity of the event:
+
+```text
+- INFO
+- WARNING
+- ERROR
+```
+
+### Event types
+
+The `event_type` field describes the type of event.
+
+Examples:
+
+```text
+- STATE_CHANGED
+- SENSOR_ERROR
+- DEVICE_STARTED
+- HEARTBEAT
+```
+
+Additional details can be stored in the `payload` JSON field.
+
+Example:
+
+```json
+{
+  "previousState": "RED",
+  "newState": "GREEN"
+}
+```
+
+# 7. Relationship design
+
+The relationships between entities are designed to separate responsibilities within the system.
+
+### `HARDWARE_TYPE` -> `DEVICE`
+
+One hardware type can contain multiple devices.
+
+Example:
+
+- Multiple traffic lights belong to the TRAFFIC_LIGHT hardware type.
+
+### `DEVICE` -> `LOG`
+
+A device can generate multiple logs over time.
+This relationship supports historical monitoring and debugging.
+
+### `DEVICE` -> `DEVICE_STATE`
+
+A device has one current device state that represents its latest functional state. This allows the backend to quickly
+determine the current behaviour of a device, such as whether a traffic light is GREEN or a railway barrier is OPEN.
+
+Although the ERD models `DEVICE` and `DEVICE_STATE` as a one-to-one relationship, the foreign key is stored in the
+`DEVICE_STATE` entity. This design keeps the state entity dependent on the device and allows scalability if historical
+state tracking is required in the future. A uniqueness constraint on `device_id` ensures that each device has only one
+current state record.
+
+# 8. Security considerations
+
+Because embedded devices communicate directly with the API, authentication is required.
+
+Each device is associated with a hashed API key stored in the DEVICE entity.
+
+The backend validates incoming requests by:
+
+- Matching the device code
+- Verifying the API key
+- Validating incoming payloads
+
+Sensitive credentials should never be stored in plaintext.
+
+# 9. Conclusion
+
+This ERD provides a scalable and structured foundation for the Smart Heaven platform.
+
+By separating device metadata, runtime state information, and logs into dedicated entities, the system remains
+maintainable and flexible for multiple hardware types.
+
+The use of generic state structures and JSON payloads allows the platform to support different IoT devices without
+requiring frequent database redesigns.
+
+Additionally, the inclusion of authentication fields and logging mechanisms improves security, monitoring, and
+reliability within the smart city environment.
