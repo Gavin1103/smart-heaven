@@ -93,3 +93,13 @@ Unlike the others, UART is **asynchronous** (no shared clock signal). It is a po
 A high-speed, synchronous protocol often used for displays or SD cards. It uses four wires and operates in full-duplex (sending and receiving simultaneously). While fast, it requires a dedicated "Chip Select" (CS) line for every slave device added, which can consume many pins on a controller if many devices are connected.
 
 ### Sub Conclusion
+As stated above, I2C, CAN bus and UART have the fewest datalines of the 5. 
+
+#### Answer: How many data cables are necessary to run for every protocol to function properly?
+TODO change question a bit. 
+
+
+## Chapter 2: How compatible are the components we are using with different protocols?
+
+### Introduction
+The city already has components in use and wants to reuse them if possible. If the components are not natively supported by the protocol they want to research the possibility of modifying the component to allow for the usage of the protocol. The components which were checked for compatability is the following: HC-sro4, jmd0 96d 1, ky-016 and 
