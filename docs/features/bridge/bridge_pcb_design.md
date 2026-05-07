@@ -1,8 +1,8 @@
 # Design: Bridge Node PCB Architecture
 
 **Author:** Rocco Reus – Embedded & Robotics Engineer  
-**Date:** April 23, 2026  
-**Version:** 1.0  
+**Date:** May 7, 2026  
+**Version:** 1.1  
 **Learning Goal:** Design a self-contained PCB node for the drawbridge that communicates over I2C and can scale to multiple independent bridge instances
 
 ---
@@ -14,6 +14,9 @@
   * [3. Schematic Overview](#3-schematic-overview)
     * [Figure 1 – Full Schematic](#figure-1--full-schematic)
     * [Figure 2 – Bill of Materials](#figure-2--bill-of-materials)
+    * [Figure 3 – Routed PCB Layout](#figure-3--routed-pcb-layout)
+    * [Figure 4 – 3D Model Top](#figure-4--3d-model-top)
+    * [Figure 5 – 3D Model Bottom](#figure-5--3d-model-bottom)
   * [4. IC Selection & Rationale](#4-ic-selection--rationale)
     * [4.1 MCP23017 – I2C I/O Expander (U1)](#41-mcp23017--i2c-io-expander-u1)
     * [4.2 PCA9685PW – I2C PWM Driver (U2)](#42-pca9685pw--i2c-pwm-driver-u2)
@@ -26,9 +29,10 @@
     * [5.4 74HC595 – LED Shift Register Outputs (J6)](#54-74hc595--led-shift-register-outputs-j6)
     * [5.5 External Connectors Summary](#55-external-connectors-summary)
   * [6. Power Architecture](#6-power-architecture)
-    * [6.1 Input Protection](#61-input-protection)
-    * [6.2 I2C Level Shifting (3.3V ↔ 5V)](#62-i2c-level-shifting-33v--5v)
-    * [6.3 Decoupling Strategy](#63-decoupling-strategy)
+    * [6.1 Buck Converter (AP63200WU-7)](#61-buck-converter-ap63200wu-7)
+    * [6.2 Input Protection](#62-input-protection)
+    * [6.3 I2C Level Shifting (3.3V ↔ 5V)](#63-i2c-level-shifting-33v--5v)
+    * [6.4 Decoupling Strategy](#64-decoupling-strategy)
   * [7. I2C Address Strategy](#7-i2c-address-strategy)
   * [8. Design Considerations](#8-design-considerations)
     * [Scalability](#scalability)
@@ -75,6 +79,7 @@ stepper module) connect via through-hole pin headers, which are hand-soldered af
 | R7 | All digital inputs (reed, IR, encoder, sonars) must be readable without consuming ESP32 pins |
 | R8 | Power input must be protected against reverse polarity and overcurrent |
 | R9 | I2C signals from the 3.3V ESP32-S3 must be level-shifted to 5V for the MCP23017 and 74HC595 |
+| R10 | Power input must accept a wide DC voltage range (7–24V) and regulate it to a stable 5V on-board |
 
 ---
 
@@ -83,12 +88,12 @@ stepper module) connect via through-hole pin headers, which are hand-soldered af
 ### Figure 1 – Full Schematic
 
 <p>
-  <img src="../../assets/images/rocco/bridge-pcb_figure1_schematic.png" width="700"/>
+  <img src="../../assets/images/rocco/bridge-pcb_figure3_schematic.png" width="700"/>
 </p>
 
 **Figure 1:** Complete KiCad schematic of the Bridge Node PCB. Shows MCP23017 (U1) handling digital I/O, PCA9685PW (U2)
-handling PWM outputs, 74HC595 (U3) driving the LED bank, ULN2003 driving the stepper, and BSS138 MOSFETs performing
-bidirectional I2C level shifting.
+handling PWM outputs, 74HC595 (U3) driving the LED bank, ULN2003 driving the stepper, BSS138 MOSFETs performing
+bidirectional I2C level shifting, and the AP63200WU-7 buck converter regulating the wide-range DC input to a stable 5V.
 
 ---
 
@@ -98,8 +103,42 @@ bidirectional I2C level shifting.
   <img src="../../assets/images/rocco/bridge-pcb_figure2_bom.png" width="700"/>
 </p>
 
-**Figure 2:** KiCad symbol-to-footprint assignment table. Lists all 28 components with their reference designator,
+**Figure 2:** KiCad symbol-to-footprint assignment table. Lists all components with their reference designator,
 value, and PCB footprint.
+
+---
+
+### Figure 3 – Routed PCB Layout
+
+<p>
+  <img src="../../assets/images/rocco/bridge-pcb_figure4_pcb-design.png" width="700"/>
+</p>
+
+**Figure 3:** Routed two-layer PCB layout. Shows the compact placement of the SMD ICs and passives, the buck converter
+section near the power input, level-shifter MOSFETs near the I2C bus connector (J2), and edge-oriented through-hole
+headers for all external peripherals.
+
+---
+
+### Figure 4 – 3D Model Top
+
+<p>
+  <img src="../../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png" width="700"/>
+</p>
+
+**Figure 4:** Top-side 3D render of the assembled PCB. Confirms component placement, assembly spacing, and the central
+logic ICs alongside the buck converter and peripheral connectors.
+
+---
+
+### Figure 5 – 3D Model Bottom
+
+<p>
+  <img src="../../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png" width="700"/>
+</p>
+
+**Figure 5:** Bottom-side 3D render. Shows the underside of the board and confirms no unintended component overlap or
+clearance violations on the back copper layer.
 
 ---
 
@@ -270,24 +309,61 @@ See the output map in section 4.3. J6 is a 9-pin header: pins 1–8 are QA–QH,
 
 ## 6. Power Architecture
 
-### 6.1 Input Protection
+The power chain on this PCB is:
 
-**D1 (1N5401) – Reverse polarity protection:**  
-A 1N5401 power diode is placed in series with the 5V input from the screw terminal. If the connector is wired
-backwards, the diode blocks current flow and the PCB is protected. The 1N5401 is rated for 3A continuous — sufficient
-for the combined servo + stepper peak draw. The ~0.7V forward drop means the effective rail on the PCB is ~4.3V when
-powered at 5V; servos and the stepper operate normally at this voltage.
+**Screw terminal (J12) → D1 (reverse polarity) → F1 (polyfuse) → AP63200WU-7 (buck) → 5V rail → C1 (bulk cap) → ICs and peripherals**
 
-**F1 (Polyfuse) – Overcurrent protection:**  
-A polyfuse is placed after the diode to protect the wiring and power supply from a sustained fault (e.g. a shorted
-servo or stalled stepper). The polyfuse trips at its hold current and resets automatically when the fault clears —
-no component replacement needed during demo operation.
+The board accepts any DC supply in the 7–24V range at 2A or more and regulates it to a stable 5V on-board. This means
+the Bridge Node no longer depends on a pre-regulated 5V supply from the City Hub or an external regulator — any
+suitable DC adapter or bench supply can power it directly.
 
-**C1 (1000 µF, electrolytic) – Bulk decoupling:**  
-A large bulk capacitor absorbs inrush current spikes from servo startup and stepper coil switching. Without this,
-voltage droops on the 5V rail can cause the MCP23017 or PCA9685PW to brown out and reset mid-operation.
+### 6.1 Buck Converter (AP63200WU-7)
 
-### 6.2 I2C Level Shifting (3.3V ↔ 5V)
+The AP63200WU-7 is a 2A synchronous buck converter from Diodes Incorporated. It replaces a direct 5V power input with
+an on-board switching regulator, allowing a wide input range and eliminating the need for a separate regulated supply.
+
+**Why a buck converter:**
+
+- The bridge is physically located on the bridge structure, away from the City Hub. Running a long 5V cable from the
+  Hub causes voltage drop under motor load. A local buck converter powered by a higher-voltage line avoids this.
+- The 28BYJ-48 stepper and servos together can draw brief current peaks. A synchronous buck with a dedicated bulk cap
+  handles these transients without the rail sagging.
+- The wide input range makes the PCB compatible with whatever DC supply is available at the site (7V battery pack,
+  9V adapter, 12V rail, etc.).
+
+**Key components:**
+
+| Ref | Component | Value / Part | Role |
+|-----|-----------|-------------|------|
+| U4 | AP63200WU-7 | 2A sync buck | Switching regulator IC |
+| L1 | SRN6045TA-100M | 10 µH | Buck output inductor |
+| R5 | CRCW120640K2FKEA | 40.2 kΩ | Feedback divider top (sets Vout) |
+| R6 | CRCW12067K68FKEA | 7.68 kΩ | Feedback divider bottom (sets Vout) |
+| C5 | GXT31CR6YA106KE01L | 10 µF | Buck input / output capacitor |
+| C6 | 1206YC226MAT2A | 22 µF | Buck output bulk capacitor |
+
+**Output voltage calculation:**  
+The AP63200WU-7 feedback reference is 0.8V. With R5 = 40.2 kΩ and R6 = 7.68 kΩ:
+
+```
+Vout = 0.8V × (1 + R5 / R6) = 0.8 × (1 + 40200 / 7680) ≈ 5.0V
+```
+
+### 6.2 Input Protection
+
+**D1 (S3A) – Reverse polarity protection:**  
+A Vishay S3A power diode (3A continuous) is placed in series with the input from the screw terminal, before the buck
+converter. If the connector is wired backwards, the diode blocks current flow and the PCB is protected.
+
+**F1 (Polyfuse 1206L200) – Overcurrent protection:**  
+A polyfuse is placed after D1. If a sustained fault occurs (e.g. a shorted servo or stalled stepper), the polyfuse
+trips and resets automatically when the fault clears — no component replacement needed during demo operation.
+
+**C1 (1000 µF, electrolytic) – Bulk reservoir:**  
+A large bulk capacitor on the 5V output side of the buck absorbs inrush current spikes from servo startup and stepper
+coil switching. Without this, transient load steps can cause brief voltage droops that reset the MCP23017 or PCA9685PW.
+
+### 6.3 I2C Level Shifting (3.3V ↔ 5V)
 
 The ESP32-S3 is a 3.3V device. The MCP23017 and 74HC595 run at 5V. Connecting 3.3V I2C lines directly to 5V devices
 risks damage to the ESP32-S3 GPIO when the 5V device drives the bus high.
@@ -309,11 +385,13 @@ below the 3.3V gate drive), and is available in SOT-23.
 **J2 (5-pin system bus connector)** brings in `SDA_3V3` and `SCL_3V3` from the ESP32-S3 side (post-level-shifter on
 the Hub PCB, or direct if the Hub drives 3.3V). The Bridge PCB then level-shifts these internally to 5V for U1 and U3.
 
-### 6.3 Decoupling Strategy
+### 6.4 Decoupling Strategy
 
 | Capacitor | Location | Purpose |
 |-----------|----------|---------|
-| C1 – 1000 µF | Power input | Bulk reservoir for motor transients |
+| C5 – 10 µF | Buck converter input/output | High-frequency filtering at the switching node |
+| C6 – 22 µF | Buck converter output | Output ripple suppression |
+| C1 – 1000 µF | 5V rail (output side of buck) | Bulk reservoir for motor transients |
 | C2 – 0.1 µF | Near U3 (74HC595) VCC | High-frequency bypass for shift register switching |
 | C3 – 0.1 µF | Near U2 (PCA9685PW) VDD | Bypass for PWM driver switching |
 | C4 – 0.1 µF | Near U1 (MCP23017) VDD | Bypass for I2C I/O expander |
@@ -377,10 +455,14 @@ future interrupt-driven read. Both ICs have headroom for expansion.
 
 ### Power
 
+The on-board AP63200WU-7 buck converter accepts 7–24V DC and regulates it to a stable 5V, removing the dependency on a
+pre-regulated supply from the City Hub or external regulator. This makes the node self-sufficient from a power
+perspective — it only needs the I2C lines from J2 and a raw DC feed on J12.
+
 The servo + stepper mutual exclusion constraint (documented in [`power_analysis.md`](./power_analysis.md)) still
 applies. The PCB does not enforce this in hardware — it is a firmware responsibility in `BridgeMotion`. The 1000 µF
-bulk cap buys ~10 ms of hold-up during a coil switching transient at 500 mA draw, which is sufficient for the 200 ms
-servo stagger window.
+bulk cap on the 5V output side buys ~10 ms of hold-up during a coil switching transient at 500 mA draw, which is
+sufficient for the 200 ms servo stagger window.
 
 ---
 
@@ -390,6 +472,7 @@ servo stagger window.
 
 | Item | Description |
 |------|-------------|
+| Buck converter max input voltage | The AP63200WU-7 datasheet should be verified against the 24V upper end of the stated input range. Confirm the absolute maximum input rating before connecting a 24V supply. |
 | OE hard-wired low on 74HC595 | The `OE` pin is permanently pulled low — no software blanking of the LED outputs. A future revision should connect `OE` to a spare MCP23017 output to allow the firmware to blank all LEDs during fault state. |
 | Address pads not yet exposed | The A0–A2 pads on MCP23017 and A0–A5 on PCA9685PW are wired to GND in the current schematic. A future revision should break these out as solder jumpers or a 3-pin header for easier address selection without rework. |
 | Water Red + Green simultaneous output | See [`bridge_roadmap.md`](./bridge_roadmap.md) Phase 2. The 74HC595 byte mask for Q3+Q4 simultaneous high needs a firmware fix independent of the PCB design. |
@@ -408,10 +491,14 @@ By combining:
 - the 74HC595 for atomic LED byte output
 - the ULN2003 for open-collector stepper drive
 - bidirectional I2C level shifting for safe 3.3V ↔ 5V operation
+- the AP63200WU-7 buck converter for on-board power regulation (7–24V DC → 5V)
 
-the design meets all nine requirements defined in section 2. The node is address-selectable, independently powered, and
-physically self-contained — ready to be mounted on the bridge structure and replicated for future bridge instances
-without any changes to the City Hub firmware or wiring.
+the design meets all ten requirements defined in section 2. The node is address-selectable, independently powered from
+any suitable DC supply, and physically self-contained — ready to be mounted on the bridge structure and replicated for
+future bridge instances without any changes to the City Hub firmware or wiring.
+
+The PCB has been fully routed (two-layer layout) and validated in 3D model view. See Figures 3–5 for the routed layout
+and assembly renders.
 
 > **Next step:** Order PCB, reflow SMD components, hand-solder headers, mount ULN2003 and HX711 modules, and bring up
 > each subsystem using the `hwtest` PlatformIO build before flashing the full FSM firmware.
