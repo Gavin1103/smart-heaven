@@ -123,7 +123,11 @@ hardware-specific logic here would reduce flexibility and make the design less s
 
 A dedicated `HARDWARE_TYPE` entity is the most suitable design choice because it avoids duplication of hardware
 category information across devices and allows new hardware categories to be introduced without changing the database
-structure. This keeps the platform maintainable and scalable as the Smart Heaven project expands.
+structure.
+
+The entity intentionally stores only generic classification information rather than hardware-specific behaviour,
+because different device types may require different runtime states and configurations. Separating these responsibilities
+keeps the platform flexible, maintainable, and scalable as the Smart Heaven project expands.
 
 # 3. Device design
 
