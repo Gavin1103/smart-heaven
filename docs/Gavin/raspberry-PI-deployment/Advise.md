@@ -129,11 +129,11 @@ Because the system operates in a smart city environment, reliability is importan
 
 ## Exponential backoff
 
-There are several retry strategies available, such as fixed delay, linear backoff, and immediate retry. For this system,
+According to Gupta (2024), There are several retry strategies available, such as fixed delay, linear backoff, and immediate retry. For this system,
 exponential backoff is recommended. The main advantage over alternatives is that it doubles the wait time after each
 failed attempt, which significantly reduces the risk of overloading the backend during an outage. Fixed delay and
 immediate retry strategies do not offer this protection, as they keep sending requests at a constant rate even when the
-server is struggling to recover (Gupta, 2024).
+server is struggling to recover.
 
 When a request fails, devices should therefore not immediately retry. Instead, use exponential backoff:
 
