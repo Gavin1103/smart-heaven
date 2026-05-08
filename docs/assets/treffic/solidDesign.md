@@ -12,9 +12,16 @@ Company: Smart Haven
 - [2. Problem Analysis](#2-problem-analysis)
 - [Different Ways to Design](#3-different-ways-to-design)
   - [3.1 Breadboards](#31-breadboards)
+    - [3.1.1 Advantage](#311-advantage)
+    - [3.1.2 Disadvantages](#312-disadvantages)
   - [3.2 Perfboards](#32-perfboards)
-  - [3.3 Printed Circuit Boards (PCBs)](#33-printed-circuit-boards-pcbs)
-- [4. Results](#4-results)
+    - [3.2.1 Advantage](#321-advantage)
+    - [3.2.2 Disadvantages](#322-disadvantages)
+  - [3.3 Printed Circuit Boards (PCBs)]
+      (#33-printed-circuit-boards-pcbs)
+    - [3.3.1 Advantage](#331-advantage)
+    - [3.3.2 Disadvantages](#332-disadvantages)
+- [4. Conclusion](#4-results)
 - [5. Advise](#5-advise)
 - [6. Sources](#6-sources)
 
@@ -60,14 +67,14 @@ Breadboards are commonly used for testing and prototyping purposes. They are eas
 
 However, breadboards have several disadvantages. The connections are not permanent, wires can easily come loose, and the large number of wires can make the circuit difficult to read and understand. This can lead to unwanted errors and makes it harder to identify problems. Breadboards are also hard to transport.
 
-#### Advantages
+#### 3.1.1 Advantages
 - Easy to use for beginners  
 - Good for prototyping  
 - No soldering required  
 - Quick to modify and test designs  
 - Suitable for small prototypes  
 
-#### Disadvantages
+#### 3.1.2 Disadvantages
 - Connections are not permanent  
 - Wires can easily come loose  
 - Circuits can become messy and hard to read  
@@ -80,14 +87,14 @@ Perfboards (prototype boards) are a step up from breadboards. Components are sol
 
 However, perfboards can still become messy if not designed properly, and the layout is not always as clear or structured as a PCB. It can also be difficult to maintain a clean and readable design. This also requires a certain level of soldering.(Instructables, 2024)
 
-#### Advantages
+#### 3.2.1 Advantages
 - More stable and reliable connections than a breadboard  
 - Permanent soldered connections  
 - Better suited for long-term use  
 - More flexible layout than a fixed PCB  
 - Easier to transport than a breadboard  
 
-#### Disadvantages
+#### 3.2.2 Disadvantages
 - Can become messy if not designed carefully  
 - Less clear and structured than a PCB  
 - Requires soldering skills  
@@ -99,7 +106,7 @@ PCBs are used for final and professional designs. Components are placed and conn
 
 However, a PCB requires careful planning before making one. It is always recommended to first create and test a design on a breadboard or, if needed, a perfboard. The design must be completed in advance, because once the PCB is made, it is difficult to make changes. Therefore, it is important to ensure that the design is fully working and tested before creating the PCB.(Lotay, 2026)
 
-#### Advantages
+#### 3.3.1 Advantages
 - Very reliable and stable connections  
 - No risk of loose wires  
 - Clean, structured, and professional design  
@@ -107,7 +114,7 @@ However, a PCB requires careful planning before making one. It is always recomme
 - Suitable for final and long-term use  
 - Easy to transport  
 
-#### Disadvantages
+#### 3.3.2 Disadvantages
 - Requires careful planning before designing  
 - Difficult to modify after production  
 - Higher cost compared to breadboards and perfboards  
@@ -116,7 +123,7 @@ However, a PCB requires careful planning before making one. It is always recomme
 
 ---
 
-## 5. Results 
+## 5. Conclusion
 
 Now we have a clear understanding of the differences between breadboards, perfboards, and printed circuit boards (PCBs). Each method has its own strengths and weaknesses, so the choice depends on the intended use.
 
@@ -128,7 +135,7 @@ Overall, the results show that while breadboards and perfboards are suitable for
 
 ---
 
-## Advise 
+## 6. Advise 
 
 Start your design by making a prototype on a breadboard. On this, you can test, build, and change your circuit without worrying about not being able to make changes. It can also help with identifying basic errors in the design.
 
@@ -140,7 +147,7 @@ By following this order—breadboard, perfboard, and then PCB—this step-by-ste
 
 ---
 
-## Sources
+## 7. Sources
 
 
 Robocraze. (2022, 17 november). What Is a Breadboard? Working, Uses, Types & Best Practices. Robocraze. https://robocraze.com/blogs/post/what-is-bread-board
