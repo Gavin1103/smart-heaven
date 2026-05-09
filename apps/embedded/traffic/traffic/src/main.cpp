@@ -3,9 +3,9 @@
 
 
 const int triggerPin = 10;
-const int echoPinT1 = 11;
-const int echoPinT2 = 12;
-const int echoPinT3 = 23;
+const int echoPinT1 = 13;
+const int echoPinT2 = 11;
+const int echoPinT3 = 12;
 
 // SN74HC595N setup
 const int dataPin = 5;  // DS (Pin 14 on 74HC595)
@@ -53,12 +53,13 @@ void setup() {
 
 void loop() {
   // Example: Display a pattern on the 8 LEDs connected to the shift register
-  //   measure(1);
-  traffic1();
-  // measure(2);
-  traffic2();
-  pad();
-  // traffic3();
+  //  measure(1);
+   traffic1();
+  //  measure(2);
+   traffic2();
+   pad();
+   //measure (3);
+    traffic3();
 
 }
 
@@ -130,6 +131,8 @@ void traffic2() {
 }
 
 void traffic3(){
+  if(measure(3)){
+      Serial.println("Vehicle detected at traffic 3");
   led = (1 << 3) | (1 << 6)| (1 << 7) ;
    digitalWrite(redTraffic, HIGH);
     digitalWrite(latchPin, LOW);
@@ -152,6 +155,9 @@ void traffic3(){
       }
       Serial.println("red");
     }
+  } else {
+      Serial.println("No vehicle detected at traffic 3");
+  }
 }
 
 void padTone(){
@@ -213,10 +219,20 @@ bool measure(int trafficNumber){
   Serial.print("Distance: ");
   Serial.print(distance);
   Serial.println(" cm");
-  if (distance < 10) { // Als er een object binnen 10 cm is
+  if (distance < 5) { // Als er een object binnen 5 cm is
     return true; // Er is een voertuig gedetecteerd
   } else {
     return false; // Geen voertuig gedetecteerd
   }
   
+}
+bool measureAll(){
+  for (int i = 1; i <= 3; i++){
+    if(measure(i)){
+      Serial.print("Vehicle detected at traffic ");
+      return true;
+    } else {
+      return false;
+    }
+  }
 }
