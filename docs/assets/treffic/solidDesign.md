@@ -137,8 +137,6 @@ Overall, the results show that while breadboards and perfboards are suitable for
 
 ## 6. Advise 
 
-ntroduction
-
 Based on the findings, the following approach is recommended for designing and realising an electronic circuit.
 
 The first step is to create a prototype on a breadboard. A breadboard makes it possible to quickly test, build, and modify a circuit without making permanent changes. This stage is useful for experimenting with the design and identifying basic issues or mistakes early in the development process.
