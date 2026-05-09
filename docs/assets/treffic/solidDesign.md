@@ -137,13 +137,17 @@ Overall, the results show that while breadboards and perfboards are suitable for
 
 ## 6. Advise 
 
-Start your design by making a prototype on a breadboard. On this, you can test, build, and change your circuit without worrying about not being able to make changes. It can also help with identifying basic errors in the design.
+ntroduction
 
-After finishing your prototype, a perfboard can be used to create a more stable design of the circuit. By doing this, it helps improve reliability and provides a better overview of the design.
+Based on the findings, the following approach is recommended for designing and realising an electronic circuit.
 
-Now we are ready to make a PCB design to create the final version of the system. By having done the previous steps, we can be certain that everything is fully tested and working. A PCB provides the most reliable, clean, and professional result.
+The first step is to create a prototype on a breadboard. A breadboard makes it possible to quickly test, build, and modify a circuit without making permanent changes. This stage is useful for experimenting with the design and identifying basic issues or mistakes early in the development process.
 
-By following this order—breadboard, perfboard, and then PCB—this step-by-step approach reduces errors and improves both reliability and readability.
+After the prototype has been tested and works correctly, a perfboard can be used to create a more stable and organised version of the circuit. Compared to a breadboard, a perfboard improves reliability, reduces the chance of loose connections, and provides a clearer overview of the system design.
+
+Once the circuit has been fully tested and verified, the final step is to design and realise a PCB. A PCB provides the most reliable, compact, and professional solution for the system. Because the earlier stages were used to test and improve the design, the risk of errors in the final PCB is significantly reduced.
+
+By following this step-by-step process — breadboard, perfboard, and finally PCB — the development process becomes more structured and reliable. This approach helps reduce errors while improving the readability, stability, and overall quality of the final system.
 
 ---
 
