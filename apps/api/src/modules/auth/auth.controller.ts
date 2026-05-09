@@ -9,7 +9,6 @@ import { AuthService } from './auth.service';
 import { ApiSuccessResponseDecorator } from '../../common/decorators/api-success-response.decorator';
 import { ApiErrorResponsesDecorator } from '../../common/decorators/api-error-response.decorator';
 import { ApiControllerResponse } from '../../common/interfaces/api-controller-response.interface';
-import { JwtResponse } from '@sm/shared-types';
 import { LoginRequestDto } from './dto/login-request.dto';
 import { JwtResponseDto } from './dto/jwt-response.dto';
 
@@ -25,7 +24,7 @@ export class AuthController {
   @ApiErrorResponsesDecorator(401, 409, 400)
   async login(
     @Body() loginDto: LoginRequestDto,
-  ): Promise<ApiControllerResponse<JwtResponse>> {
+  ): Promise<ApiControllerResponse<JwtResponseDto>> {
     const token = await this.authService.login(loginDto);
     return {
       message: 'Login successful',

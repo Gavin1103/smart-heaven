@@ -3,7 +3,6 @@ import { ApiBody, ApiOperation, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { CreateUserRequestDto } from './dto/create-user-request.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UserService } from './user.service';
-import { UserResponse } from '@sm/shared-types';
 import { ApiControllerResponse } from '../../common/interfaces/api-controller-response.interface';
 import { ApiSuccessResponseDecorator } from '../../common/decorators/api-success-response.decorator';
 import { ApiErrorResponsesDecorator } from '../../common/decorators/api-error-response.decorator';
@@ -28,7 +27,7 @@ export class UserController {
   @ApiErrorResponsesDecorator(401, 403, 404, 409, 400)
   async createUser(
     @Body() createUserDto: CreateUserRequestDto,
-  ): Promise<ApiControllerResponse<UserResponse>> {
+  ): Promise<ApiControllerResponse<UserResponseDto>> {
     const createdUser = await this.userService.createUser(createUserDto);
     return {
       message: 'User successfully created',
@@ -46,7 +45,7 @@ export class UserController {
     'User fetched successfully',
   )
   @ApiErrorResponsesDecorator(401, 404)
-  async me(@Req() req: Request): Promise<ApiControllerResponse<UserResponse>> {
+  async me(@Req() req: Request): Promise<ApiControllerResponse<UserResponseDto>> {
     const jwtUser = (req as Request & { user: { email: string } }).user;
     const user = await this.userService.me(jwtUser.email);
 
