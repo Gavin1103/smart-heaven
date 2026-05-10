@@ -1,5 +1,5 @@
 import {Injectable} from "@nestjs/common";
-import {PrismaClient} from '@generated/prisma/client';
+import {HardwareType, PrismaClient} from '@generated/prisma/client';
 import {CreateHardwareTypeDto} from "./dto/create-hardware-type";
 
 @Injectable()
@@ -12,7 +12,7 @@ export class HardwareTypeRepository {
         })
     }
 
-    public async findByKey(key: string) {
+    public async findByKey(key: string): Promise<HardwareType | null> {
         return this.prisma.hardwareType.findUnique({
             where: {
                 key: key

@@ -2,11 +2,11 @@ import { IsEmail, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class LoginRequestDto {
-  @ApiProperty()
+  @ApiProperty({default: "admin@admin.com"})
   @IsEmail()
   email: string;
 
-  @ApiProperty()
+  @ApiProperty({default: "admin"})
   @IsString()
   password: string;
 }

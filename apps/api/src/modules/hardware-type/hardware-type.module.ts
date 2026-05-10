@@ -6,5 +6,6 @@ import {HardwareTypeRepository} from "./hardware-type.repository";
 @Module({
     controllers: [HardwareTypeController],
     providers: [HardwareTypeService, HardwareTypeRepository],
+    exports: [HardwareTypeRepository],
 })
 export class HardwareTypeModule {}
