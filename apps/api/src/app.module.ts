@@ -12,13 +12,13 @@ import {TelemetryModule} from "./modules/telemetry/telemetry.module";
 @Module({
     imports: [
         AuthModule,
+        TelemetryModule,
+        LogModule,
+        HardwareTypeModule,
+        DeviceStateModule,
+        DeviceModule,
         UserModule,
         HealthModule,
-        HardwareTypeModule,
-        DeviceModule,
-        LogModule,
-        DeviceStateModule,
-        TelemetryModule,
         ConfigModule.forRoot({
             isGlobal: true,
         }),],

@@ -17,27 +17,6 @@ export class LogController {
     constructor(private readonly logService: LogService) {
     }
 
-    @Post('/create-log')
-    // @UseGuards(JwtAuthGuard, RolesGuard)
-    // @Roles(Role.ADMIN)
-    @ApiBearerAuth()
-    @ApiOperation({summary: 'Create a log for a device'})
-    @ApiBody({type: CreateLogDto})
-    @ApiSuccessResponseDecorator(
-        LogDto,
-        201,
-        'Successfully created hardware type',
-    )
-    @ApiErrorResponsesDecorator(401, 403, 404, 409, 400)
-    async createLog(@Body() dto: CreateLogDto) {
-        const data = await this.logService.createLog(dto)
-
-        return {
-            message: 'Successfully created log',
-            data: data
-        }
-    }
-
     @Get()
     @ApiOperation({
         summary: 'Fetch paginated logs',
