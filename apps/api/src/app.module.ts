@@ -7,6 +7,7 @@ import {HardwareTypeModule} from "./modules/hardware-type/hardware-type.module";
 import {DeviceModule} from "./modules/device/device.module";
 import {LogModule} from "./modules/log/log.module";
 import {DeviceStateModule} from "./modules/device-state/device-state.module";
+import {TelemetryModule} from "./modules/telemetry/telemetry.module";
 
 @Module({
     imports: [
@@ -17,6 +18,7 @@ import {DeviceStateModule} from "./modules/device-state/device-state.module";
         DeviceModule,
         LogModule,
         DeviceStateModule,
+        TelemetryModule,
         ConfigModule.forRoot({
             isGlobal: true,
         }),],

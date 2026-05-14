@@ -26,9 +26,9 @@ export class DeviceController {
     @ApiOperation({summary: 'Create a device'})
     @ApiBody({type: CreateDeviceDto})
     @ApiSuccessResponseDecorator(
-        DeviceDto,
-        201,
-        'Successfully created device',
+        undefined,
+        204,
+        'Successfully created telemetry',
     )
     @ApiErrorResponsesDecorator(401, 403, 404, 409, 400)
     async createHardwareType(@Body() dto: CreateDeviceDto) {
