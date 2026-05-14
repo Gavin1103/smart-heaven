@@ -11,5 +11,6 @@ import {HardwareTypeModule} from "../hardware-type/hardware-type.module";
         DeviceService,
         DeviceRepository,
     ],
+    exports: [DeviceRepository],
 })
 export class DeviceModule {}

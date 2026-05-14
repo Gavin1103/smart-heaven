@@ -28,6 +28,14 @@ export class DeviceRepository {
         });
     }
 
+    public async findById(id: number) {
+        return this.prisma.device.findUnique({
+            where: {
+                id: id,
+            },
+        });
+    }
+
     public async doesCodeAlreadyExist(code: string) {
         return (await this.prisma.device.findUnique({
             where: {

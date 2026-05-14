@@ -5,6 +5,8 @@ import {AuthModule} from './modules/auth/auth.module';
 import {ConfigModule} from "@nestjs/config";
 import {HardwareTypeModule} from "./modules/hardware-type/hardware-type.module";
 import {DeviceModule} from "./modules/device/device.module";
+import {LogModule} from "./modules/log/log.module";
+import {DeviceStateModule} from "./modules/device-state/device-state.module";
 
 @Module({
     imports: [
@@ -13,6 +15,8 @@ import {DeviceModule} from "./modules/device/device.module";
         HealthModule,
         HardwareTypeModule,
         DeviceModule,
+        LogModule,
+        DeviceStateModule,
         ConfigModule.forRoot({
             isGlobal: true,
         }),],

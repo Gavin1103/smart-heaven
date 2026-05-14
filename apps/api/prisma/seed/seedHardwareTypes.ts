@@ -8,7 +8,7 @@ export async function seedHardwareTypes() {
     const types = [
         {key: "RAILWAY_BARRIER", name: 'Railway Barrier'},
         {key: "TRAFFIC_LIGHT", name: 'Traffic Light'},
-        {key: "BRIDGE", name: 'Parking Spot'},
+        {key: "BRIDGE", name: 'Bridge'},
     ];
 
     for (const type of types) {

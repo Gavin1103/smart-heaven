@@ -12,8 +12,8 @@ async function main() {
     await seedUsers();
     await seedHardwareTypes();
     await seedDevices();
-    await seedDeviceStates();
-    await seedLogs();
+    // await seedDeviceStates();
+    // await seedLogs();
 }
 
 main()
