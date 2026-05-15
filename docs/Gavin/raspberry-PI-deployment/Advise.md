@@ -91,9 +91,9 @@ This chapter explains why telemetry is suitable for communication between embedd
 
 ## 2.2 Purpose of telemetry
 
-Telemetry is the automatic transfer of technical data from a device to a central system. In the Smart Heaven project,
-this means that devices such as bridges, traffic lights, and railway barriers send their current state, events, and
-sensor values to the NestJS backend.
+Telemetry is the automatic transfer of technical data from a device to a central system (A10 Networks, 2024). In the
+Smart Heaven project, this means that devices such as bridges, traffic lights, and railway barriers send their current
+state, events, and sensor values to the NestJS backend.
 
 Examples of telemetry events include:
 
@@ -126,10 +126,13 @@ Create LOG
 This means that the embedded side only needs to send one API request when something happens. The backend then decides
 how this data is stored.
 
-This is better than requiring embedded devices to call separate endpoints such as `/device-states` and `/logs`, because
+This approach is preferred over requiring embedded devices to call separate endpoints such as `/device-states` and
+`/logs`,
+because
 that would create more network traffic and more failure points. If one request succeeds and the other fails, the
 database could become inconsistent. By handling this inside the backend, the API can update the current state and create
-a log entry in one controlled process.
+a log entry in one controlled process. This approach aligns with the principle of atomic transactions, where related
+operations are processed together to maintain consistency and reliability within the system (GeeksforGeeks, 2025).
 
 ## 2.4 Partial conclusion
 
@@ -210,8 +213,10 @@ A traffic light may send:
 }
 ```
 
-This prevents the database schema from needing new columns for every hardware type. It also matches the flexible `data`
-and `payload` JSON fields defined in the database design.
+This prevents the database schema from needing new columns for every hardware type. Instead, device-specific values can
+be stored in flexible JSON structures. Flexible schemas are commonly used in systems where different devices or data
+sources produce varying types of information (Towards flexible data schemas, 2024). It also matches the flexible data
+and payload JSON fields defined in the database design.
 
 ## 3.4 Payload mapping to database fields
 
@@ -247,8 +252,9 @@ This chapter explains how the backend should process incoming telemetry requests
 ## 4.2 Device identification
 
 The backend should identify devices using `deviceCode` instead of the internal database `id`. This is recommended
-because internal database IDs should not be exposed to embedded devices. A device code is more readable and more stable
-for hardware communication.
+because internal database IDs should not be exposed to embedded devices. Using separate public identifiers improves the
+abstraction between the API and the database structure and reduces direct dependency on internal database records
+(Anwar, 2021). A device code is also more readable and more stable for hardware communication.
 
 Example:
 
@@ -311,7 +317,9 @@ The recommended backend process is:
 ```
 
 If possible, the state update and log creation should happen in one database transaction. This keeps the data
-consistent. If one operation fails, the other should not be committed either.
+consistent. If one operation fails, the other should not be committed either. Database transactions are designed to
+bundle multiple operations into one all-or-nothing process, which helps prevent partial updates and inconsistent data
+(3.4. Transactions, 2026).
 
 ## 4.5 Partial conclusion
 
@@ -423,7 +431,8 @@ During local development, telemetry requests may be accepted without authenticat
 network. However, when the API is deployed outside a local network, authentication should be added.
 
 The recommended approach is to use a device API key. Each device should have its own API key, and the backend should
-store only the hashed version of that key in the `DEVICE` entity.
+store only the hashed version of that key in the `DEVICE` entity. Storing hashed API keys reduces the risk of exposing
+sensitive credentials if the database is compromised (Dhandala, 2026).
 
 The device can then send the key using a header:
 
@@ -431,8 +440,8 @@ The device can then send the key using a header:
 x-api-key: <device-api-key>
 ```
 
-This is preferred over sharing one global secret across all devices, because individual device keys can be rotated or
-disabled when needed.
+Using separate API keys per device is preferred over sharing one global secret across all devices, because individual
+keys can be rotated, revoked, or disabled when needed. This improves security and device management (Dhandala, 2026).
 
 ## 6.3 Error handling
 
@@ -440,9 +449,11 @@ The embedded device should treat a successful `2xx` response as confirmation tha
 backend returns an error, the device may log the error locally.
 
 For the current Smart Heaven implementation, it is an intentional trade-off that devices do not retry failed telemetry
-requests. This simplifies the embedded implementation and reduces the risk of duplicate entries. However, this means
-that missing telemetry records may represent connectivity gaps rather than actual system events. This trade-off is
-acceptable in edge computing scenarios where occasional data loss is preferred over implementation complexity.
+requests. According to Gregersen (2024), a _best-effort_ delivery approach without retransmission can be suitable in
+IoT environments where occasional data loss is acceptable for non-critical updates. This approach simplifies the
+embedded implementation and reduces the risk of duplicate entries. However, it also means that missing telemetry records
+may represent connectivity gaps rather than actual system events. For this project, this trade-off is considered
+acceptable because reducing implementation complexity is prioritized over guaranteed delivery.
 
 The backend should return clear error responses:
 
@@ -528,19 +539,18 @@ Based on the telemetry flow and the existing database design, the following reco
 
 # 9. References
 
-* Docker Inc. (2024, October 22). Publishing and exposing ports. Docker Documentation. Retrieved April 16, 2026,
-  from [https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/](https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/)
-
-* GeeksforGeeks. (2025, July 23). Centralized Logging Systems System design. GeeksforGeeks. Retrieved May 8, 2026,
-  from [https://www.geeksforgeeks.org/system-design/centralized-logging-systems-system-design/](https://www.geeksforgeeks.org/system-design/centralized-logging-systems-system-design/)
-
-* GeeksforGeeks. (2025, July 23). How to design databases for IoT Applications. GeeksforGeeks. Retrieved May 8, 2026,
-  from [https://www.geeksforgeeks.org/dbms/how-to-design-databases-for-iot-applications/](https://www.geeksforgeeks.org/dbms/how-to-design-databases-for-iot-applications/)
-
-* Venzl, G. (2023, July 5). JSON and relational Tables: How to get the best of both. The New Stack. Retrieved May 8,
-  2026,
-  from [https://thenewstack.io/json-and-relational-tables-how-to-get-the-best-of-both/](https://thenewstack.io/json-and-relational-tables-how-to-get-the-best-of-both/)
-
 * Dhandala, N. (2026, February 20). API key Management Best Practices for Secure Services. OneUptime | One Complete
   Observability platform. Retrieved May 8, 2026,
   from [https://oneuptime.com/blog/post/2026-02-20-api-key-management-best-practices/view#storing-api-keys-securely](https://oneuptime.com/blog/post/2026-02-20-api-key-management-best-practices/view#storing-api-keys-securely)
+* What is IoT Telemetry? | Glossary | A10 Networks. (2024, May 23). A10
+  Networks. https://www.a10networks.com/glossary/what-is-iot-telemetry/
+* GeeksforGeeks. (2025, July 23). Using atomic transactions to power an idempotent API.
+  GeeksforGeeks. https://www.geeksforgeeks.org/dbms/using-atomic-transactions-to-power-an-idempotent-api/
+* Towards flexible data schemas. (2024, 13 mei). Medium. Retrieved May 8, 2026,
+  from https://medium.com/radiant-earth-insights/towards-flexible-data-schemas-483735a0993c
+* Anwar. (2021, September 25). Do not expose database ids in your URLs. DEV
+  Community. Retrieved May 8, 2026, from https://dev.to/anwar_nairi/do-not-expose-database-ids-in-your-urls-567
+* 3.4. transactions. (2026, May 14). PostgreSQL
+  Documentation. https://www.postgresql.org/docs/current/tutorial-transactions.html
+* Gregersen, C. (2024, November 19). Ensuring quality of service (QOS) in IoT networks.
+  Nabto. https://www.nabto.com/ensuring-quality-of-service-qos-in-iot-networks/
