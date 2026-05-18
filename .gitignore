@@ -8,3 +8,7 @@ packages/shared-types/dist
 
 *.tsbuildinfo
 apps/embedded/smart_city_v2/.pio
+# Local C++ / PlatformIO / Clangd tooling
+.clangd
+compile_commands.json
+gcc_macros.txt
