@@ -191,28 +191,39 @@ Static analysis: the codebase compiles cleanly under PlatformIO's ESP32 Arduino 
 
 ### 9.1 Peer Review
 
-The code has been submitted for review by a teammate through the GitLab merge request process on branch `feature/bridge_pcb`. The review is currently **in progress**. The outcome and any key feedback will be documented here and in the GitLab MR once the review is complete.
+The reworked code was peer-reviewed by Hugo through the GitLab merge request process on branch `feature/bridge_pcb`. Hugo went through the I2C drivers, the subsystem refactoring, and the FSM translation, and **approved the change** — the implementation was assessed as good and ready to proceed.
+
+![Peer review feedback from Hugo](../../assets/images/rocco/bridge-review.png)
 
 ---
 
 ### 9.2 AI Code Review
 
-An AI-assisted code review was performed using Claude Sonnet 4.6 on the files in `lib/BridgeSystem/` and `lib/MCP23017/` and `lib/PCA9685/`.
+A comprehensive AI-assisted code review was performed across the full `feature/bridge_pcb` branch — the new I2C drivers (`MCP23017`, `PCA9685`), the telemetry task, the reworked subsystems in `lib/BridgeSystem/`, and the firmware entry point. The complete findings are documented in a dedicated review:
+
+- [Bridge PCB Code Review](./bridge_pcb_code_review.md)
 
 **Overall verdict**
 
-The reworked code is a correct and faithful translation of the Rust FSM logic. The non-blocking architecture is preserved, the subsystem separation is clean, and I2C address management is handled in a single location with no duplication. No behavioral regressions were identified.
+The review confirmed that the rework is well-structured: the driver layering is clean, the FSM logic is untouched, the I2C bus is mutex-protected, and the telemetry path is correctly decoupled through a FreeRTOS queue. No behavioral regressions from the Rust prototype were identified.
+
+However, the review also found that routing time-critical signals through the I2C expander introduced two sensor-reliability problems that cannot be resolved in firmware alone.
 
 ---
 
 **Issues found**
 
-| # | Issue | Priority | Notes |
-|---|---|---|---|
-| 1 | Magic number `500` in `startHomingMotor()` | Low | The `+500` step margin in `_motion.moveBy(-(FULL_ROTATION + HOMING_EXTRA_STEPS + 500))` is undocumented. Should be a named constant like `HOMING_MARGIN_STEPS` for clarity. |
-| 2 | `stopBarriers()` is a no-op | Low | The method exists but intentionally does nothing (the comment explains why). Since the FSM no longer calls it, it could be removed or marked `[[deprecated]]` to prevent future confusion. |
-| 3 | `setWaterLightsRedGreen()` only sets Red | Low | The comment in `BridgeController.cpp:475` acknowledges that simultaneous Red+Green output requires a future `BridgeSignaling` API extension. The state name `WaterPrepRedGreen` does not match current behavior and may mislead during debugging. Consider renaming the state or adding a `setWaterTrafficPrepare()` API. |
-| 4 | No compile-time check on node address range | Trivial | `_mcpAddr` and `_pcaAddr` subtract `ADDR_BRIDGE_MIN` without asserting that `address >= ADDR_BRIDGE_MIN`. A `static_assert` or runtime guard in `begin()` would prevent silent misconfiguration. |
+| Severity | Issue | Status |
+|---|---|---|
+| High | HC-SR04 sonar echo pulses can be missed at the 100 Hz poll rate — boat detection is unreliable as written | Open — needs hardware/design decision |
+| High | HX711 load cell powers down during each I2C bit-bang read — weight readings are not trustworthy | Open — needs hardware/design decision |
+| Medium | `MCP23017` reads returned `0x00` on I2C failure, which active-low logic reads as every input triggered | **Fixed** — reads now return last-known-good |
+| Medium | `BridgeController::begin()` failure was discarded by `bridgeTask()`, running a blind loop over a dead bus | **Fixed** — task now halts with a fatal log |
+| Medium | No WiFi reconnection — telemetry was lost permanently after the first disconnect | **Fixed** — `WiFi.setAutoReconnect(true)` enabled |
+| Medium | Sonar re-triggers every 20 ms because the PCA9685 prescaler is shared with the 50 Hz servos | Open — needs hardware/design decision |
+| Low | Unchecked actuator I2C writes; encoder under-counts on fast manual rotation | Observation only |
+
+The three medium-severity robustness issues were fixed immediately. The two high-severity issues are design-level constraints of driving the sonar echo and HX711 clock through the I2C expander; they require a hardware decision before the ultrasonic and load-cell features can be relied upon. Detailed recommendations are in the full review document.
 
 ---
 
@@ -221,11 +232,11 @@ The reworked code is a correct and faithful translation of the Rust FSM logic. T
 - The `BridgeMotion` barrier stagger pattern correctly prevents both servos from drawing peak current simultaneously, directly implementing the power constraint from the power analysis.
 - The `transitionTo()` method is the single point of state change, making it easy to trace and extend telemetry without scattering state logic.
 - I2C driver implementations are minimal and focused — the MCP23017 driver preserves the upper nibble of Port A when writing stepper patterns, which is a non-obvious but correct requirement.
-- The FSM's debounce strategy (1 s boat confirmation, 2 s clearance check window) matches the safety specification without introducing any blocking waits.
+- Telemetry is cleanly decoupled: `enqueue()` is non-blocking and safe to call from the 100 Hz bridge task, with serialisation and HTTP handled on a separate FreeRTOS task.
 
 **Conclusion of AI review**
 
-The implementation is in a deployable state from a code quality standpoint. The four issues above are all low or trivial priority. There are no safety-critical defects, no behavioral regressions from the Rust prototype, and no structural issues that would prevent hardware validation.
+The implementation is structurally sound and the code-quality issues are minor and addressed. However, the two high-severity sensor-reliability issues mean the ultrasonic and load-cell sensing paths should not be treated as production-ready until the underlying hardware/design constraint is resolved or those features are explicitly feature-gated.
 
 ---
 
@@ -253,6 +264,6 @@ A detailed test plan will be written as a follow-up document in the next sprint.
 
 The bridge PCB node firmware has been reworked from the Rust prototype into a C++ implementation that integrates with the shared city firmware stack. The FSM logic and safety behavior have been faithfully preserved. Two new I2C drivers (MCP23017, PCA9685) were implemented to route all hardware signals through the bus, enabling the modular node-addressed architecture described in the architecture analysis.
 
-The code has been submitted for peer review and reviewed by AI analysis. No safety-critical or structural issues were found. Hardware validation is deferred to the next sprint, pending PCB availability, and a test plan will be produced at that point.
+The code was peer-reviewed by Hugo and analysed through an AI-assisted code review. The review confirmed the rework is structurally sound, with no behavioral regressions from the Rust prototype. The medium-severity robustness issues it identified were fixed, while two high-severity sensor-reliability issues (sonar echo timing and HX711 power-down) were flagged as design-level constraints requiring a hardware decision. Hardware validation is deferred to the next sprint, pending PCB availability, and a test plan will be produced at that point.
 
 This demonstrates that the rework phase of the bridge PCB development has been completed as designed and is ready for hardware integration.

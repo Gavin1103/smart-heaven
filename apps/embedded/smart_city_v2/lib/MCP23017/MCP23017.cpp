@@ -17,14 +17,14 @@ bool MCP23017::begin(uint8_t iodirA, uint8_t iodirB, uint8_t gppuA, uint8_t gppu
 
 uint8_t MCP23017::readPortA() {
     uint8_t val = 0;
-    _bus.readBytes(_addr, REG_GPIOA, &val, 1);
-    return val;
+    if (_bus.readBytes(_addr, REG_GPIOA, &val, 1)) _lastInputA = val;
+    return _lastInputA;
 }
 
 uint8_t MCP23017::readPortB() {
     uint8_t val = 0;
-    _bus.readBytes(_addr, REG_GPIOB, &val, 1);
-    return val;
+    if (_bus.readBytes(_addr, REG_GPIOB, &val, 1)) _lastInputB = val;
+    return _lastInputB;
 }
 
 void MCP23017::writePortA(uint8_t val) {

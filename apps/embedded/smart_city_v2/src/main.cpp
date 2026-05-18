@@ -16,7 +16,15 @@ static telemetry::TelemetryManager gTelemetry(TELEMETRY_ENDPOINT, TELEMETRY_DEVI
 bridge::BridgeController bridgeNode(i2c, 0x10, &gTelemetry);
 
 void bridgeTask(void *pvParameters) {
-    bridgeNode.begin();
+    if (!bridgeNode.begin()) {
+        // PCB not responding (MCP23017 / PCA9685 missing or mis-addressed).
+        // Running update() over a dead bus would drive a blind control loop,
+        // so halt here instead and let the error log stand.
+        Serial.println("[Bridge] FATAL: begin() failed — bridge task halted");
+        for (;;) {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+    }
     for(;;) {
         bridgeNode.update();
         vTaskDelay(pdMS_TO_TICKS(10)); // 100 Hz logic rate
@@ -25,6 +33,9 @@ void bridgeTask(void *pvParameters) {
 
 static void connectWiFi() {
     Serial.printf("[WiFi] Connecting to \"%s\"\n", TELEMETRY_WIFI_SSID);
+    // Reconnect automatically if the link drops later — otherwise telemetry is
+    // lost permanently after the first disconnect.
+    WiFi.setAutoReconnect(true);
     WiFi.begin(TELEMETRY_WIFI_SSID, TELEMETRY_WIFI_PASSWORD);
 
     unsigned long start = millis();

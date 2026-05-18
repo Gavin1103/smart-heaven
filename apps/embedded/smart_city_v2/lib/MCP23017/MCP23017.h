@@ -33,6 +33,12 @@ private:
     uint8_t     _latchA = 0;
     uint8_t     _latchB = 0;
 
+    // Last successfully read input bytes. Returned when an I2C read fails so a
+    // transient bus error cannot inject a spurious all-low (= all active-low
+    // inputs triggered) reading into the FSM. Seeded 0xFF = nothing triggered.
+    uint8_t     _lastInputA = 0xFF;
+    uint8_t     _lastInputB = 0xFF;
+
     // MCP23017 register addresses (IOCON.BANK=0)
     static constexpr uint8_t REG_IODIRA = 0x00;
     static constexpr uint8_t REG_IODIRB = 0x01;
