@@ -3,7 +3,6 @@
 
 #include "MCP23017.h"
 #include "PCA9685.h"
-#include "city_config.h"
 #include <Arduino.h>
 
 namespace bridge {
