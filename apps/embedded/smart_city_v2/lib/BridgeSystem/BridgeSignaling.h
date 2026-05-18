@@ -21,7 +21,7 @@ enum class Color : uint8_t { Off, Red, Green, Yellow };
 ///   Q3 Water Red   Q4 Water Green
 ///   Q5 Status 1    Q6 Status 2      Q7 Fault
 ///
-/// Buzzer: PCA9685 CH2 at 50 Hz — full-on for alarm on, full-off for silent.
+/// Buzzer: PCA9685 CH2 at 50 Hz -- full-on for alarm on, full-off for silent.
 /// The 500 ms alarm toggle is software-driven by update().
 ///
 /// Call begin() once in setup(). Call update() every loop() iteration.
@@ -63,7 +63,7 @@ private:
     unsigned long _alarmLastToggle = 0;
 
     // Shift 8 bits MSB-first into the 74HC595 via MCP23017 and latch.
-    // Mirrors write_byte() from shift_register.rs — same bit order.
+    // Mirrors write_byte() from shift_register.rs -- same bit order.
     void _writeByte(uint8_t data);
     void _flushOutputs();
     void _setBuzzerPwm(bool on);

@@ -39,7 +39,7 @@ public:
     bool isStepperMoving() const { return _stepperRemaining > 0; }
     bool isBarrierMoving()  const { return _barrierPhase != BarrierPhase::Idle; }
 
-    // Calibration constants — same values as before; exposed for hwtest
+    // Calibration constants -- same values as before; exposed for hwtest
     static constexpr uint8_t L_SERVO_OPEN   = 180;
     static constexpr uint8_t L_SERVO_CLOSED = 90;
     static constexpr uint8_t R_SERVO_OPEN   = 90;

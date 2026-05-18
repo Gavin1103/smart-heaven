@@ -17,7 +17,7 @@ class BridgeController : public CityModule {
 public:
     // address = bridge node logical ID (0x10 = bridge 1, 0x11 = bridge 2, ...).
     // IC addresses on the PCB are derived automatically from this value.
-    // telemetry is optional — pass nullptr to disable remote logging.
+    // telemetry is optional -- pass nullptr to disable remote logging.
     BridgeController(I2CManager& bus, uint8_t address,
                      telemetry::TelemetryManager* telemetry = nullptr);
 
@@ -29,12 +29,12 @@ private:
     I2CManager& _bus;
     uint8_t     _address;
 
-    // Bridge Node PCB peripherals — must be declared before subsystems so that
+    // Bridge Node PCB peripherals -- must be declared before subsystems so that
     // C++ member initialisation order places them first in the constructor.
     MCP23017 _mcp;
     PCA9685  _pca;
 
-    // Hardware subsystems — all I/O now routed through _mcp and _pca.
+    // Hardware subsystems -- all I/O now routed through _mcp and _pca.
     bridge::BridgeSignaling _signaling;
     bridge::BridgeMotion    _motion;
     bridge::BridgeSensors   _sensors;

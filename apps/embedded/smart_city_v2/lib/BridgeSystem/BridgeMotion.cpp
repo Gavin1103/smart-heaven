@@ -2,7 +2,7 @@
 
 namespace bridge {
 
-// 28BYJ-48 half-step sequence — 8 phases, lower nibble only (GPA0-GPA3 = IN1-IN4).
+// 28BYJ-48 half-step sequence -- 8 phases, lower nibble only (GPA0-GPA3 = IN1-IN4).
 // Translated from HALF_STEP_SEQ in stepper.rs. Upper nibble kept 0 here;
 // _applyStepperPattern() ORs in the preserved upper bits from the MCP23017 latch.
 const uint8_t BridgeMotion::HALF_STEP_SEQ[8] = {

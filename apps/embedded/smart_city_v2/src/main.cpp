@@ -10,10 +10,10 @@
 static I2CManager i2c(I2C_SDA_PIN, I2C_SCL_PIN, 400000);
 
 // Remote telemetry — POST JSON events to the backend over WiFi
-static telemetry::TelemetryManager telemetry(TELEMETRY_ENDPOINT, TELEMETRY_DEVICE_ID);
+static telemetry::TelemetryManager gTelemetry(TELEMETRY_ENDPOINT, TELEMETRY_DEVICE_ID);
 
 // Bridge state machine wired to telemetry so every state change is reported
-bridge::BridgeController bridgeNode(i2c, 0x10, &telemetry);
+bridge::BridgeController bridgeNode(i2c, 0x10, &gTelemetry);
 
 void bridgeTask(void *pvParameters) {
     bridgeNode.begin();
@@ -48,7 +48,7 @@ void setup() {
     i2c.begin();
 
     connectWiFi();
-    telemetry.begin();
+    gTelemetry.begin();
 
     // Launch bridge logic as a separate thread
     xTaskCreate(bridgeTask, "BridgeTask", 4096, NULL, 1, NULL);

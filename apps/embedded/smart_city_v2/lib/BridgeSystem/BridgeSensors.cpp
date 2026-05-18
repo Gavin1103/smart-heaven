@@ -123,7 +123,7 @@ void BridgeSensors::_updateHx711() {
 
 // Bit-bangs 24 bits from HX711 via MCP23017 Port A.
 // SCK HIGH per bit lasts ~200 us (one I2C write), exceeding the HX711 60 us
-// power-down threshold. See bridge_pcb_design.md sec 4.4 — deliberate trade-off.
+// power-down threshold. See bridge_pcb_design.md sec 4.4 -- deliberate trade-off.
 int32_t BridgeSensors::_hx711ReadRaw() {
     int32_t value = 0;
     for (uint8_t i = 0; i < 24; i++) {
