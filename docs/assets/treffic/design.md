@@ -63,3 +63,9 @@ The prototype shows that smart traffic lights can help improve both traffic flow
 Overall, the project successfully demonstrates the functionality and potential of a smart traffic light system and provides a strong foundation for future improvements and real-world implementation.
 
 ---
+
+## 6. Recommendation
+
+Based on the results of this prototype, it is recommended to further develop and use the smart traffic light system within the smart city. Unlike traditional traffic lights that use fixed timers, this system responds to real-time traffic situations using ultrasonic sensors.
+
+The system improves traffic flow while still prioritizing pedestrians, making it especially suitable for shopping streets and safer environments. The prototype demonstrates that the product is functional, adaptive, and capable of creating a safer and more efficient traffic system.
