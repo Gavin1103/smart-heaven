@@ -39,3 +39,27 @@ The video is intended for the mayor of the city and for anyone interested in the
 👉 [Watch the video](./trafficlight_demo.mp4)
 
 ---
+## 3. Content of the Video
+
+In this video, I demonstrate how the smart traffic light system operates. To simulate cars waiting at the traffic lights, I place my hand in front of the ultrasonic sensors. This allows the system to detect a “vehicle” and respond accordingly.
+
+The demonstration is performed on the different sides of the T-crossing to show how the system reacts to traffic coming from multiple directions. The video highlights how the traffic lights automatically adapt to real-time traffic situations while still prioritizing pedestrians whenever possible.
+
+---
+
+## 4. Purpose of the Video
+
+The purpose of this video is to demonstrate that the smart traffic light system is a working prototype that could be used within a smart city environment. It is intended to show the mayor how the system can improve both traffic flow and pedestrian safety by dynamically responding to traffic conditions.
+
+The video also provides insight into the practical operation of the system and the technologies used to make the traffic lights smarter and more efficient.
+
+---
+## 5. Conclusion
+
+In conclusion, this smart traffic light prototype demonstrates how traffic systems can become more efficient and adaptive by using real-time sensor data. By using ultrasonic sensors to detect vehicles, the system is able to automatically respond to changing traffic situations while still prioritizing pedestrians in a shopping street environment.
+
+The prototype shows that smart traffic lights can help improve both traffic flow and pedestrian safety. Instead of relying on fixed timers, the system dynamically changes the traffic lights based on actual traffic conditions. This creates a more balanced and efficient solution for modern smart cities.
+
+Overall, the project successfully demonstrates the functionality and potential of a smart traffic light system and provides a strong foundation for future improvements and real-world implementation.
+
+---
