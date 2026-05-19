@@ -30,3 +30,12 @@ This document contains the following:
 - A video demonstration
 - An explanation of the video
 - The purpose of the video
+---
+
+## 2. Video
+
+The video is intended for the mayor of the city and for anyone interested in the functionality and behavior of the smart traffic light system.
+
+👉 [Watch the video](./trafficlight_demo.mp4)
+
+---
