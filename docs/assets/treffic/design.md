@@ -1,12 +1,11 @@
-title: Simulation Smart Traffic Light
-author: Hugo Janse
-date: 19/05/2026
-version: 1.0
-classification: Internal
-client: The Mayor of the City
-company: Smart Heaven
-
----
+| Information | Details |
+|---|---|
+| Author | Hugo Janse |
+| Date | 19/05/2026 |
+| Version | 1.0 |
+| Classification | Internal |
+| Client | The Mayor of the City |
+| Company | Smart Heaven |
 
 # Table of Contents
 
