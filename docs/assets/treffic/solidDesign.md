@@ -1,11 +1,13 @@
 # Analysing a PCB Design for Reliable Smart Systems
-Made by: Hugo Janse  
-Date: 07-05-2026  
-Version: 1.1  
-Classification: Student HBO-ICT  
-Client: Mayor of the city  
-Company: Smart Haven  
 
+| Information | Details |
+|---|---|
+| Made by | Hugo Janse |
+| Date | 07-05-2026 |
+| Version | 1.1 |
+| Classification | Student HBO-ICT |
+| Client | Mayor of the city |
+| Company | Smart Haven |
 ## Table of Contents
 
 - [1. Introduction](#1-introduction)
@@ -17,8 +19,8 @@ Company: Smart Haven
   
   - [3.3 Printed Circuit Boards (PCBs)](#33-printed-circuit-boards-pcbs)
     
-- [4. Conclusion](#4-results)
-- [5. Advise](#5-advise)
+- [4. Conclusion](#4-conclusion)
+- [5. Recommendation](#5-recommendation)
 - [6. Sources](#6-sources)
 
 
@@ -27,11 +29,11 @@ Company: Smart Haven
 
 ## 1. Introduction
 
-In modern smart systems, such as smart traffic lights, reliability is critical. System failures can lead to unsafe situations and disrupt traffic flow. During the development process, a breadboard was used to construct the circuit. However, this approach resulted in several issues, including loose wires and unstable connections.
+In modern smart systems, such as smart traffic lights, reliability is critical. System failures can lead to unsafe situations, disrupt traffic flow, and create dangerous conditions for both drivers and pedestrians. During the development process of the smart traffic light system, a breadboard was used to construct and test the circuit. However, this approach caused several issues, including loose wires, unstable connections, and unclear circuit layouts.
 
-Because of these issues, we wanted to understand how to create a more reliable system. This led to the following learning question:
-he main question of this report is:
+Because of these problems, it became important to investigate how a more reliable and readable traffic light system could be developed. Understanding the differences between breadboards, perfboards, and printed circuit boards (PCBs) can help improve the stability, readability, and overall quality of the system.
 
+The main question of this report is:
 **How can a reliable and readable circuit system for a smart city environment be developed using breadboards, perfboards, and PCBs?**
 
 - To answer this question, the following sub-questions are used:
@@ -73,7 +75,7 @@ Breadboards are commonly used for testing and prototyping purposes. They are eas
 
 However, breadboards have several disadvantages. The connections are not permanent, wires can easily come loose, and the large number of wires can make the circuit difficult to read and understand. This can lead to unwanted errors and makes it harder to identify problems. Breadboards are also hard to transport.
 
-### sub-conclusion
+### Sub-conclusion
 
 ####  Advantages
 - Easy to use for beginners  
@@ -95,7 +97,7 @@ Perfboards (prototype boards) are a step up from breadboards. Components are sol
 
 However, perfboards can still become messy if not designed properly, and the layout is not always as clear or structured as a PCB. It can also be difficult to maintain a clean and readable design. This also requires a certain level of soldering.(Instructables, 2024)
 
-### sub-conclusion
+### Sub-conclusion
 
 #### Advantages
 - More stable and reliable connections than a breadboard  
@@ -115,7 +117,7 @@ However, perfboards can still become messy if not designed properly, and the lay
 PCBs are used for final and professional designs. Components are placed and connected through a structured layout, which makes the circuit more reliable, organized, and easier to read. Because the connections are fixed, there is no risk of loose wires. PCBs also allow for a more technical and clean design, which improves both reliability and readability. PCBs are easy to transport without the worry of wires coming loose.
 
 However, a PCB requires careful planning before making one. It is always recommended to first create and test a design on a breadboard or, if needed, a perfboard. The design must be completed in advance, because once the PCB is made, it is difficult to make changes. Therefore, it is important to ensure that the design is fully working and tested before creating the PCB.(Lotay, 2026)
-### sub-conclusion
+### Sub-conclusion
 #### Advantages
 - Very reliable and stable connections  
 - No risk of loose wires  
@@ -135,17 +137,19 @@ However, a PCB requires careful planning before making one. It is always recomme
 
 ## 4. Conclusion
 
-as we have seen in chapter 1 to 3 what the diffrend ways are to design a sercet and understanding the differences between breadboards, perfboards, and printed circuit boards (PCBs). Each method has its own strengths and weaknesses, so the choice depends on the intended use.
+To answer the main question, the research shows that breadboards, perfboards, and printed circuit boards (PCBs) all have different purposes in the development process of an electronic circuit system. Each method has its own advantages and disadvantages, depending on the intended use of the system.
 
-Breadboards are useful for testing and experimenting because they are easy to use and modify. They are also a good way to start prototyping. However, they are not reliable for long-term use due to loose wires and unclear connections. Over time, wires can loosen, which can cause the circuit to fail. Perfboards provide more stable and permanent connections, but they can still become messy and harder to read if they are not designed carefully.
+Breadboards are useful for testing and experimenting because they are easy to use and modify. They are a good solution for creating prototypes and testing circuit designs. However, breadboards are not reliable for long-term use because wires can easily come loose and the circuit layout can become unclear and difficult to read.
 
-PCBs offer the most reliable and professional solution. They provide a clean, structured, and readable design with fixed connections, which eliminates the risk of loose wires. However, they require careful planning and cannot easily be modified after production.
+Perfboards provide more stable and permanent connections because the components are soldered onto the board. This improves the reliability of the circuit compared to a breadboard. However, perfboards can still become messy and difficult to understand if the layout is not carefully designed.
 
-Overall, the results show that while breadboards and perfboards are suitable for prototyping, a PCB is the best choice for creating a stable, readable, and reliable final system.
+PCBs provide the most reliable and professional solution. They offer a clean, structured, and readable design with fixed connections, which reduces the risk of loose wires and connection failures. Although PCBs require careful planning and are more difficult to modify after production, they are the best choice for creating a stable, reliable, and long-term final system.
+
+Overall, the results show that breadboards and perfboards are suitable for prototyping and testing, while a PCB is the best solution for developing a reliable and readable final system for smart city applications.
 
 ---
 
-## 5. Recomenndation
+## 5. Recommendation
 
 Based on the findings, the following approach is recommended for designing and realising an electronic circuit.
 
