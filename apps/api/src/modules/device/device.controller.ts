@@ -6,16 +6,23 @@ import {UpdateDeviceDto} from "./dto/update-device.dto";
 import {DeviceDto} from "./dto/device.dto";
 import {ApiSuccessResponseDecorator} from "../../common/decorators/api-success-response.decorator";
 import {ApiErrorResponsesDecorator} from "../../common/decorators/api-error-response.decorator";
+import {JwtAuthGuard} from "../auth/guards/jwt-auth.guard";
+import {RolesGuard} from "../auth/guards/roles.guard";
+import {Roles} from "../auth/decorators/roles.decorator";
+import {Role} from "@generated/prisma/enums";
 
 @ApiTags('devices')
 @Controller('devices')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class DeviceController {
 
     constructor(private readonly deviceService: DeviceService) {
     }
 
     @Post()
-    @ApiBearerAuth()
+    @UseGuards(RolesGuard)
+    @Roles(Role.ADMIN)
     @ApiOperation({summary: 'Create a device'})
     @ApiBody({type: CreateDeviceDto})
     @ApiSuccessResponseDecorator(DeviceDto, 201, 'Successfully created device')
@@ -28,6 +35,7 @@ export class DeviceController {
     @Get()
     @ApiOperation({summary: 'Get all devices'})
     @ApiSuccessResponseDecorator(DeviceDto, 200, 'Devices fetched successfully')
+    @ApiErrorResponsesDecorator(401)
     async findAll() {
         const data = await this.deviceService.findAll();
         return {message: 'Devices fetched successfully', data};
@@ -36,14 +44,15 @@ export class DeviceController {
     @Get(':id')
     @ApiOperation({summary: 'Get a device by ID'})
     @ApiSuccessResponseDecorator(DeviceDto, 200, 'Device fetched successfully')
-    @ApiErrorResponsesDecorator(404)
+    @ApiErrorResponsesDecorator(401, 404)
     async findById(@Param('id', ParseIntPipe) id: number) {
         const data = await this.deviceService.findById(id);
         return {message: 'Device fetched successfully', data};
     }
 
     @Patch(':id')
-    @ApiBearerAuth()
+    @UseGuards(RolesGuard)
+    @Roles(Role.ADMIN)
     @ApiOperation({summary: 'Update a device'})
     @ApiBody({type: UpdateDeviceDto})
     @ApiSuccessResponseDecorator(DeviceDto, 200, 'Device updated successfully')
@@ -58,7 +67,8 @@ export class DeviceController {
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    @ApiBearerAuth()
+    @UseGuards(RolesGuard)
+    @Roles(Role.ADMIN)
     @ApiOperation({summary: 'Delete a device'})
     @ApiErrorResponsesDecorator(401, 403, 404)
     async deleteDevice(@Param('id', ParseIntPipe) id: number): Promise<void> {

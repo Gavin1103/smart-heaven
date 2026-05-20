@@ -1,30 +1,26 @@
-import {Body, Controller, HttpCode, HttpStatus, Post} from '@nestjs/common';
-import {ApiBody, ApiOperation, ApiTags} from '@nestjs/swagger';
+import {Body, Controller, HttpCode, HttpStatus, Post, UseGuards} from '@nestjs/common';
+import {ApiBearerAuth, ApiBody, ApiOperation, ApiTags} from '@nestjs/swagger';
 import {TelemetryService} from './telemetry.service';
 import {CreateTelemetryDto} from "./dto/create-telemetry.dto";
 import {ApiErrorResponsesDecorator} from "../../common/decorators/api-error-response.decorator";
 import {ApiSuccessResponseDecorator} from "../../common/decorators/api-success-response.decorator";
 import {ApiResponseDto} from "../../common/dto/api-response.dto";
+import {JwtAuthGuard} from "../auth/guards/jwt-auth.guard";
 
 @ApiTags('Telemetry')
 @Controller('telemetry')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class TelemetryController {
     constructor(private readonly telemetryService: TelemetryService) {
     }
 
     @Post()
     @HttpCode(HttpStatus.NO_CONTENT)
-    // @UseGuards(JwtAuthGuard, RolesGuard)
-    // @Roles(Role.ADMIN)
-    // @ApiBearerAuth()
     @ApiOperation({summary: 'Receive telemetry from embedded devices'})
     @ApiBody({type: CreateTelemetryDto})
-    @ApiSuccessResponseDecorator(
-        ApiResponseDto,
-        204,
-        "Successfully created telemetry"
-    )
-    @ApiErrorResponsesDecorator(401, 403, 404, 400)
+    @ApiSuccessResponseDecorator(ApiResponseDto, 204, "Successfully created telemetry")
+    @ApiErrorResponsesDecorator(401, 404, 400)
     async receiveTelemetry(@Body() dto: CreateTelemetryDto) {
         await this.telemetryService.receiveTelemetry(dto);
     }

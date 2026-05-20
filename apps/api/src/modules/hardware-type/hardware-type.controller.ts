@@ -13,6 +13,8 @@ import {Role} from "@generated/prisma/enums";
 
 @ApiTags('hardware-types')
 @Controller('hardware-types')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class HardwareTypeController {
     constructor(private readonly hardwareTypeService: HardwareTypeService) {
     }
