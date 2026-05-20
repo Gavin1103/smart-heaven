@@ -3,28 +3,54 @@
 
 #include "CityModule.h"
 #include "I2CManager.h"
+#include "MCP23017.h"
+#include "PCA9685.h"
 #include "BridgeSignaling.h"
 #include "BridgeMotion.h"
 #include "BridgeSensors.h"
+#include "TelemetryManager.h"
+#include "city_config.h"
 
 namespace bridge {
 
 class BridgeController : public CityModule {
 public:
-    BridgeController(I2CManager& bus, uint8_t address);
+    // address = bridge node logical ID (0x10 = bridge 1, 0x11 = bridge 2, ...).
+    // IC addresses on the PCB are derived automatically from this value.
+    // telemetry is optional -- pass nullptr to disable remote logging.
+    BridgeController(I2CManager& bus, uint8_t address,
+                     telemetry::TelemetryManager* telemetry = nullptr);
 
     bool begin() override;
     void update() override;
     const char* getName() override { return "BridgeNode"; }
 
 private:
-    I2CManager& _bus;      // reserved for future I2C peripheral integration
-    uint8_t     _address;  // reserved for future I2C peripheral integration
+    I2CManager& _bus;
+    uint8_t     _address;
 
-    // Hardware subsystems (direct GPIO, no I2C yet)
+    // Bridge Node PCB peripherals -- must be declared before subsystems so that
+    // C++ member initialisation order places them first in the constructor.
+    MCP23017 _mcp;
+    PCA9685  _pca;
+
+    // Hardware subsystems -- all I/O now routed through _mcp and _pca.
     bridge::BridgeSignaling _signaling;
     bridge::BridgeMotion    _motion;
     bridge::BridgeSensors   _sensors;
+
+    telemetry::TelemetryManager* _telemetry;
+
+    // Derive MCP23017 I2C address from node address (see city_config.h)
+    static uint8_t _mcpAddr(uint8_t nodeAddr) {
+        return static_cast<uint8_t>(ADDR_BRIDGE_MCP_BASE +
+               (nodeAddr - ADDR_BRIDGE_MIN));
+    }
+    // Derive PCA9685PW I2C address from node address
+    static uint8_t _pcaAddr(uint8_t nodeAddr) {
+        return static_cast<uint8_t>(ADDR_BRIDGE_PCA_BASE +
+               (nodeAddr - ADDR_BRIDGE_MIN));
+    }
 
     // -------------------------------------------------------------------------
     // Timing constants (translated from legacy/bridge/src/config.rs)
@@ -42,7 +68,7 @@ private:
     static constexpr int           FULL_ROTATION        = 6400;
 
     // -------------------------------------------------------------------------
-    // Fault reasons (translated from legacy/bridge/src/state_machine.rs)
+    // Fault reasons
     // -------------------------------------------------------------------------
     enum class FaultReason {
         HomingTimeout,
@@ -54,7 +80,7 @@ private:
     };
 
     // -------------------------------------------------------------------------
-    // State machine states (translated from BridgeState enum in state_machine.rs)
+    // FSM states
     // -------------------------------------------------------------------------
     enum class State {
         Startup,
@@ -73,20 +99,13 @@ private:
         Fault,
     };
 
-    // -------------------------------------------------------------------------
-    // State machine members
-    // -------------------------------------------------------------------------
     State       _currentState  = State::Startup;
     FaultReason _faultReason   = FaultReason::InvalidStartupState;
-    unsigned long _stateTimer  = 0;  // millis() snapshot when current state was entered
+    unsigned long _stateTimer  = 0;
 
-    // Sub-state used during Homing to track where the reed first triggered.
     bool _reedTriggerPosSet = false;
     int  _reedTriggerPos    = 0;
 
-    // -------------------------------------------------------------------------
-    // Cached sensor readings (refreshed at the top of every update() call)
-    // -------------------------------------------------------------------------
     bool _boatDetected     = false;
     bool _obstacleDetected = false;
     bool _reedClosed       = false;
@@ -94,13 +113,11 @@ private:
     int  _stepperPos       = 0;
     bool _encoderSwPressed = false;
 
-    // -------------------------------------------------------------------------
-    // Internal helpers
-    // -------------------------------------------------------------------------
     void transitionTo(State newState);
     static const char* stateToString(State s);
+    static const char* faultReasonToString(FaultReason reason);
+    static telemetry::EventCode toEventCode(State from, State to);
 
-    // Sensor stubs — each will eventually read from an I2C peripheral via _bus.
     bool readBoatSensor();
     bool readObstacleSensor();
     bool readReedSensor();
@@ -108,7 +125,6 @@ private:
     int  readStepperPosition();
     bool readEncoderSwitch();
 
-    // Actuator stubs — each will eventually write to an I2C peripheral via _bus.
     void startHomingMotor();
     void startOpeningMotor();
     void startClosingMotor();
