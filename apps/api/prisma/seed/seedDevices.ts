@@ -1,4 +1,4 @@
-import {PrismaClient, DeviceStatus, HardwareTypeKey} from '@generated/prisma/client';
+import {PrismaClient, DeviceStatus} from '@generated/prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -6,18 +6,18 @@ export async function seedDevices() {
     console.log('🌱 Seeding devices...');
 
     const trafficLightType = await prisma.hardwareType.findUnique({
-        where: {key: HardwareTypeKey.TRAFFIC_LIGHT},
+        where: {key: "TRAFFIC_LIGHT"},
     });
 
     const railwayType = await prisma.hardwareType.findUnique({
-        where: {key: HardwareTypeKey.RAILWAY_BARRIER},
+        where: {key: "RAILWAY_BARRIER"},
     });
 
-    const parkingType = await prisma.hardwareType.findUnique({
-        where: {key: HardwareTypeKey.PARKING_SPOT},
+    const bridgeType = await prisma.hardwareType.findUnique({
+        where: {key: "BRIDGE"},
     });
 
-    if (!trafficLightType || !railwayType || !parkingType) {
+    if (!trafficLightType || !railwayType || !bridgeType) {
         throw new Error('Hardware types must be seeded first');
     }
 
@@ -30,9 +30,8 @@ export async function seedDevices() {
         // 🚧 Railway barrier
         {name: 'Railway Barrier A', code: 'RB-01', hardwareTypeId: railwayType.id},
 
-        // 🅿️ Parking spots
-        {name: 'Parking Spot 1', code: 'PS-01', hardwareTypeId: parkingType.id},
-        {name: 'Parking Spot 2', code: 'PS-02', hardwareTypeId: parkingType.id},
+        {name: 'Bridge A', code: 'B-01', hardwareTypeId: bridgeType.id},
+        {name: 'Bridge B', code: 'B-02', hardwareTypeId: bridgeType.id},
     ];
 
     for (const device of devices) {

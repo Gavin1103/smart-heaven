@@ -1,13 +1,12 @@
 import { IsEmail, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { LoginRequest } from '@sm/shared-types';
 
-export class LoginRequestDto implements LoginRequest {
-  @ApiProperty()
+export class LoginRequestDto {
+  @ApiProperty({default: "admin@admin.com"})
   @IsEmail()
   email: string;
 
-  @ApiProperty()
+  @ApiProperty({default: "admin"})
   @IsString()
   password: string;
 }

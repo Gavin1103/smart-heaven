@@ -6,13 +6,13 @@ import {
 import { CreateUserRequestDto } from './dto/create-user-request.dto';
 import { UserRepository } from './user.repository';
 import { User } from '@generated/prisma/client';
-import { UserResponse } from '@sm/shared-types';
+import {UserResponseDto} from "./dto/user-response.dto";
 
 @Injectable()
 export class UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async me(userEmail: string): Promise<UserResponse> {
+  async me(userEmail: string): Promise<UserResponseDto> {
     const user = await this.userRepository.findByEmail(userEmail);
 
     if (!user) {
@@ -21,7 +21,7 @@ export class UserService {
     return this.toUserResponse(user);
   }
 
-  async createUser(createUserDto: CreateUserRequestDto): Promise<UserResponse> {
+  async createUser(createUserDto: CreateUserRequestDto): Promise<UserResponseDto> {
     const existingUser: User | null = await this.userRepository.findByEmail(
       createUserDto.email,
     );
@@ -39,12 +39,12 @@ export class UserService {
     return this.toUserResponse(createdUser);
   }
 
-  private toUserResponse(user: User): UserResponse {
+  private toUserResponse(user: User): UserResponseDto {
     return {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
-    } satisfies UserResponse;
+    } satisfies UserResponseDto;
   }
 }
