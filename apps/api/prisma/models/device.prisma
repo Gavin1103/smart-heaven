@@ -9,6 +9,8 @@ model Device {
 
   locationName String?
 
+  apiKeyHash  String?
+
   status      DeviceStatus @default(ONLINE)
   lastSeenAt  DateTime?
   installedAt DateTime?

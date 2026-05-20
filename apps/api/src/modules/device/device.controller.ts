@@ -74,4 +74,14 @@ export class DeviceController {
     async deleteDevice(@Param('id', ParseIntPipe) id: number): Promise<void> {
         await this.deviceService.deleteDevice(id);
     }
+
+    @Post(':id/api-key')
+    @UseGuards(RolesGuard)
+    @Roles(Role.ADMIN)
+    @ApiOperation({summary: 'Generate or rotate the API key for a device. The key is only returned once.'})
+    @ApiErrorResponsesDecorator(401, 403, 404)
+    async generateApiKey(@Param('id', ParseIntPipe) id: number) {
+        const result = await this.deviceService.generateApiKey(id);
+        return {message: 'API key generated. Store it securely — it cannot be retrieved again.', data: result};
+    }
 }

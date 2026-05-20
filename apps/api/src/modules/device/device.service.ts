@@ -4,6 +4,8 @@ import {UpdateDeviceDto} from "./dto/update-device.dto";
 import {HardwareTypeRepository} from "../hardware-type/hardware-type.repository";
 import {ConflictException, Injectable, NotFoundException} from "@nestjs/common";
 import {HardwareType} from "@generated/prisma/client";
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class DeviceService {
@@ -48,5 +50,16 @@ export class DeviceService {
         const device = await this.deviceRepository.findById(id);
         if (!device) throw new NotFoundException(`Device with id: ${id} not found`);
         await this.deviceRepository.deleteDevice(id);
+    }
+
+    async generateApiKey(id: number): Promise<{ apiKey: string }> {
+        const device = await this.deviceRepository.findById(id);
+        if (!device) throw new NotFoundException(`Device with id: ${id} not found`);
+
+        const rawKey = `${device.code}.${crypto.randomBytes(32).toString('hex')}`;
+        const hash = await bcrypt.hash(rawKey, 10);
+        await this.deviceRepository.setApiKeyHash(id, hash);
+
+        return { apiKey: rawKey };
     }
 }

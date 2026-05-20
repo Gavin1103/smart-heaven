@@ -55,4 +55,11 @@ export class DeviceRepository {
     public async deleteDevice(id: number) {
         return this.prisma.device.delete({ where: { id } });
     }
+
+    public async setApiKeyHash(id: number, apiKeyHash: string) {
+        return this.prisma.device.update({
+            where: { id },
+            data: { apiKeyHash },
+        });
+    }
 }

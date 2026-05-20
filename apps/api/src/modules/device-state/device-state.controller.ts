@@ -1,11 +1,9 @@
 import {Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Put, UseGuards} from '@nestjs/common';
-import {ApiBearerAuth, ApiBody, ApiOperation, ApiTags} from '@nestjs/swagger';
+import {ApiBearerAuth, ApiBody, ApiHeader, ApiOperation, ApiTags} from '@nestjs/swagger';
 import {DeviceStateService} from './device-state.service';
 import {UpsertDeviceStateDto} from './dto/upsert-device-state.dto';
 import {JwtAuthGuard} from '../auth/guards/jwt-auth.guard';
-import {RolesGuard} from '../auth/guards/roles.guard';
-import {Roles} from '../auth/decorators/roles.decorator';
-import {Role} from '@generated/prisma/enums';
+import {JwtOrApiKeyGuard} from '../auth/guards/jwt-or-api-key.guard';
 
 @ApiTags('device-state')
 @Controller('device-state')
@@ -23,8 +21,8 @@ export class DeviceStateController {
 
     @Put('/:deviceId')
     @HttpCode(HttpStatus.OK)
-    @UseGuards(RolesGuard)
-    @Roles(Role.ADMIN)
+    @UseGuards(JwtOrApiKeyGuard)
+    @ApiHeader({name: 'X-Api-Key', description: 'Device API key (alternative to Bearer JWT)', required: false})
     @ApiOperation({summary: 'Create or update device state'})
     @ApiBody({type: UpsertDeviceStateDto})
     upsertDeviceState(
