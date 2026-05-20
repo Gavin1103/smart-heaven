@@ -10,24 +10,31 @@
 | Company | Smart Haven |
 ## Table of Contents
 
-- [1. Introduction](#1-introduction)
-- [2. Problem Analysis](#2-problem-analysis)
-- [3. Different Ways to Design](#3-different-ways-to-design)
-  - [3.1 Breadboards](#31-breadboards)
+[1. Introduction](#1-introduction)
+
+[2. Problem Analysis](#2-problem-analysis)
+
+[3. Different Ways to Design](#3-different-ways-to-design)
+
+  [3.1 Breadboards](#31-breadboards)
   
-  - [3.2 Perfboards](#32-perfboards)
+  [3.2 Perfboards](#32-perfboards)
   
-  - [3.3 Printed Circuit Boards (PCBs)](#33-printed-circuit-boards-pcbs)
+  [3.3 Printed Circuit Boards (PCBs)](#33-printed-circuit-boards-pcbs)
     
-- [4. Conclusion](#4-conclusion)
-- [5. Recommendation](#5-recommendation)
-- [6. Sources](#6-sources)
+[4. Conclusion](#4-conclusion)
+
+[5. Recommendation](#5-recommendation)
+
+[6. Sources](#6-sources)
 
 
 ---
 
 
 ## 1. Introduction
+
+I am an juniar developer enbaded and robitcs engeneer at the company of Gerald, and I created this paper for people who are interested in designing reliable circuit systems and learning how to avoid common problems during the development process. The paper is also intended to convince the mayor that these are the right steps to take for developing a reliable smart city system.
 
 In modern smart systems, such as smart traffic lights, reliability is critical. System failures can lead to unsafe situations, disrupt traffic flow, and create dangerous conditions for both drivers and pedestrians. During the development process of the smart traffic light system, a breadboard was used to construct and test the circuit. However, this approach caused several issues, including loose wires, unstable connections, and unclear circuit layouts.
 
@@ -36,10 +43,7 @@ Because of these problems, it became important to investigate how a more reliabl
 The main question of this report is:
 **How can a reliable and readable circuit system for a smart city environment be developed using breadboards, perfboards, and PCBs?**
 
-- To answer this question, the following sub-questions are used:
-
-- How can different types of circuits be created?
-
+To answer this question, the following sub-questions are used:
 
 - How does a breadboard work, and what are its advantages and disadvantages?
 
@@ -48,14 +52,6 @@ The main question of this report is:
 
 
 - How does a PCB work, and what are its advantages and disadvantages?
-
-
-- How can a prototype be transformed into a reliable final system?
-
-
-
-
-
 ---
 
 ## 2. Problem Analysis
@@ -117,7 +113,9 @@ However, perfboards can still become messy if not designed properly, and the lay
 PCBs are used for final and professional designs. Components are placed and connected through a structured layout, which makes the circuit more reliable, organized, and easier to read. Because the connections are fixed, there is no risk of loose wires. PCBs also allow for a more technical and clean design, which improves both reliability and readability. PCBs are easy to transport without the worry of wires coming loose.
 
 However, a PCB requires careful planning before making one. It is always recommended to first create and test a design on a breadboard or, if needed, a perfboard. The design must be completed in advance, because once the PCB is made, it is difficult to make changes. Therefore, it is important to ensure that the design is fully working and tested before creating the PCB.(Lotay, 2026)
+
 ### Sub-conclusion
+
 #### Advantages
 - Very reliable and stable connections  
 - No risk of loose wires  
@@ -151,14 +149,19 @@ Overall, the results show that breadboards and perfboards are suitable for proto
 
 ## 5. Recommendation
 
+
+#### summery 
 Based on the findings, the following approach is recommended for designing and realising an electronic circuit.
-
+##### Breadboards  
 The first step is to create a prototype on a breadboard. A breadboard makes it possible to quickly test, build, and modify a circuit without making permanent changes. This stage is useful for experimenting with the design and identifying basic issues or mistakes early in the development process.
-
+##### Perfboards
 After the prototype has been tested and works correctly, a perfboard can be used to create a more stable and organised version of the circuit. Compared to a breadboard, a perfboard improves reliability, reduces the chance of loose connections, and provides a clearer overview of the system design.
 
+
+##### Printed Circuit Boards (PCBs)
 Once the circuit has been fully tested and verified, the final step is to design and realise a PCB. A PCB provides the most reliable, compact, and professional solution for the system. Because the earlier stages were used to test and improve the design, the risk of errors in the final PCB is significantly reduced.
 
+##### Conclusion
 By following this step-by-step process — breadboard, perfboard, and finally PCB — the development process becomes more structured and reliable. This approach helps reduce errors while improving the readability, stability, and overall quality of the final system.
 
 ---
