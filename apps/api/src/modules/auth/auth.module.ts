@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { UserRepository } from '../user/user.repository';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { ApiKeyStrategy } from './strategies/api-key.strategy';
 import { RolesGuard } from './guards/roles.guard';
 import {ConfigModule, ConfigService} from "@nestjs/config";
 
@@ -30,6 +31,7 @@ import {ConfigModule, ConfigService} from "@nestjs/config";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, UserRepository, JwtStrategy, RolesGuard],
+  providers: [AuthService, UserRepository, JwtStrategy, RolesGuard, ApiKeyStrategy],
+  exports: [ApiKeyStrategy],
 })
 export class AuthModule {}
