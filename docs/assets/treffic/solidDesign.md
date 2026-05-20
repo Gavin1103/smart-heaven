@@ -10,17 +10,13 @@ Company: Smart Haven
 
 - [1. Introduction](#1-introduction)
 - [2. Problem Analysis](#2-problem-analysis)
-- [Different Ways to Design](#3-different-ways-to-design)
+- [3. Different Ways to Design](#3-different-ways-to-design)
   - [3.1 Breadboards](#31-breadboards)
-    - [3.1.1 Advantage](#311-advantage)
-    - [3.1.2 Disadvantages](#312-disadvantages)
+  
   - [3.2 Perfboards](#32-perfboards)
-    - [3.2.1 Advantage](#321-advantage)
-    - [3.2.2 Disadvantages](#322-disadvantages)
-  - [3.3 Printed Circuit Boards (PCBs)]
-      (#33-printed-circuit-boards-pcbs)
-    - [3.3.1 Advantage](#331-advantage)
-    - [3.3.2 Disadvantages](#332-disadvantages)
+  
+  - [3.3 Printed Circuit Boards (PCBs)](#33-printed-circuit-boards-pcbs)
+    
 - [4. Conclusion](#4-results)
 - [5. Advise](#5-advise)
 - [6. Sources](#6-sources)
@@ -36,15 +32,25 @@ In modern smart systems, such as smart traffic lights, reliability is critical. 
 Because of these issues, we wanted to understand how to create a more reliable system. This led to the following learning question:
 he main question of this report is:
 
-**How can we design a reliable and readable circuit system for use in a smart city environment?**
+**How can a reliable and readable circuit system for a smart city environment be developed using breadboards, perfboards, and PCBs?**
 
-To answer this question, the following sub-questions are used:
+- To answer this question, the following sub-questions are used:
 
-- what different was are ther to make a sercet?  
-- What are the characteristics of a breadboard, and what are its advantages and disadvantages?  
-- What are the characteristics of a Perfboards, and what are its advantages and disadvantages?  
-- What are the characteristics of a pcb, and what are its advantages and disadvantages?  
-- What is the best approach for moving from a prototype to a final system?
+- How can different types of circuits be created?
+
+
+- How does a breadboard work, and what are its advantages and disadvantages?
+
+
+- How does a perfboard work, and what are its advantages and disadvantages?
+
+
+- How does a PCB work, and what are its advantages and disadvantages?
+
+
+- How can a prototype be transformed into a reliable final system?
+
+
 
 
 
@@ -67,14 +73,16 @@ Breadboards are commonly used for testing and prototyping purposes. They are eas
 
 However, breadboards have several disadvantages. The connections are not permanent, wires can easily come loose, and the large number of wires can make the circuit difficult to read and understand. This can lead to unwanted errors and makes it harder to identify problems. Breadboards are also hard to transport.
 
-#### 3.1.1 Advantages
+### sub-conclusion
+
+####  Advantages
 - Easy to use for beginners  
 - Good for prototyping  
 - No soldering required  
 - Quick to modify and test designs  
 - Suitable for small prototypes  
 
-#### 3.1.2 Disadvantages
+####  Disadvantages
 - Connections are not permanent  
 - Wires can easily come loose  
 - Circuits can become messy and hard to read  
@@ -87,14 +95,16 @@ Perfboards (prototype boards) are a step up from breadboards. Components are sol
 
 However, perfboards can still become messy if not designed properly, and the layout is not always as clear or structured as a PCB. It can also be difficult to maintain a clean and readable design. This also requires a certain level of soldering.(Instructables, 2024)
 
-#### 3.2.1 Advantages
+### sub-conclusion
+
+#### Advantages
 - More stable and reliable connections than a breadboard  
 - Permanent soldered connections  
 - Better suited for long-term use  
 - More flexible layout than a fixed PCB  
 - Easier to transport than a breadboard  
 
-#### 3.2.2 Disadvantages
+#### Disadvantages
 - Can become messy if not designed carefully  
 - Less clear and structured than a PCB  
 - Requires soldering skills  
@@ -105,8 +115,8 @@ However, perfboards can still become messy if not designed properly, and the lay
 PCBs are used for final and professional designs. Components are placed and connected through a structured layout, which makes the circuit more reliable, organized, and easier to read. Because the connections are fixed, there is no risk of loose wires. PCBs also allow for a more technical and clean design, which improves both reliability and readability. PCBs are easy to transport without the worry of wires coming loose.
 
 However, a PCB requires careful planning before making one. It is always recommended to first create and test a design on a breadboard or, if needed, a perfboard. The design must be completed in advance, because once the PCB is made, it is difficult to make changes. Therefore, it is important to ensure that the design is fully working and tested before creating the PCB.(Lotay, 2026)
-
-#### 3.3.1 Advantages
+### sub-conclusion
+#### Advantages
 - Very reliable and stable connections  
 - No risk of loose wires  
 - Clean, structured, and professional design  
@@ -114,7 +124,7 @@ However, a PCB requires careful planning before making one. It is always recomme
 - Suitable for final and long-term use  
 - Easy to transport  
 
-#### 3.3.2 Disadvantages
+#### Disadvantages
 - Requires careful planning before designing  
 - Difficult to modify after production  
 - Higher cost compared to breadboards and perfboards  
@@ -123,9 +133,9 @@ However, a PCB requires careful planning before making one. It is always recomme
 
 ---
 
-## 5. Conclusion
+## 4. Conclusion
 
-Now we have a clear understanding of the differences between breadboards, perfboards, and printed circuit boards (PCBs). Each method has its own strengths and weaknesses, so the choice depends on the intended use.
+as we have seen in chapter 1 to 3 what the diffrend ways are to design a sercet and understanding the differences between breadboards, perfboards, and printed circuit boards (PCBs). Each method has its own strengths and weaknesses, so the choice depends on the intended use.
 
 Breadboards are useful for testing and experimenting because they are easy to use and modify. They are also a good way to start prototyping. However, they are not reliable for long-term use due to loose wires and unclear connections. Over time, wires can loosen, which can cause the circuit to fail. Perfboards provide more stable and permanent connections, but they can still become messy and harder to read if they are not designed carefully.
 
@@ -135,7 +145,7 @@ Overall, the results show that while breadboards and perfboards are suitable for
 
 ---
 
-## 6. Advise 
+## 5. Recomenndation
 
 Based on the findings, the following approach is recommended for designing and realising an electronic circuit.
 
@@ -149,15 +159,15 @@ By following this step-by-step process — breadboard, perfboard, and finally PC
 
 ---
 
-## 7. Sources
+## 6. Sources
 
 
-Robocraze. (2022, 17 november). What Is a Breadboard? Working, Uses, Types & Best Practices. Robocraze. https://robocraze.com/blogs/post/what-is-bread-board
+Robocraze. (2022, November 17). What is a breadboard? Working, uses, types & best practices. Robocraze. Retrieved May 9, 2026, from https://robocraze.com/blogs/post/what-is-bread-board
 
-How to Use a Breadboard - SparkFun Learn. (z.d.). https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard
+How to Use a Breadboard - SparkFun Learn. (n.d.). Retrieved May 9, 2026, from https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard
 
-Instructables. (2024, 17 december). Using Perfboard | Soldering Basics. Instructables. https://www.instructables.com/Using-Perfboard/
+Instructables. (2024, December 17). Using perfboard | Soldering basics. Instructables. Retrieved May 9, 2026, from https://www.instructables.com/Using-Perfboard/
 
-Wikipedia contributors. (2026, 1 maart). Perfboard. Wikipedia. https://en.wikipedia.org/wiki/Perfboard
+Wikipedia contributors. (2026, March 1). Perfboard. Wikipedia. Retrieved May 9, 2026, from https://en.wikipedia.org/wiki/Perfboard
 
-Lotay, D. (2026, 15 april). Breadboard vs PCB: Which is Best? - Altimex. Altimex Ltd. https://altimex.co.uk/blog/breadboard-vs-pcb-which-is-best/
+Lotay, D. (2026, April 15). Breadboard vs PCB: Which is best? Altimex Ltd. Retrieved May 9, 2026, from https://altimex.co.uk/blog/breadboard-vs-pcb-which-is-best/
