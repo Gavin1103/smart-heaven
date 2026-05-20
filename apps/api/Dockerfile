@@ -8,6 +8,9 @@ RUN npm install
 
 COPY . .
 
+ARG DATABASE_URL="postgresql://postgres:postgres@localhost:5435/smart-heaven"
+ENV DATABASE_URL=$DATABASE_URL
+
 RUN npx prisma generate
 RUN npm run build
 

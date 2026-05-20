@@ -17,6 +17,8 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post('/create-user')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new user' })
   @ApiBody({ type: CreateUserRequestDto })
   @ApiSuccessResponseDecorator(
