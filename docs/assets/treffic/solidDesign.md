@@ -135,14 +135,15 @@ However, a PCB requires careful planning before making one. It is always recomme
 
 ## 4. Conclusion
 
+#### summery 
 To answer the main question, the research shows that breadboards, perfboards, and printed circuit boards (PCBs) all have different purposes in the development process of an electronic circuit system. Each method has its own advantages and disadvantages, depending on the intended use of the system.
-
+##### Breadboards
 Breadboards are useful for testing and experimenting because they are easy to use and modify. They are a good solution for creating prototypes and testing circuit designs. However, breadboards are not reliable for long-term use because wires can easily come loose and the circuit layout can become unclear and difficult to read.
-
+##### Perfboards
 Perfboards provide more stable and permanent connections because the components are soldered onto the board. This improves the reliability of the circuit compared to a breadboard. However, perfboards can still become messy and difficult to understand if the layout is not carefully designed.
-
+##### Printed Circuit Boards (PCBs)
 PCBs provide the most reliable and professional solution. They offer a clean, structured, and readable design with fixed connections, which reduces the risk of loose wires and connection failures. Although PCBs require careful planning and are more difficult to modify after production, they are the best choice for creating a stable, reliable, and long-term final system.
-
+##### Conclusion
 Overall, the results show that breadboards and perfboards are suitable for prototyping and testing, while a PCB is the best solution for developing a reliable and readable final system for smart city applications.
 
 ---
@@ -150,18 +151,18 @@ Overall, the results show that breadboards and perfboards are suitable for proto
 ## 5. Recommendation
 
 
-#### summery 
+
 Based on the findings, the following approach is recommended for designing and realising an electronic circuit.
-##### Breadboards  
+
 The first step is to create a prototype on a breadboard. A breadboard makes it possible to quickly test, build, and modify a circuit without making permanent changes. This stage is useful for experimenting with the design and identifying basic issues or mistakes early in the development process.
-##### Perfboards
+
 After the prototype has been tested and works correctly, a perfboard can be used to create a more stable and organised version of the circuit. Compared to a breadboard, a perfboard improves reliability, reduces the chance of loose connections, and provides a clearer overview of the system design.
 
 
-##### Printed Circuit Boards (PCBs)
+
 Once the circuit has been fully tested and verified, the final step is to design and realise a PCB. A PCB provides the most reliable, compact, and professional solution for the system. Because the earlier stages were used to test and improve the design, the risk of errors in the final PCB is significantly reduced.
 
-##### Conclusion
+
 By following this step-by-step process — breadboard, perfboard, and finally PCB — the development process becomes more structured and reliable. This approach helps reduce errors while improving the readability, stability, and overall quality of the final system.
 
 ---
