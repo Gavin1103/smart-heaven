@@ -1,42 +1,67 @@
 import {ApiBearerAuth, ApiBody, ApiOperation, ApiTags} from "@nestjs/swagger";
-import {Body, Controller, Post, UseGuards} from "@nestjs/common";
+import {Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, UseGuards} from "@nestjs/common";
 import {DeviceService} from "./device.service";
-import {JwtAuthGuard} from "../auth/guards/jwt-auth.guard";
-import {RolesGuard} from "../auth/guards/roles.guard";
-import {Roles} from "../auth/decorators/roles.decorator";
-import {Role} from "@generated/prisma/enums";
-import {CreateHardwareTypeDto} from "../hardware-type/dto/create-hardware-type";
-import {ApiSuccessResponseDecorator} from "../../common/decorators/api-success-response.decorator";
-import {HardwareTypeDto} from "../hardware-type/dto/hardware-type.dto";
-import {ApiErrorResponsesDecorator} from "../../common/decorators/api-error-response.decorator";
 import {CreateDeviceDto} from "./dto/create-device.dto";
+import {UpdateDeviceDto} from "./dto/update-device.dto";
 import {DeviceDto} from "./dto/device.dto";
+import {ApiSuccessResponseDecorator} from "../../common/decorators/api-success-response.decorator";
+import {ApiErrorResponsesDecorator} from "../../common/decorators/api-error-response.decorator";
 
-@ApiTags('device')
-@Controller('device')
+@ApiTags('devices')
+@Controller('devices')
 export class DeviceController {
 
     constructor(private readonly deviceService: DeviceService) {
     }
 
-    @Post('/create-device')
-    // @UseGuards(JwtAuthGuard, RolesGuard)
-    // @Roles(Role.ADMIN)
+    @Post()
     @ApiBearerAuth()
     @ApiOperation({summary: 'Create a device'})
     @ApiBody({type: CreateDeviceDto})
-    @ApiSuccessResponseDecorator(
-        undefined,
-        204,
-        'Successfully created telemetry',
-    )
+    @ApiSuccessResponseDecorator(DeviceDto, 201, 'Successfully created device')
     @ApiErrorResponsesDecorator(401, 403, 404, 409, 400)
-    async createHardwareType(@Body() dto: CreateDeviceDto) {
-        const data = await this.deviceService.createDevice(dto)
+    async createDevice(@Body() dto: CreateDeviceDto) {
+        const data = await this.deviceService.createDevice(dto);
+        return {message: 'Successfully created device', data};
+    }
 
-        return {
-            message: 'Successfully created device',
-            data: data
-        }
+    @Get()
+    @ApiOperation({summary: 'Get all devices'})
+    @ApiSuccessResponseDecorator(DeviceDto, 200, 'Devices fetched successfully')
+    async findAll() {
+        const data = await this.deviceService.findAll();
+        return {message: 'Devices fetched successfully', data};
+    }
+
+    @Get(':id')
+    @ApiOperation({summary: 'Get a device by ID'})
+    @ApiSuccessResponseDecorator(DeviceDto, 200, 'Device fetched successfully')
+    @ApiErrorResponsesDecorator(404)
+    async findById(@Param('id', ParseIntPipe) id: number) {
+        const data = await this.deviceService.findById(id);
+        return {message: 'Device fetched successfully', data};
+    }
+
+    @Patch(':id')
+    @ApiBearerAuth()
+    @ApiOperation({summary: 'Update a device'})
+    @ApiBody({type: UpdateDeviceDto})
+    @ApiSuccessResponseDecorator(DeviceDto, 200, 'Device updated successfully')
+    @ApiErrorResponsesDecorator(401, 403, 404, 400)
+    async updateDevice(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() dto: UpdateDeviceDto,
+    ) {
+        const data = await this.deviceService.updateDevice(id, dto);
+        return {message: 'Device updated successfully', data};
+    }
+
+    @Delete(':id')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiBearerAuth()
+    @ApiOperation({summary: 'Delete a device'})
+    @ApiErrorResponsesDecorator(401, 403, 404)
+    async deleteDevice(@Param('id', ParseIntPipe) id: number): Promise<void> {
+        await this.deviceService.deleteDevice(id);
     }
 }

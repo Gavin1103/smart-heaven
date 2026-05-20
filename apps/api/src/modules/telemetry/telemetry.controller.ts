@@ -7,7 +7,7 @@ import {ApiSuccessResponseDecorator} from "../../common/decorators/api-success-r
 import {ApiResponseDto} from "../../common/dto/api-response.dto";
 
 @ApiTags('Telemetry')
-@Controller('api/v1/telemetry')
+@Controller('telemetry')
 export class TelemetryController {
     constructor(private readonly telemetryService: TelemetryService) {
     }
