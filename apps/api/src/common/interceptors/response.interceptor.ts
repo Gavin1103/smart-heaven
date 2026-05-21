@@ -7,8 +7,8 @@ import {
 import { Response } from 'express';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ApiResponse } from '@sm/shared-types';
 import { ApiControllerResponse } from '../interfaces/api-controller-response.interface';
+import {ApiResponseDto} from "../dto/api-response.dto";
 
 /**
  * Interceptor that wraps all successful HTTP responses in a consistent ApiResponse envelope.
@@ -28,12 +28,12 @@ import { ApiControllerResponse } from '../interfaces/api-controller-response.int
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<
   T,
-  ApiResponse<T>
+  ApiResponseDto<T>
 > {
   intercept(
     context: ExecutionContext,
     next: CallHandler,
-  ): Observable<ApiResponse<T>> {
+  ): Observable<ApiResponseDto<T>> {
     const http = context.switchToHttp();
     const res = http.getResponse<Response>();
 

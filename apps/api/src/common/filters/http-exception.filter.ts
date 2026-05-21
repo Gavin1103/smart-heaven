@@ -6,7 +6,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Response } from 'express';
-import { ApiErrorResponse } from '@sm/shared-types';
+import {ApiErrorResponseDto} from "../dto/api-error-response.dto";
 
 /**
  * Global exception filter that catches all exceptions and returns a consistent
@@ -32,7 +32,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let errorResponse: ApiErrorResponse = {
+    let errorResponse: ApiErrorResponseDto = {
       timestamp: new Date().toISOString(),
       status,
       success: false,

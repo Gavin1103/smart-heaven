@@ -10,6 +10,7 @@
 
 # Table of Contents
 
+<<<<<<< HEAD
 1. Introduction  
    1.1 Role and Context  
    1.2 Target Audience  
@@ -29,6 +30,23 @@
 6. Conclusion  
 7. Recommendation  
 8. Sources  
+=======
+**Made by:** Denzel Purperhart
+**Date:** April 2, 2026
+**Subject:** Advice document for the backend for smart heaven.
+1. [Introduction: Advisory Report for the Backend Database Selection](#1-introduction-advisoryreport-for-the-backend-database-selection)
+2. [Project Overview](#2-project-overview)
+3. [System Requirements Summary](#3-system-requirements-summary)
+4. [Considered Database Options](#4-considered-database-options)
+   - [PostgreSQL](#postgresql)
+   - [MySQL and MariaDB](#mysql-and-mariadb)
+   - [Microsoft SQL Server](#microsoft-sql-server)
+   - [SQLite](#sqlite)
+5. [Recommendation](#5-recommendation)
+6. [Societal Impact](#7-societal-impact)
+7. [Conclusion](#8-conclusion)
+8. [sources]((#9-Sources))
+>>>>>>> main
 
 ---
 

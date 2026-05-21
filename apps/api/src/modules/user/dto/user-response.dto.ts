@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UserResponse } from '@sm/shared-types';
 
-export class UserResponseDto implements UserResponse {
+export class UserResponseDto {
   @ApiProperty()
   id: number;
 

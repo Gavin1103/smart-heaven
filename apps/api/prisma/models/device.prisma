@@ -8,8 +8,8 @@ model Device {
   hardwareType   HardwareType @relation(fields: [hardwareTypeId], references: [id])
 
   locationName String?
-  latitude     Float?
-  longitude    Float?
+
+  apiKeyHash  String?
 
   status      DeviceStatus @default(ONLINE)
   lastSeenAt  DateTime?

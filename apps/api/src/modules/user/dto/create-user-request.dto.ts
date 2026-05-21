@@ -1,8 +1,7 @@
 import { IsEmail, IsString, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { CreateUserRequest } from '@sm/shared-types';
 
-export class CreateUserRequestDto implements CreateUserRequest {
+export class CreateUserRequestDto {
   @ApiProperty()
   @IsEmail()
   email: string;
