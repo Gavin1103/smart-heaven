@@ -1,7 +1,10 @@
 # Advisory Report for Backend Database Selection  
 **Made by:** Denzel Purperhart  
-**Date:** April 2, 2026  
-**Subject:** Advisory report for the backend database selection for Smart Heaven  
+**Date:** May 21, 2026  
+**Company:** Smart heaven
+**Version:** 0.9
+**Subject:** Advisory report for the backend database selection for Smart Heaven
+**Classification:** Intern
 
 ---
 
@@ -272,4 +275,6 @@ PostgreSQL Global Development Group. (2024). *Multiversion concurrency control (
 
 Purperhart, D. (2026). *Relational database selection for the Smart City Tile backend*. Retrieved May 2, 2026, from https://gitlab.fdmci.hva.nl/
 
-SQLite Consortium. (2024). *Isolation in SQLite*. Retrieved May 2, 2026, from https://www.sqlite.org/isolation.html
+SQLite Consortium. (2024). *Isolation in SQLite*. Retrieved May 2, 2026, from https://www.sqlite.org/isolation.html\
+
+Oud-Medewerker, & Oud-Medewerker. (2026, 5 maart). Informatieclassificatie & labeling, moet dat? Retrieved May 2, 2026 from https://www.ictrecht.nl/blog/informatieclassificatie-labeling-moet-dat
