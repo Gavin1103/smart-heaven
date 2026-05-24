@@ -5,11 +5,11 @@ import * as bcrypt from 'bcrypt';
 
 export async function seedUsers() {
     const admin = await prisma.user.upsert({
-        where: { email: 'admin@admin.com' },
+        where: { email: 'admin@smartheaven.com' },
         update: {},
         create: {
             email: 'admin@admin.com',
-            password: await bcrypt.hash('admin', 10),
+            password: await bcrypt.hash('SmartHeavenAdmin', 10),
             firstName: 'admin',
             lastName: 'admin',
             role: Role.ADMIN,
@@ -17,11 +17,11 @@ export async function seedUsers() {
     });
 
     const user = await prisma.user.upsert({
-        where: { email: 'user@user.com' },
+        where: { email: 'user@smartheaven.com' },
         update: {},
         create: {
-            email: 'user@user.com',
-            password: await bcrypt.hash('user', 10),
+            email: 'user@heaven.com',
+            password: await bcrypt.hash('SmartHeavenUser', 10),
             firstName: 'user',
             lastName: 'user',
             role: Role.USER,
