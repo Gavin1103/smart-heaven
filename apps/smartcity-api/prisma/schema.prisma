@@ -17,6 +17,14 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
+model Device {
+  id         Int      @id @default(autoincrement())
+  macAddress String   @unique
+  name       String?
+  location   String?
+  createdAt  DateTime @default(now())
+}
+
 model ParkingSpot {
   id        Int      @id @default(autoincrement())
   location  String
