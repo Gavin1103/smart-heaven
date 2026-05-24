@@ -8,7 +8,7 @@ export async function seedUsers() {
         where: { email: 'admin@smartheaven.com' },
         update: {},
         create: {
-            email: 'admin@admin.com',
+            email: 'admin@smartheaven.com',
             password: await bcrypt.hash('SmartHeavenAdmin', 10),
             firstName: 'admin',
             lastName: 'admin',
@@ -20,7 +20,7 @@ export async function seedUsers() {
         where: { email: 'user@smartheaven.com' },
         update: {},
         create: {
-            email: 'user@heaven.com',
+            email: 'user@smartheaven.com',
             password: await bcrypt.hash('SmartHeavenUser', 10),
             firstName: 'user',
             lastName: 'user',
