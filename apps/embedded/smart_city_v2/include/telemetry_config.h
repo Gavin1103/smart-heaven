@@ -20,7 +20,7 @@
 // ── Backend Endpoint ─────────────────────────────────────────────────────────
 // POST <endpoint>  →  expects 2xx on success
 #ifndef TELEMETRY_ENDPOINT
-#define TELEMETRY_ENDPOINT       "http://192.168.1.100:3000/api/v1/telemetry"
+#define TELEMETRY_ENDPOINT       "https://smart-heaven-production.up.railway.app/api/v1/telemetry"
 #endif
 
 // ── Connection Timeouts ───────────────────────────────────────────────────────
