@@ -32,6 +32,7 @@
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/swagger": "^11.2.6",
+    "@nestjs/throttler": "^6.5.0",
     "@prisma/client": "6.19.2",
     "@types/passport-jwt": "^4.0.1",
     "bcrypt": "^6.0.0",
@@ -85,6 +86,11 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "@generated/prisma/client": "<rootDir>/__mocks__/prisma-client.ts",
+      "@generated/prisma/enums": "<rootDir>/__mocks__/prisma-client.ts",
+      "@generated/(.*)": "<rootDir>/../generated/$1"
+    }
   }
 }

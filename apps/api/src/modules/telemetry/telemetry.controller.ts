@@ -22,6 +22,7 @@ export class TelemetryController {
     @ApiBody({type: CreateTelemetryDto})
     @ApiSuccessResponseDecorator(ApiResponseDto, 204, "Successfully created telemetry")
     @ApiErrorResponsesDecorator(401, 404, 400)
+    // @SkipThrottle()
     async receiveTelemetry(@Body() dto: CreateTelemetryDto) {
         await this.telemetryService.receiveTelemetry(dto);
     }
