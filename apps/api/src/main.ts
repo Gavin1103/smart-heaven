@@ -4,27 +4,32 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import helmet from 'helmet';
+
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Swagger configuration
-  const config = new DocumentBuilder()
-    .setTitle('Smart Heaven API')
-    .setDescription('SCCN API description')
-    .setVersion('1.0')
-    .addTag('SCCN')
-    .addBearerAuth()
-    .build();
+  app.use(helmet());
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
-  // CORS
   app.enableCors({
-    origin: 'http://localhost:4200',
+    origin: process.env.NODE_ENV === 'production'
+      ? 'https://smart-heaven-web.gavintjin.nl'
+      : 'http://localhost:5173',
     credentials: true,
   });
 
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('/docs', app, documentFactory);
+  if (process.env.NODE_ENV !== 'production') {
+    const config = new DocumentBuilder()
+      .setTitle('Smart Heaven API')
+      .setDescription('SCCN API description')
+      .setVersion('1.0')
+      .addTag('SCCN')
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup('/docs', app, () => SwaggerModule.createDocument(app, config));
+  }
 
   app.useGlobalPipes(
     new ValidationPipe({
