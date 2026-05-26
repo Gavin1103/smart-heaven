@@ -46,7 +46,7 @@ During the development process, multiple design approaches were evaluated, inclu
 
 The following main question is central within this design research:
 
-What is the most reliable and scalable hardware and software design for developing a smart traffic light system using embedded systems and sensor-based traffic detection?
+why is my sytem the best option for our smart city envierment?
 
 To answer this main question, the following subquestions are defined:
 
@@ -56,10 +56,6 @@ To answer this main question, the following subquestions are defined:
 
  - Why is a shift register and transistors integrated into the hardware architecture?
 
- - Why is a staged development approach using breadboards, perfboards, and PCB design important during        prototyping?
-
-
-- Which design decisions contribute most to system reliability, scalability, and maintainability?
 
 
 
@@ -164,9 +160,45 @@ The passive buzzer was selected because it provides several advantages:
 
 Within the smart traffic light system, the buzzer can be used to indicate pedestrian crossing states or system notifications. This improves interaction between the system and its users by adding an additional layer of feedback besides visual LED indicators.
 
-Sub Conclusion
+### Sub Conclusion
 
 The passive buzzer provided a simple and effective method for adding audible feedback to the smart traffic light system. Its flexibility, low cost, and compatibility with the ESP32 made it suitable for Smart City prototype applications.
+
+### My design 
+## Schematic of Traffic Light System (V2)
+
+In this schematic, you can see the improved version of my smart traffic light system. The system is designed for students, developers, and researchers who want to explore how intelligent traffic systems operate.
+
+The ESP32 processes input from multiple HC-SR04 ultrasonic sensors and controls the LED traffic lights accordingly. Based on real-time distance measurements, the system detects traffic presence and makes decisions based on this data.
+
+A 74HC595 shift register is used to expand the number of output pins. This allows the ESP32 to control multiple traffic lights efficiently while using only a limited number of GPIO pins.
+
+With this system, users can study and test how traffic lights respond to real-time conditions. This makes the design suitable for learning, experimentation, and the development of smarter and more adaptive traffic solutions.
+
+![Design V2](./teffic%20design2.png)
+
+---
+
+## Bill of Materials (V2)
+
+| Amount | Component                           | Reference      | Price  | Price totaal |
+|--------|-------------------------------------|----------------|--------|---------------|
+| 9      | Resistors 220Ω                      | R1–R9          | €0.05  | €0.45         |
+| 2      | Resistors 1kΩ                       | R10–R11        | €0.05  | €0.10         |
+| 1      | Passive buzzer                      | BZ1            | €1.50  | €1.50         |
+| 1      | MH breadboard power supply module   | PS1            | €2.50  | €2.50         |
+| 3      | HC-SR04 ultrasonic sensors          | U1–U3          | €2.00  | €6.00         |
+| 1      | ESP32-S3-DevKitC-1                  | ESP1           | €12.00 | €12.00        |
+| 7      | Green LEDs                          | LEDG1–LEDG7    | €0.10  | €0.70         |
+| 7      | Red LEDs                            | LEDR1–LEDR7    | €0.10  | €0.70         |
+| 3      | Orange LEDs                         | LEDO1–LEDO3    | €0.10  | €0.30         |
+| 3      | NPN Transistor 2N3904               | Q1–Q3          | €0.20  | €0.60         |
+| 1      | SN74HC595N Shift Register           | S1             | €1.20  | €1.20         |
+|        |                                     |                |        |               |
+|        | **Total Price**                     |                |        | **€26.05**    |
+
+---
+
 
 Shift Registers - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/shift-registers/all
 
