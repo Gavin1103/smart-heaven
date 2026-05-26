@@ -20,26 +20,28 @@ export default defineComponent({
 }
 
 :root {
-  --bg-base: #070d1a;
-  --bg-card: #0d1526;
-  --bg-card-hover: #111d33;
-  --border: rgba(0, 212, 255, 0.2);
-  --border-strong: rgba(0, 212, 255, 0.5);
+  --bg-base: #13243d;
+  --bg-card: #1c3352;
+  --bg-card-hover: #223d61;
+  --border: rgba(0, 212, 255, 0.3);
+  --border-strong: rgba(0, 212, 255, 0.65);
   --cyan: #00d4ff;
-  --cyan-dim: rgba(0, 212, 255, 0.15);
+  --cyan-dim: rgba(0, 212, 255, 0.18);
   --green: #00ff88;
   --red: #ff4d6a;
-  --text-primary: #e0e8ff;
-  --text-secondary: #6b8aaa;
-  --text-muted: #3a5070;
-  --font-mono: 'Courier New', 'Lucida Console', monospace;
+  --text-primary: #eef4ff;
+  --text-secondary: #90b4d4;
+  --text-muted: #6088a8;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 }
 
 html, body {
   height: 100%;
+  font-size: 17px;
+  font-weight: 500;
   background: var(--bg-base);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

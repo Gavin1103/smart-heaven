@@ -41,8 +41,8 @@ export default defineComponent({
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 77, 106, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 77, 106, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(255, 77, 106, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 77, 106, 0.08) 1px, transparent 1px);
   background-size: 48px 48px;
   pointer-events: none;
 }
