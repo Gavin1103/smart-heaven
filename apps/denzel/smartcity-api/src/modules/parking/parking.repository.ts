@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { PrismaService } from 'prisma/prisma.service'
+import { PrismaService } from 'apps/denzel/smartcity-api/prisma/prisma.service'
 import { UpdateParkingDto } from './dto/update-parking.dto'
 
 @Injectable()
