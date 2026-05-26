@@ -58,7 +58,6 @@ To answer this main question, the following subquestions are defined:
 
  - Why is a staged development approach using breadboards, perfboards, and PCB design important during        prototyping?
 
-- Why is KiCad more suitable than Fritzing for professional circuit and schematic development?
 
 - Which design decisions contribute most to system reliability, scalability, and maintainability?
 
@@ -79,7 +78,6 @@ The ESP32 provides multiple advantages for this type of system:
 - Low power consumption
 - Compatibility with Arduino IDE and PlatformIO
 - Strong community and library support
-
 (ESP32-S3, 2024)
 
 Compared to simpler microcontrollers such as the Arduino Uno, the ESP32 offers significantly more processing power, expandability, and integrated wireless communication capabilities. Unlike the Arduino Uno, which requires an additional Wi-Fi module for wireless connectivity, the ESP32 already includes built-in Wi-Fi and Bluetooth functionality. This makes the ESP32 more suitable for Smart City environments where systems may continue to grow in complexity and require reliable wireless communication between devices.
@@ -132,13 +130,23 @@ Several advantages influenced the selection of the 74HC595 shift register:
  - Cost-effective and widely available
 (Shift Registers - SparkFun Learn, z.d.)
 
- ### sub Conclusion
+### sub Conclusion
 
 The 74HC595 shift register proved to be an effective solution for expanding the output capabilities of the ESP32. By reducing GPIO usage and simplifying hardware expansion, the shift register improved the scalability and maintainability of the smart traffic light system.
 
 
-## 5. Transistor Integration
+## 5. Transistor 
+N2222 transistors were integrated into the smart traffic light system to control the LEDs using an external power supply instead of powering them directly through the ESP32 or the 74HC595 shift register.
 
+Although the shift register can be expanded by chaining multiple 74HC595 chips together, using N2222 transistors provided a simpler and more cost-effective solution for switching the LEDs on and off. The transistors function as electronic switches, allowing the ESP32 and shift register to control higher current loads without placing additional power demands on the microcontroller.
+
+This approach improved the overall reliability and stability of the system by reducing the electrical load on the ESP32 GPIO pins and allowing the LEDs to operate independently from the microcontroller power supply.
+(Transistors - SparkFun Learn, z.d.)
+
+
+### sub Conclusion
+
+The integration of N2222 transistors improved the power management and stability of the smart traffic light system. By using the transistors as switches for the external power supply, the ESP32 was protected from additional power load while maintaining reliable LED control.
 
 
 
@@ -154,3 +162,5 @@ Bot verification. (2024, 1 maart). Geraadpleegd op 26 mei 2026, van https://www.
 De Bakker, B. (2026, 6 januari). How to use an HC-SR04 Ultrasonic Distance Sensor with Arduino. Makerguides.com. Geraadpleegd op 26 mei 2026, van https://www.makerguides.com/hc-sr04-arduino-tutorial/
 
 Prabhu, S. (2026, 20 januari). In-Depth: How 74HC595 Shift Register Works & Interface with Arduino. Last Minute Engineers. Geraadpleegd op 26 mei 2026, van https://lastminuteengineers.com/74hc595-shift-register-arduino-tutorial/
+
+Transistors - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/transistors/all
