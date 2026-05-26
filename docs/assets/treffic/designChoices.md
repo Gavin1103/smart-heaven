@@ -13,7 +13,7 @@
 
 [1. Introduction](#1-introduction)
 
-[2. Problem Analysis](#2-problem-analysis)
+[2. Smart traffic light system design](#2-problem-analysis)
 
 [3. System overview](#3 design)
 
@@ -115,11 +115,34 @@ The sensor is particularly suitable for prototype Smart City applications becaus
 The HC-SR04 ultrasonic sensor proved to be a suitable solution for real-time vehicle detection within the smart traffic light system. Its low cost, simple integration, and reliable short-range detection capabilities made it appropriate for embedded Smart City prototyping.
 
 
-## shift register
+## 4. shift register 
+
+The 74HC595 shift register was integrated into the smart traffic light system to expand the number of available output pins on the ESP32 microcontroller and to allow the LEDs to be powered through an external power supply instead of directly from the ESP32 itself.
+
+the traffic light system requires multiple LEDs to represent traffic states such as red, orange, and green for all the traffic lanes. to contrill all the LEDs on the ESP32 would require a large number of GPIO pins, what reduces scalabillity and limiting future hardware expansion.
+
+The 74HC595 shift register solves this problem by allowing multiple outputs to be controlled using only a small number of ESP32 pins. The ESP32 sends serial data to the shift register, after which the shift register converts the serial input into parallel outputs that control the LEDs (Prabhu, 2026).
+
+Several advantages influenced the selection of the 74HC595 shift register:
+
+ - Reduces GPIO usage on the ESP32
+ - Improves hardware scalability
+ - Simplifies wiring complexity
+ - Allows multiple LEDs to be controlled efficientl
+ - Cost-effective and widely available
+(Shift Registers - SparkFun Learn, z.d.)
+
+ ### sub Conclusion
+
+The 74HC595 shift register proved to be an effective solution for expanding the output capabilities of the ESP32. By reducing GPIO usage and simplifying hardware expansion, the shift register improved the scalability and maintainability of the smart traffic light system.
+
+
+## 5. Transistor Integration
 
 
 
 
+Shift Registers - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/shift-registers/all
 
 Makwana, S. (2026, 7 maart). Why the ESP32-S3 is the best $8 you’ll ever spend on your smart home. XDA. https://www.xda-developers.com/why-the-esp32-s3-is-the-best-8-youll-ever-spend-on-your-smart-home/
 
@@ -129,3 +152,5 @@ ESP32-S3. (2024, 15 oktober). Espressif Systems. Geraadpleegd op 26 mei 2026, va
 Bot verification. (2024, 1 maart). Geraadpleegd op 26 mei 2026, van https://www.acebott.com/nl/stem-blogs/esp32-vs-arduino-what-is-different/
 
 De Bakker, B. (2026, 6 januari). How to use an HC-SR04 Ultrasonic Distance Sensor with Arduino. Makerguides.com. Geraadpleegd op 26 mei 2026, van https://www.makerguides.com/hc-sr04-arduino-tutorial/
+
+Prabhu, S. (2026, 20 januari). In-Depth: How 74HC595 Shift Register Works & Interface with Arduino. Last Minute Engineers. Geraadpleegd op 26 mei 2026, van https://lastminuteengineers.com/74hc595-shift-register-arduino-tutorial/
