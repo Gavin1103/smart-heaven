@@ -58,12 +58,12 @@
               <th>API KEY</th>
               <th>LOCATION</th>
               <th>LAST SEEN</th>
-              <th v-if="isAdmin">ACTIONS</th>
+              <th>ACTIONS</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="filteredDevices.length === 0">
-              <td :colspan="isAdmin ? 8 : 7" class="empty-cell">No devices for this hardware type.</td>
+              <td colspan="8" class="empty-cell">No devices for this hardware type.</td>
             </tr>
             <tr v-for="item in filteredDevices" :key="item.id">
               <td class="dim">#{{ item.id }}</td>
@@ -81,10 +81,13 @@
               </td>
               <td class="dim">{{ item.locationName ?? '—' }}</td>
               <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
-              <td v-if="isAdmin" class="actions-cell">
-                <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
-                <button class="action-btn action-btn--key" @click="openApiKey(item)">API KEY</button>
-                <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+              <td class="actions-cell">
+                <button class="action-btn action-btn--logs" @click="router.push({ name: 'logs', query: { deviceId: item.id } })">LOGS</button>
+                <template v-if="isAdmin">
+                  <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+                  <button class="action-btn action-btn--key" @click="openApiKey(item)">API KEY</button>
+                  <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+                </template>
               </td>
             </tr>
           </tbody>
@@ -695,6 +698,8 @@ export default defineComponent({
   transition: border-color 0.2s, color 0.2s;
 }
 
+.action-btn--logs   { color: var(--text-secondary); }
+.action-btn--logs:hover { border-color: var(--text-secondary); color: var(--text-primary); }
 .action-btn--edit   { color: var(--cyan); }
 .action-btn--edit:hover { border-color: var(--cyan); }
 .action-btn--key    { color: #f0a500; }
