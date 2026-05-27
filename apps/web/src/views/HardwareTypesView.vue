@@ -1,5 +1,12 @@
 <template>
   <div class="page">
+    <!-- Toast -->
+    <Transition name="toast-slide">
+      <div v-if="toast.visible" class="toast" :class="`toast--${toast.type}`">
+        <span>{{ toast.message }}</span>
+      </div>
+    </Transition>
+
     <header class="top-bar">
       <div class="top-left">
         <button class="back-btn" @click="router.push('/')">&#8592; BACK</button>
@@ -158,6 +165,17 @@ export default defineComponent({
     const deleteError = ref('')
     const deleting = ref(false)
 
+    const toast = reactive({ visible: false, message: '', type: 'success' as 'success' | 'error' })
+    let toastTimer: ReturnType<typeof setTimeout> | null = null
+
+    function showToast(message: string, type: 'success' | 'error' = 'success') {
+      if (toastTimer) clearTimeout(toastTimer)
+      toast.message = message
+      toast.type = type
+      toast.visible = true
+      toastTimer = setTimeout(() => { toast.visible = false }, 3000)
+    }
+
     async function loadItems() {
       loading.value = true
       loadError.value = ''
@@ -200,8 +218,10 @@ export default defineComponent({
       try {
         if (modal.mode === 'create') {
           await hardwareTypes.create({ key: modal.key.trim(), name: modal.name.trim() })
+          showToast(`Hardware type "${modal.key.trim()}" aangemaakt`)
         } else {
           await hardwareTypes.update(modal.key, { name: modal.name.trim() })
+          showToast(`Hardware type "${modal.key}" bijgewerkt`)
         }
         modal.open = false
         await loadItems()
@@ -222,8 +242,10 @@ export default defineComponent({
       deleteError.value = ''
       deleting.value = true
       try {
-        await hardwareTypes.delete(deleteTarget.value.key)
+        const deletedKey = deleteTarget.value.key
+        await hardwareTypes.delete(deletedKey)
         deleteTarget.value = null
+        showToast(`Hardware type "${deletedKey}" verwijderd`)
         await loadItems()
       } catch (err: unknown) {
         deleteError.value = err instanceof Error ? err.message : 'Delete failed'
@@ -252,6 +274,7 @@ export default defineComponent({
       deleteTarget,
       deleteError,
       deleting,
+      toast,
       openCreate,
       openEdit,
       closeModal,
@@ -655,5 +678,42 @@ export default defineComponent({
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 1.75rem;
+  right: 1.75rem;
+  z-index: 200;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  padding: 0.7rem 1.1rem;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.toast--success {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  color: var(--green);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.12);
+}
+
+.toast--error {
+  background: rgba(255, 77, 106, 0.1);
+  border: 1px solid rgba(255, 77, 106, 0.45);
+  color: var(--red);
+}
+
+.toast-slide-enter-active,
+.toast-slide-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast-slide-enter-from,
+.toast-slide-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
 }
 </style>
