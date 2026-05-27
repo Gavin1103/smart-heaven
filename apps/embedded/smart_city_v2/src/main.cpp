@@ -5,6 +5,7 @@
 #include "telemetry_config.h"
 #include "TelemetryManager.h"
 #include "BridgeController.h"
+#include "RailwayController.h"
 
 // Single shared I2C manager
 static I2CManager i2c(I2C_SDA_PIN, I2C_SCL_PIN, 400000);
@@ -14,6 +15,9 @@ static telemetry::TelemetryManager gTelemetry(TELEMETRY_ENDPOINT, TELEMETRY_DEVI
 
 // Bridge state machine wired to telemetry so every state change is reported
 bridge::BridgeController bridgeNode(i2c, 0x10, &gTelemetry);
+
+// Railway crossing — direct-GPIO module (no I2C bus needed), same telemetry sink
+railway::RailwayController railwayNode(0x40, &gTelemetry);
 
 void bridgeTask(void *pvParameters) {
     if (!bridgeNode.begin()) {
@@ -27,6 +31,14 @@ void bridgeTask(void *pvParameters) {
     }
     for(;;) {
         bridgeNode.update();
+        vTaskDelay(pdMS_TO_TICKS(10)); // 100 Hz logic rate
+    }
+}
+
+void railwayTask(void *pvParameters) {
+    railwayNode.begin();
+    for (;;) {
+        railwayNode.update();
         vTaskDelay(pdMS_TO_TICKS(10)); // 100 Hz logic rate
     }
 }
@@ -63,6 +75,9 @@ void setup() {
 
     // Launch bridge logic as a separate thread
     xTaskCreate(bridgeTask, "BridgeTask", 4096, NULL, 1, NULL);
+
+    // Launch railway crossing logic as its own thread
+    xTaskCreate(railwayTask, "RailwayTask", 4096, NULL, 1, NULL);
 }
 
 void loop() {

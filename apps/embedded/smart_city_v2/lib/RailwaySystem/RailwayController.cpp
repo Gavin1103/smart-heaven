@@ -1,0 +1,205 @@
+#include "RailwayController.h"
+
+namespace railway {
+
+RailwayController::RailwayController(uint8_t address,
+                                     telemetry::TelemetryManager* telemetry)
+    : _address(address),
+      _telemetry(telemetry) {}
+
+bool RailwayController::begin() {
+    Serial.printf("[Railway] Node 0x%02X starting\n", _address);
+    _signaling.begin();
+    _motion.begin();
+    _sensors.begin();
+    transitionTo(State::Startup);
+    return true;
+}
+
+// -----------------------------------------------------------------------------
+// stateToString — human-readable label for Serial logs and telemetry
+// -----------------------------------------------------------------------------
+const char* RailwayController::stateToString(State s) {
+    switch (s) {
+        case State::Startup:          return "Startup";
+        case State::Idle:             return "Idle";
+        case State::TrainApproaching: return "TrainApproaching";
+        case State::Warning:          return "Warning";
+        case State::Closing:          return "Closing";
+        case State::Closed:           return "Closed";
+        case State::Opening:          return "Opening";
+        case State::Fault:            return "Fault";
+        default:                      return "Unknown";
+    }
+}
+
+const char* RailwayController::faultReasonToString(FaultReason reason) {
+    switch (reason) {
+        case FaultReason::ServoCloseTimeout: return "ServoCloseTimeout";
+        case FaultReason::ServoOpenTimeout:  return "ServoOpenTimeout";
+        default:                             return "Unknown";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// toEventCode — reuse the shared telemetry EventCode vocabulary. A train
+// approach maps onto BoatDetected/BoatCleared (generic "object approaching"),
+// keeping the backend filter logic identical across modules.
+// -----------------------------------------------------------------------------
+telemetry::EventCode RailwayController::toEventCode(State from, State to) {
+    if (to   == State::Fault)                                       return telemetry::EventCode::FaultEntered;
+    if (from == State::Fault)                                       return telemetry::EventCode::FaultRecovered;
+    if (from == State::Startup          && to == State::Idle)       return telemetry::EventCode::StartupValidated;
+    if (from == State::Idle             && to == State::TrainApproaching) return telemetry::EventCode::BoatDetected;
+    if (from == State::TrainApproaching && to == State::Idle)       return telemetry::EventCode::BoatCleared;
+    return telemetry::EventCode::StateTransition;
+}
+
+// -----------------------------------------------------------------------------
+// transitionTo — records entry time so every state can use millis()-based timing
+// -----------------------------------------------------------------------------
+void RailwayController::transitionTo(State newState) {
+    Serial.printf("[Railway] %s -> %s  (t=%lu ms)\n",
+                  stateToString(_currentState),
+                  stateToString(newState),
+                  millis());
+
+    if (_telemetry) {
+        telemetry::TelemetryPayload payload{};
+        payload.eventCode   = toEventCode(_currentState, newState);
+        payload.fromState   = stateToString(_currentState);
+        payload.toState     = stateToString(newState);
+        payload.faultReason = (newState == State::Fault)
+                                  ? faultReasonToString(_faultReason)
+                                  : nullptr;
+        // Reuse the shared snapshot: trainDetected occupies the boatDetected slot.
+        payload.sensors  = {_trainDetected, false, false, false, 0};
+        payload.uptimeMs = millis();
+        _telemetry->enqueue(payload);
+    }
+
+    _currentState = newState;
+    _stateTimer   = millis();
+}
+
+// -----------------------------------------------------------------------------
+// update — called every loop tick; must NEVER block
+// -----------------------------------------------------------------------------
+void RailwayController::update() {
+    // Drive hardware subsystems first so sensor reads are current.
+    _signaling.update();
+    _motion.update();
+    _sensors.update();
+
+    _trainDetected = readTrainSensor();
+
+    unsigned long elapsed = millis() - _stateTimer;
+
+    switch (_currentState) {
+
+        // ------------------------------------------------------------------ //
+        // Startup — barriers parked open by Motion::begin(); show greens.     //
+        // ------------------------------------------------------------------ //
+        case State::Startup:
+            _signaling.setIdle();
+            _motion.setBarriers(true);
+            transitionTo(State::Idle);
+            break;
+
+        // ------------------------------------------------------------------ //
+        // Idle — crossing open, greens lit. Wait for a train on either side.  //
+        // ------------------------------------------------------------------ //
+        case State::Idle:
+            if (_trainDetected) {
+                transitionTo(State::TrainApproaching);
+            }
+            break;
+
+        // ------------------------------------------------------------------ //
+        // TrainApproaching — debounce: train must persist TRAIN_CONFIRM_MS.   //
+        // ------------------------------------------------------------------ //
+        case State::TrainApproaching:
+            if (!_trainDetected) {
+                transitionTo(State::Idle);          // false alarm
+                _signaling.setIdle();
+            } else if (elapsed >= TRAIN_CONFIRM_MS) {
+                transitionTo(State::Warning);
+            }
+            break;
+
+        // ------------------------------------------------------------------ //
+        // Warning — flash reds (greens off) before the barriers drop.         //
+        // ------------------------------------------------------------------ //
+        case State::Warning:
+            _signaling.setWarning((elapsed / FLASH_INTERVAL_MS) % 2 == 0);
+            if (elapsed >= WARNING_DURATION_MS) {
+                transitionTo(State::Closing);
+                _signaling.setStop();
+                _motion.setBarriers(false);
+            }
+            break;
+
+        // ------------------------------------------------------------------ //
+        // Closing — wait for the servo sweep to seat the arms.                //
+        // ------------------------------------------------------------------ //
+        case State::Closing:
+            _signaling.setStop();
+            if (!_motion.isMoving()) {
+                transitionTo(State::Closed);
+            } else if (elapsed >= SERVO_TIMEOUT_MS) {
+                _faultReason = FaultReason::ServoCloseTimeout;
+                transitionTo(State::Fault);
+                _motion.setBarriers(false);          // fail-safe: keep arms down
+            }
+            break;
+
+        // ------------------------------------------------------------------ //
+        // Closed — barriers down, reds solid. Hold until the train clears AND //
+        // the minimum closed time has elapsed, then re-open.                  //
+        // ------------------------------------------------------------------ //
+        case State::Closed:
+            _signaling.setStop();
+            if (elapsed >= MIN_CLOSED_MS && !_trainDetected) {
+                transitionTo(State::Opening);
+                _motion.setBarriers(true);
+            }
+            break;
+
+        // ------------------------------------------------------------------ //
+        // Opening — wait for the servo sweep to raise the arms.               //
+        // ------------------------------------------------------------------ //
+        case State::Opening:
+            if (!_motion.isMoving()) {
+                transitionTo(State::Idle);
+                _signaling.setIdle();
+            } else if (elapsed >= SERVO_TIMEOUT_MS) {
+                _faultReason = FaultReason::ServoOpenTimeout;
+                transitionTo(State::Fault);
+                _motion.setBarriers(false);          // fail-safe: keep arms down
+            }
+            break;
+
+        // ------------------------------------------------------------------ //
+        // Fault — fail-safe per the feature spec: keep the barrier lowered    //
+        // and flash the warning lights. Auto-recover once the track is clear  //
+        // and a cooldown has elapsed.                                         //
+        // ------------------------------------------------------------------ //
+        case State::Fault:
+            _signaling.setWarning((elapsed / FLASH_INTERVAL_MS) % 2 == 0);
+            if (!_trainDetected && elapsed >= FAULT_RECOVER_MS) {
+                transitionTo(State::Opening);
+                _motion.setBarriers(true);
+            }
+            break;
+    }
+}
+
+// =============================================================================
+// SENSOR READS
+// =============================================================================
+
+bool RailwayController::readTrainSensor() {
+    return _sensors.isTrainDetected();
+}
+
+} // namespace railway
