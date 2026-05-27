@@ -41,9 +41,11 @@
             <td>{{ item.name }}</td>
             <td class="dim">{{ formatDate(item.createdAt) }}</td>
             <td class="dim">{{ formatDate(item.updatedAt) }}</td>
-            <td v-if="isAdmin" class="actions-cell">
-              <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
-              <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+            <td v-if="isAdmin">
+              <div class="actions-cell">
+                <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+                <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+              </div>
             </td>
           </tr>
         </tbody>

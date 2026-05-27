@@ -41,13 +41,15 @@
             <td class="key-cell">{{ item.email }}</td>
             <td>{{ item.firstName }}</td>
             <td>{{ item.lastName }}</td>
-            <td v-if="isAdmin" class="actions-cell">
-              <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
-              <button
-                class="action-btn action-btn--delete"
-                :disabled="item.id === currentUserId"
-                @click="confirmDelete(item)"
-              >DELETE</button>
+            <td v-if="isAdmin">
+              <div class="actions-cell">
+                <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+                <button
+                  class="action-btn action-btn--delete"
+                  :disabled="item.id === currentUserId"
+                  @click="confirmDelete(item)"
+                >DELETE</button>
+              </div>
             </td>
           </tr>
         </tbody>
