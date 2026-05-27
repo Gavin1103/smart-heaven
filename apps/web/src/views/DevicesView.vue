@@ -1,0 +1,745 @@
+<template>
+  <div class="page">
+    <!-- Toast -->
+    <Transition name="toast-slide">
+      <div v-if="toast.visible" class="toast toast--success">
+        <span>{{ toast.message }}</span>
+      </div>
+    </Transition>
+
+    <header class="top-bar">
+      <div class="top-left">
+        <button class="back-btn" @click="router.push('/')">&#8592; BACK</button>
+        <span class="page-title">DEVICES</span>
+      </div>
+      <button v-if="isAdmin" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
+    </header>
+
+    <main class="content">
+      <div v-if="loadError" class="banner banner--error">
+        <span>&#9888;</span> {{ loadError }}
+      </div>
+
+      <div v-if="loading" class="loading-row">LOADING<span class="blink">_</span></div>
+
+      <table v-else class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>CODE</th>
+            <th>NAME</th>
+            <th>HARDWARE TYPE</th>
+            <th>STATUS</th>
+            <th>LOCATION</th>
+            <th>LAST SEEN</th>
+            <th v-if="isAdmin">ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="items.length === 0">
+            <td :colspan="isAdmin ? 8 : 7" class="empty-cell">No devices found.</td>
+          </tr>
+          <tr v-for="item in items" :key="item.id">
+            <td class="dim">#{{ item.id }}</td>
+            <td class="key-cell">{{ item.code }}</td>
+            <td>{{ item.name }}</td>
+            <td class="dim">{{ item.hardwareType?.key ?? item.hardwareTypeKey ?? '—' }}</td>
+            <td>
+              <span class="status-badge" :class="`status-badge--${(item.status ?? 'OFFLINE').toLowerCase()}`">
+                {{ item.status ?? 'OFFLINE' }}
+              </span>
+            </td>
+            <td class="dim">{{ item.locationName ?? '—' }}</td>
+            <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
+            <td v-if="isAdmin" class="actions-cell">
+              <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+              <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+
+    <!-- Create / Edit modal -->
+    <Transition name="modal-fade">
+      <div v-if="modal.open" class="modal-backdrop" @click.self="closeModal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span>{{ modal.mode === 'create' ? 'NEW DEVICE' : 'EDIT DEVICE' }}</span>
+            <button class="modal-close" @click="closeModal">✕</button>
+          </div>
+
+          <form @submit.prevent="submitModal" novalidate>
+            <div class="field">
+              <label>NAME *</label>
+              <input v-model="modal.name" type="text" placeholder="e.g. Bridge - Tile 1" required />
+            </div>
+            <template v-if="modal.mode === 'create'">
+              <div class="field">
+                <label>CODE *</label>
+                <input v-model="modal.code" type="text" placeholder="e.g. B-T1" required />
+              </div>
+              <div class="field">
+                <label>HARDWARE TYPE *</label>
+                <select v-model="modal.hardwareTypeKey" required>
+                  <option value="" disabled>Select a hardware type</option>
+                  <option v-for="ht in hardwareTypeOptions" :key="ht.key" :value="ht.key">
+                    {{ ht.key }} — {{ ht.name }}
+                  </option>
+                </select>
+              </div>
+            </template>
+            <div class="field">
+              <label>LOCATION</label>
+              <input v-model="modal.locationName" type="text" placeholder="e.g. Bridge tile 1" />
+            </div>
+            <div class="field">
+              <label>DESCRIPTION</label>
+              <input v-model="modal.description" type="text" placeholder="e.g. bridge on tile 1" />
+            </div>
+
+            <Transition name="error-slide">
+              <div v-if="modal.error" class="banner banner--error">
+                <span>&#9888;</span> {{ modal.error }}
+              </div>
+            </Transition>
+
+            <div class="modal-actions">
+              <button type="button" class="cancel-btn" @click="closeModal" :disabled="modal.saving">CANCEL</button>
+              <button type="submit" class="submit-btn" :disabled="modal.saving">
+                <span v-if="!modal.saving">{{ modal.mode === 'create' ? 'CREATE' : 'SAVE' }}</span>
+                <span v-else>SAVING<span class="blink">_</span></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- Delete confirmation modal -->
+    <Transition name="modal-fade">
+      <div v-if="deleteTarget" class="modal-backdrop" @click.self="deleteTarget = null">
+        <div class="modal-card modal-card--narrow">
+          <div class="modal-header">
+            <span>CONFIRM DELETE</span>
+            <button class="modal-close" @click="deleteTarget = null">✕</button>
+          </div>
+          <p class="confirm-text">
+            Delete device <strong>{{ deleteTarget.code }}</strong> — {{ deleteTarget.name }}?
+            This cannot be undone.
+          </p>
+          <Transition name="error-slide">
+            <div v-if="deleteError" class="banner banner--error">
+              <span>&#9888;</span> {{ deleteError }}
+            </div>
+          </Transition>
+          <div class="modal-actions">
+            <button class="cancel-btn" @click="deleteTarget = null" :disabled="deleting">CANCEL</button>
+            <button class="delete-confirm-btn" @click="executeDelete" :disabled="deleting">
+              <span v-if="!deleting">DELETE</span>
+              <span v-else>DELETING<span class="blink">_</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </div>
+</template>
+
+<script lang="ts">
+import { defineComponent, ref, computed, onMounted, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+import { devices, hardwareTypes, type Device, type HardwareType } from '@/services/api'
+import { getPayload } from '@/services/auth'
+
+interface DeviceExtended extends Device {
+  description?: string | null
+  locationName?: string | null
+  status?: string
+  lastSeenAt?: string | null
+  hardwareType?: HardwareType
+}
+
+export default defineComponent({
+  name: 'DevicesView',
+  setup() {
+    const router = useRouter()
+    const payload = getPayload()
+    const isAdmin = computed(() => payload?.role === 'ADMIN')
+
+    const items = ref<DeviceExtended[]>([])
+    const hardwareTypeOptions = ref<HardwareType[]>([])
+    const loading = ref(true)
+    const loadError = ref('')
+
+    const modal = reactive({
+      open: false,
+      mode: 'create' as 'create' | 'edit',
+      id: 0,
+      name: '',
+      code: '',
+      hardwareTypeKey: '',
+      locationName: '',
+      description: '',
+      error: '',
+      saving: false,
+    })
+
+    const deleteTarget = ref<DeviceExtended | null>(null)
+    const deleteError = ref('')
+    const deleting = ref(false)
+
+    const toast = reactive({ visible: false, message: '' })
+    let toastTimer: ReturnType<typeof setTimeout> | null = null
+
+    function showToast(message: string) {
+      if (toastTimer) clearTimeout(toastTimer)
+      toast.message = message
+      toast.visible = true
+      toastTimer = setTimeout(() => { toast.visible = false }, 3000)
+    }
+
+    async function loadItems() {
+      loading.value = true
+      loadError.value = ''
+      try {
+        items.value = (await devices.findAll()) as DeviceExtended[]
+      } catch (err: unknown) {
+        loadError.value = err instanceof Error ? err.message : 'Failed to load devices'
+      } finally {
+        loading.value = false
+      }
+    }
+
+    async function loadHardwareTypes() {
+      try {
+        hardwareTypeOptions.value = await hardwareTypes.findAll()
+      } catch {
+        // non-critical, form will show empty dropdown
+      }
+    }
+
+    function openCreate() {
+      modal.id = 0
+      modal.name = ''
+      modal.code = ''
+      modal.hardwareTypeKey = ''
+      modal.locationName = ''
+      modal.description = ''
+      modal.error = ''
+      modal.mode = 'create'
+      modal.open = true
+    }
+
+    function openEdit(item: DeviceExtended) {
+      modal.id = item.id
+      modal.name = item.name
+      modal.code = item.code
+      modal.hardwareTypeKey = item.hardwareTypeKey
+      modal.locationName = item.locationName ?? ''
+      modal.description = (item.description as string | null | undefined) ?? ''
+      modal.error = ''
+      modal.mode = 'edit'
+      modal.open = true
+    }
+
+    function closeModal() {
+      modal.open = false
+    }
+
+    async function submitModal() {
+      modal.error = ''
+      if (!modal.name.trim()) {
+        modal.error = 'Name is required.'
+        return
+      }
+      if (modal.mode === 'create' && (!modal.code.trim() || !modal.hardwareTypeKey)) {
+        modal.error = 'Code and hardware type are required.'
+        return
+      }
+      modal.saving = true
+      try {
+        if (modal.mode === 'create') {
+          await devices.create({
+            name: modal.name.trim(),
+            code: modal.code.trim(),
+            hardwareTypeKey: modal.hardwareTypeKey,
+            ...(modal.locationName.trim() ? { locationName: modal.locationName.trim() } : {}),
+            ...(modal.description.trim() ? { description: modal.description.trim() } : {}),
+          })
+          showToast(`Device "${modal.code.trim()}" aangemaakt`)
+        } else {
+          await devices.update(modal.id, {
+            name: modal.name.trim(),
+            locationName: modal.locationName.trim() || null,
+            description: modal.description.trim() || null,
+          })
+          showToast(`Device "${modal.code}" bijgewerkt`)
+        }
+        modal.open = false
+        await loadItems()
+      } catch (err: unknown) {
+        modal.error = err instanceof Error ? err.message : 'Operation failed'
+      } finally {
+        modal.saving = false
+      }
+    }
+
+    function confirmDelete(item: DeviceExtended) {
+      deleteError.value = ''
+      deleteTarget.value = item
+    }
+
+    async function executeDelete() {
+      if (!deleteTarget.value) return
+      deleteError.value = ''
+      deleting.value = true
+      try {
+        const label = deleteTarget.value.code
+        await devices.delete(deleteTarget.value.id)
+        deleteTarget.value = null
+        showToast(`Device "${label}" verwijderd`)
+        await loadItems()
+      } catch (err: unknown) {
+        deleteError.value = err instanceof Error ? err.message : 'Delete failed'
+      } finally {
+        deleting.value = false
+      }
+    }
+
+    function formatDate(val?: string | null) {
+      if (!val) return '—'
+      return new Date(val).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })
+    }
+
+    onMounted(() => {
+      loadItems()
+      loadHardwareTypes()
+    })
+
+    return {
+      router,
+      isAdmin,
+      items,
+      hardwareTypeOptions,
+      loading,
+      loadError,
+      modal,
+      deleteTarget,
+      deleteError,
+      deleting,
+      toast,
+      openCreate,
+      openEdit,
+      closeModal,
+      submitModal,
+      confirmDelete,
+      executeDelete,
+      formatDate,
+    }
+  },
+})
+</script>
+
+<style scoped>
+.page {
+  min-height: 100vh;
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  height: 56px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.back-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.page-title {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+}
+
+.create-btn {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 102, 255, 0.15));
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.create-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 102, 255, 0.25));
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.2);
+}
+
+.content {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.loading-row {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  padding: 2rem 0;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+}
+
+.data-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+  background: var(--bg-card-hover);
+}
+
+.key-cell {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.dim {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 2rem !important;
+}
+
+.status-badge {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+}
+
+.status-badge--online  { color: var(--green); }
+.status-badge--offline { color: var(--text-secondary); }
+.status-badge--maintenance { color: #f0a500; }
+.status-badge--error   { color: var(--red); }
+
+.actions-cell {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.action-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.55rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.action-btn--edit  { color: var(--cyan); }
+.action-btn--edit:hover { border-color: var(--cyan); }
+.action-btn--delete { color: var(--red); }
+.action-btn--delete:hover { border-color: var(--red); }
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 2px;
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  margin-bottom: 1rem;
+}
+
+.banner--error {
+  background: rgba(255, 77, 106, 0.1);
+  border: 1px solid rgba(255, 77, 106, 0.4);
+  color: var(--red);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 0 60px rgba(0, 212, 255, 0.08), 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-card--narrow {
+  max-width: 360px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  transition: color 0.2s;
+}
+.modal-close:hover { color: var(--red); }
+
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.6rem 0.75rem;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.field select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.cancel-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 102, 255, 0.15));
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 102, 255, 0.25));
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.2);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.delete-confirm-btn {
+  background: rgba(255, 77, 106, 0.12);
+  border: 1px solid rgba(255, 77, 106, 0.5);
+  border-radius: 2px;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.delete-confirm-btn:hover:not(:disabled) {
+  background: rgba(255, 77, 106, 0.22);
+  box-shadow: 0 0 14px rgba(255, 77, 106, 0.2);
+}
+
+.delete-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.confirm-text {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+
+.confirm-text strong {
+  color: var(--text-primary);
+}
+
+.modal-fade-enter-active,
+.modal-fade-leave-active { transition: opacity 0.2s ease; }
+.modal-fade-enter-from,
+.modal-fade-leave-to { opacity: 0; }
+
+.error-slide-enter-active,
+.error-slide-leave-active { transition: opacity 0.2s, transform 0.2s; }
+.error-slide-enter-from,
+.error-slide-leave-to { opacity: 0; transform: translateY(-5px); }
+
+.toast {
+  position: fixed;
+  bottom: 1.75rem;
+  right: 1.75rem;
+  z-index: 200;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  padding: 0.7rem 1.1rem;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.toast--success {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  color: var(--green);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.12);
+}
+
+.toast-slide-enter-active,
+.toast-slide-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.toast-slide-enter-from,
+.toast-slide-leave-to { opacity: 0; transform: translateY(10px); }
+
+.blink { animation: blink 1s step-end infinite; }
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+</style>

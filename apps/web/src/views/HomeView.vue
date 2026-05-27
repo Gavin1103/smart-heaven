@@ -24,7 +24,7 @@
       </div>
 
       <div class="cards">
-        <div class="card">
+        <div class="card" @click="navigateTo('devices')">
           <div class="card-icon">📡</div>
           <div class="card-label">DEVICES</div>
           <div class="card-hint">Manage IoT nodes</div>
