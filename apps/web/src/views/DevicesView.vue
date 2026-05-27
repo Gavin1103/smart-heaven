@@ -157,13 +157,15 @@
               </td>
               <td class="dim">{{ item.locationName ?? '—' }}</td>
               <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
-              <td class="actions-cell">
-                <button class="action-btn action-btn--logs" @click="openLogs(item)">LOGS</button>
-                <template v-if="isAdmin">
-                  <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
-                  <button class="action-btn action-btn--key" @click="openApiKey(item)">API KEY</button>
-                  <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
-                </template>
+              <td>
+                <div class="actions-cell">
+                  <button class="action-btn action-btn--logs" @click="openLogs(item)">LOGS</button>
+                  <template v-if="isAdmin">
+                    <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+                    <button class="action-btn action-btn--key" @click="openApiKey(item)">API KEY</button>
+                    <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+                  </template>
+                </div>
               </td>
             </tr>
           </tbody>
