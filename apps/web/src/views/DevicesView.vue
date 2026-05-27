@@ -55,6 +55,7 @@
               <th>CODE</th>
               <th>NAME</th>
               <th>STATUS</th>
+              <th>API KEY</th>
               <th>LOCATION</th>
               <th>LAST SEEN</th>
               <th v-if="isAdmin">ACTIONS</th>
@@ -62,7 +63,7 @@
           </thead>
           <tbody>
             <tr v-if="filteredDevices.length === 0">
-              <td :colspan="isAdmin ? 7 : 6" class="empty-cell">No devices for this hardware type.</td>
+              <td :colspan="isAdmin ? 8 : 7" class="empty-cell">No devices for this hardware type.</td>
             </tr>
             <tr v-for="item in filteredDevices" :key="item.id">
               <td class="dim">#{{ item.id }}</td>
@@ -73,10 +74,16 @@
                   {{ item.status ?? 'OFFLINE' }}
                 </span>
               </td>
+              <td>
+                <span class="apikey-badge" :class="item.hasApiKey ? 'apikey-badge--set' : 'apikey-badge--none'">
+                  {{ item.hasApiKey ? 'SET' : 'NONE' }}
+                </span>
+              </td>
               <td class="dim">{{ item.locationName ?? '—' }}</td>
               <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
               <td v-if="isAdmin" class="actions-cell">
                 <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+                <button class="action-btn action-btn--key" @click="openApiKey(item)">API KEY</button>
                 <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
               </td>
             </tr>
@@ -132,6 +139,56 @@
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- API key modals -->
+    <Transition name="modal-fade">
+      <div v-if="apiKey.confirmTarget" class="modal-backdrop" @click.self="apiKey.confirmTarget = null">
+        <div class="modal-card modal-card--narrow">
+          <div class="modal-header">
+            <span>GENERATE API KEY</span>
+            <button class="modal-close" @click="apiKey.confirmTarget = null">✕</button>
+          </div>
+          <p class="confirm-text">
+            Generate a new API key for <strong>{{ apiKey.confirmTarget.code }}</strong>?
+            Any existing key will be <span class="warn">immediately invalidated</span>.
+          </p>
+          <Transition name="error-slide">
+            <div v-if="apiKey.error" class="banner banner--error">
+              <span>&#9888;</span> {{ apiKey.error }}
+            </div>
+          </Transition>
+          <div class="modal-actions">
+            <button class="cancel-btn" @click="apiKey.confirmTarget = null" :disabled="apiKey.generating">CANCEL</button>
+            <button class="submit-btn" @click="executeGenerateApiKey" :disabled="apiKey.generating">
+              <span v-if="!apiKey.generating">GENERATE</span>
+              <span v-else>GENERATING<span class="blink">_</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
+    <Transition name="modal-fade">
+      <div v-if="apiKey.result" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span>API KEY GENERATED</span>
+          </div>
+          <div class="apikey-warning">
+            &#9888; Store this key securely — it cannot be retrieved again.
+          </div>
+          <div class="apikey-box">
+            <span class="apikey-value">{{ apiKey.result }}</span>
+            <button class="copy-btn" @click="copyApiKey" :class="{ 'copy-btn--copied': apiKey.copied }">
+              {{ apiKey.copied ? 'COPIED' : 'COPY' }}
+            </button>
+          </div>
+          <div class="modal-actions">
+            <button class="submit-btn" @click="apiKey.result = ''">DONE</button>
+          </div>
         </div>
       </div>
     </Transition>
@@ -223,6 +280,45 @@ export default defineComponent({
     const deleteTarget = ref<DeviceExtended | null>(null)
     const deleteError = ref('')
     const deleting = ref(false)
+
+    const apiKey = reactive({
+      confirmTarget: null as DeviceExtended | null,
+      generating: false,
+      error: '',
+      result: '',
+      copied: false,
+    })
+
+    function openApiKey(item: DeviceExtended) {
+      apiKey.confirmTarget = item
+      apiKey.error = ''
+      apiKey.result = ''
+    }
+
+    async function executeGenerateApiKey() {
+      if (!apiKey.confirmTarget) return
+      apiKey.error = ''
+      apiKey.generating = true
+      try {
+        const targetId = apiKey.confirmTarget.id
+        const res = await devices.generateApiKey(targetId)
+        const device = allDevices.value.find((d) => d.id === targetId)
+        if (device) device.hasApiKey = true
+        apiKey.confirmTarget = null
+        apiKey.result = res.apiKey
+        apiKey.copied = false
+      } catch (err: unknown) {
+        apiKey.error = err instanceof Error ? err.message : 'Failed to generate API key'
+      } finally {
+        apiKey.generating = false
+      }
+    }
+
+    async function copyApiKey() {
+      await navigator.clipboard.writeText(apiKey.result)
+      apiKey.copied = true
+      setTimeout(() => { apiKey.copied = false }, 2000)
+    }
 
     const toast = reactive({ visible: false, message: '' })
     let toastTimer: ReturnType<typeof setTimeout> | null = null
@@ -357,6 +453,10 @@ export default defineComponent({
       deleteTarget,
       deleteError,
       deleting,
+      apiKey,
+      openApiKey,
+      executeGenerateApiKey,
+      copyApiKey,
       toast,
       openCreate,
       openEdit,
@@ -570,6 +670,17 @@ export default defineComponent({
 .status-badge--maintenance { color: #f0a500; }
 .status-badge--error       { color: var(--red); }
 
+.apikey-badge {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+}
+
+.apikey-badge--set  { color: var(--green); }
+.apikey-badge--none { color: var(--text-secondary); }
+
 .actions-cell { display: flex; gap: 0.5rem; }
 
 .action-btn {
@@ -586,6 +697,8 @@ export default defineComponent({
 
 .action-btn--edit   { color: var(--cyan); }
 .action-btn--edit:hover { border-color: var(--cyan); }
+.action-btn--key    { color: #f0a500; }
+.action-btn--key:hover { border-color: #f0a500; }
 .action-btn--delete { color: var(--red); }
 .action-btn--delete:hover { border-color: var(--red); }
 
@@ -766,6 +879,58 @@ export default defineComponent({
 }
 
 .confirm-text strong { color: var(--text-primary); }
+.warn { color: #f0a500; }
+
+.apikey-warning {
+  background: rgba(240, 165, 0, 0.08);
+  border: 1px solid rgba(240, 165, 0, 0.4);
+  border-radius: 2px;
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #f0a500;
+  margin-bottom: 1rem;
+}
+
+.apikey-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.apikey-value {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--cyan);
+  word-break: break-all;
+}
+
+.copy-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.copy-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+.copy-btn--copied {
+  border-color: var(--green) !important;
+  color: var(--green) !important;
+}
 
 .modal-fade-enter-active,
 .modal-fade-leave-active { transition: opacity 0.2s ease; }

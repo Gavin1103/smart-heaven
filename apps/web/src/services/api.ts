@@ -103,6 +103,7 @@ export interface Device {
   name: string
   hardwareTypeKey: string
   createdAt: string
+  hasApiKey: boolean
 }
 
 export const devices = {
