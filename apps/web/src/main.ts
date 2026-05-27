@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import { ApiError } from './services/api'
+import './assets/shared.css'
 
 const app = createApp(App)
 app.use(router)

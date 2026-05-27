@@ -2,7 +2,7 @@
   <div class="page">
     <!-- Toast -->
     <Transition name="toast-slide">
-      <div v-if="toast.visible" class="toast toast--success">
+      <div v-if="toast.visible" class="toast" :class="`toast--${toast.type}`">
         <span>{{ toast.message }}</span>
       </div>
     </Transition>
@@ -274,33 +274,17 @@
       </div>
     </Transition>
 
-    <!-- Delete confirmation modal -->
-    <Transition name="modal-fade">
-      <div v-if="deleteTarget" class="modal-backdrop" @click.self="deleteTarget = null">
-        <div class="modal-card modal-card--narrow">
-          <div class="modal-header">
-            <span>CONFIRM DELETE</span>
-            <button class="modal-close" @click="deleteTarget = null">✕</button>
-          </div>
-          <p class="confirm-text">
-            Delete device <strong>{{ deleteTarget.code }}</strong> — {{ deleteTarget.name }}?
-            This cannot be undone.
-          </p>
-          <Transition name="error-slide">
-            <div v-if="deleteError" class="banner banner--error">
-              <span>&#9888;</span> {{ deleteError }}
-            </div>
-          </Transition>
-          <div class="modal-actions">
-            <button class="cancel-btn" @click="deleteTarget = null" :disabled="deleting">CANCEL</button>
-            <button class="delete-confirm-btn" @click="executeDelete" :disabled="deleting">
-              <span v-if="!deleting">DELETE</span>
-              <span v-else>DELETING<span class="blink">_</span></span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </Transition>
+    <!-- Delete confirmation (reusable component) -->
+    <ConfirmDeleteModal
+      v-if="deleteTarget"
+      :deleting="deleting"
+      :error="deleteError"
+      @confirm="executeDelete"
+      @cancel="deleteTarget = null"
+    >
+      Delete device <strong>{{ deleteTarget.code }}</strong> — {{ deleteTarget.name }}?
+      This cannot be undone.
+    </ConfirmDeleteModal>
   </div>
 </template>
 
@@ -309,23 +293,19 @@ import { defineComponent, ref, computed, onMounted, onUnmounted, reactive, watch
 import { useRouter } from 'vue-router'
 import { devices, hardwareTypes, deviceState, logs, type Device, type HardwareType, type DeviceState, type LogEntry } from '@/services/api'
 import { getPayload } from '@/services/auth'
-
-interface DeviceExtended extends Device {
-  description?: string | null
-  locationName?: string | null
-  status?: string
-  lastSeenAt?: string | null
-  hardwareType?: HardwareType
-}
+import { useToast } from '@/composables/useToast'
+import { formatDate, formatLogDate } from '@/utils/formatDate'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 
 export default defineComponent({
   name: 'DevicesView',
+  components: { ConfirmDeleteModal },
   setup() {
     const router = useRouter()
     const payload = getPayload()
     const isAdmin = computed(() => payload?.role === 'ADMIN')
 
-    const allDevices = ref<DeviceExtended[]>([])
+    const allDevices = ref<Device[]>([])
     const hardwareTypeOptions = ref<HardwareType[]>([])
     const stateMap = ref<Record<number, DeviceState>>({})
     const selectedType = ref<HardwareType | null>(null)
@@ -360,19 +340,19 @@ export default defineComponent({
       saving: false,
     })
 
-    const deleteTarget = ref<DeviceExtended | null>(null)
+    const deleteTarget = ref<Device | null>(null)
     const deleteError = ref('')
     const deleting = ref(false)
 
     const apiKey = reactive({
-      confirmTarget: null as DeviceExtended | null,
+      confirmTarget: null as Device | null,
       generating: false,
       error: '',
       result: '',
       copied: false,
     })
 
-    function openApiKey(item: DeviceExtended) {
+    function openApiKey(item: Device) {
       apiKey.confirmTarget = item
       apiKey.error = ''
       apiKey.result = ''
@@ -403,22 +383,14 @@ export default defineComponent({
       setTimeout(() => { apiKey.copied = false }, 2000)
     }
 
-    const toast = reactive({ visible: false, message: '' })
-    let toastTimer: ReturnType<typeof setTimeout> | null = null
-
-    function showToast(message: string) {
-      if (toastTimer) clearTimeout(toastTimer)
-      toast.message = message
-      toast.visible = true
-      toastTimer = setTimeout(() => { toast.visible = false }, 3000)
-    }
+    const { toast, showToast } = useToast()
 
     async function loadAll() {
       loading.value = true
       loadError.value = ''
       try {
         const [devList, htList] = await Promise.all([
-          devices.findAll() as Promise<DeviceExtended[]>,
+          devices.findAll(),
           hardwareTypes.findAll(),
         ])
         allDevices.value = devList
@@ -459,7 +431,7 @@ export default defineComponent({
       modal.open = true
     }
 
-    function openEdit(item: DeviceExtended) {
+    function openEdit(item: Device) {
       modal.id = item.id
       modal.name = item.name
       modal.code = item.code
@@ -512,7 +484,7 @@ export default defineComponent({
       }
     }
 
-    function confirmDelete(item: DeviceExtended) {
+    function confirmDelete(item: Device) {
       deleteError.value = ''
       deleteTarget.value = item
     }
@@ -534,14 +506,9 @@ export default defineComponent({
       }
     }
 
-    function formatDate(val?: string | null) {
-      if (!val) return '—'
-      return new Date(val).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })
-    }
-
     // Logs
     const LOG_PAGE_SIZE = 50
-    const selectedDevice = ref<DeviceExtended | null>(null)
+    const selectedDevice = ref<Device | null>(null)
     const logEntries = ref<LogEntry[]>([])
     const logPage = ref(1)
     const hasMore = ref(false)
@@ -557,7 +524,7 @@ export default defineComponent({
         : logEntries.value.filter((l) => l.level === levelFilter.value),
     )
 
-    function openLogs(item: DeviceExtended) {
+    function openLogs(item: Device) {
       selectedDevice.value = item
       levelFilter.value = 'ALL'
       logPage.value = 1
@@ -616,10 +583,6 @@ export default defineComponent({
 
     watch(autoRefresh, (val) => { val ? startAutoRefresh() : stopAutoRefresh() })
 
-    function formatLogDate(val: string) {
-      return new Date(val).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'medium' })
-    }
-
     onMounted(loadAll)
     onUnmounted(stopAutoRefresh)
 
@@ -670,55 +633,11 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.page {
-  min-height: 100vh;
-  background: var(--bg-base);
-  display: flex;
-  flex-direction: column;
-}
+/* View-specific overrides — shared styles live in src/assets/shared.css */
+.content { max-width: 1100px; }
 
-.top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.5rem;
-  height: 56px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.top-left {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.back-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  padding: 0.3rem 0.7rem;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.back-btn:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-}
-
-.page-title {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  color: var(--cyan);
-}
+/* Wider create/edit modal than shared default (440px) */
+.modal-card { max-width: 460px; }
 
 .page-title-sub {
   color: var(--text-secondary);
@@ -752,40 +671,6 @@ export default defineComponent({
 .refresh-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.create-btn {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 102, 255, 0.15));
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
-  color: var(--cyan);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 0.4rem 0.9rem;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-}
-
-.create-btn:hover {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 102, 255, 0.25));
-  box-shadow: 0 0 16px rgba(0, 212, 255, 0.2);
-}
-
-.content {
-  flex: 1;
-  padding: 2rem;
-  max-width: 1100px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.loading-row {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  padding: 2rem 0;
 }
 
 /* Hardware type picker */
@@ -849,42 +734,7 @@ export default defineComponent({
   margin-top: 0.25rem;
 }
 
-/* Device table */
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-}
-
-.data-table th {
-  text-align: left;
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
-}
-
-.data-table td {
-  padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-primary);
-  vertical-align: middle;
-}
-
-.data-table tr:last-child td { border-bottom: none; }
-.data-table tbody tr:hover td { background: var(--bg-card-hover); }
-
-.key-cell { color: var(--cyan); font-weight: 700; }
-.dim { color: var(--text-secondary); font-size: 0.75rem; }
-
-.empty-cell {
-  text-align: center;
-  color: var(--text-secondary);
-  padding: 2rem !important;
-}
-
+/* Device table — status & state cells */
 .status-badge {
   font-size: 0.6rem;
   letter-spacing: 0.1em;
@@ -928,206 +778,13 @@ export default defineComponent({
 .apikey-badge--set  { color: var(--green); }
 .apikey-badge--none { color: var(--text-secondary); }
 
-.actions-cell { display: flex; gap: 0.5rem; }
+/* Device-specific action button variants */
+.action-btn--logs             { color: var(--text-secondary); }
+.action-btn--logs:hover       { border-color: var(--text-secondary); color: var(--text-primary); }
+.action-btn--key              { color: #f0a500; }
+.action-btn--key:hover        { border-color: #f0a500; }
 
-.action-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  padding: 0.25rem 0.55rem;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.action-btn--logs   { color: var(--text-secondary); }
-.action-btn--logs:hover { border-color: var(--text-secondary); color: var(--text-primary); }
-.action-btn--edit   { color: var(--cyan); }
-.action-btn--edit:hover { border-color: var(--cyan); }
-.action-btn--key    { color: #f0a500; }
-.action-btn--key:hover { border-color: #f0a500; }
-.action-btn--delete { color: var(--red); }
-.action-btn--delete:hover { border-color: var(--red); }
-
-/* Shared */
-.banner {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 2px;
-  padding: 0.6rem 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  margin-bottom: 1rem;
-}
-
-.banner--error {
-  background: rgba(255, 77, 106, 0.1);
-  border: 1px solid rgba(255, 77, 106, 0.4);
-  color: var(--red);
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 1rem;
-}
-
-.modal-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  padding: 1.75rem;
-  width: 100%;
-  max-width: 460px;
-  box-shadow: 0 0 60px rgba(0, 212, 255, 0.08), 0 20px 60px rgba(0, 0, 0, 0.5);
-}
-
-.modal-card--narrow { max-width: 360px; }
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--cyan);
-}
-
-.modal-close {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  cursor: pointer;
-  padding: 0.1rem 0.3rem;
-  transition: color 0.2s;
-}
-.modal-close:hover { color: var(--red); }
-
-.field { margin-bottom: 1.1rem; }
-
-.field label {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  color: var(--text-secondary);
-  margin-bottom: 0.4rem;
-}
-
-.field input {
-  width: 100%;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 0.6rem 0.75rem;
-  color: var(--text-primary);
-  font-size: 0.85rem;
-  font-family: var(--font-mono);
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  box-sizing: border-box;
-}
-
-.field input:focus {
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12);
-}
-
-.field input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-
-.cancel-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.cancel-btn:hover:not(:disabled) {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.cancel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.submit-btn {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 102, 255, 0.15));
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
-  color: var(--cyan);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 102, 255, 0.25));
-  box-shadow: 0 0 14px rgba(0, 212, 255, 0.2);
-}
-
-.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.delete-confirm-btn {
-  background: rgba(255, 77, 106, 0.12);
-  border: 1px solid rgba(255, 77, 106, 0.5);
-  border-radius: 2px;
-  color: var(--red);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-}
-
-.delete-confirm-btn:hover:not(:disabled) {
-  background: rgba(255, 77, 106, 0.22);
-  box-shadow: 0 0 14px rgba(255, 77, 106, 0.2);
-}
-
-.delete-confirm-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.confirm-text {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  margin-bottom: 1rem;
-  line-height: 1.6;
-}
-
-.confirm-text strong { color: var(--text-primary); }
+/* API key modal */
 .warn { color: #f0a500; }
 
 .apikey-warning {
@@ -1179,47 +836,6 @@ export default defineComponent({
 .copy-btn--copied {
   border-color: var(--green) !important;
   color: var(--green) !important;
-}
-
-.modal-fade-enter-active,
-.modal-fade-leave-active { transition: opacity 0.2s ease; }
-.modal-fade-enter-from,
-.modal-fade-leave-to { opacity: 0; }
-
-.error-slide-enter-active,
-.error-slide-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.error-slide-enter-from,
-.error-slide-leave-to { opacity: 0; transform: translateY(-5px); }
-
-.toast {
-  position: fixed;
-  bottom: 1.75rem;
-  right: 1.75rem;
-  z-index: 200;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  padding: 0.7rem 1.1rem;
-  border-radius: 3px;
-  pointer-events: none;
-}
-
-.toast--success {
-  background: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.45);
-  color: var(--green);
-  box-shadow: 0 0 20px rgba(0, 255, 136, 0.12);
-}
-
-.toast-slide-enter-active,
-.toast-slide-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
-.toast-slide-enter-from,
-.toast-slide-leave-to { opacity: 0; transform: translateY(10px); }
-
-.blink { animation: blink 1s step-end infinite; }
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
 }
 
 /* Log toolbar */

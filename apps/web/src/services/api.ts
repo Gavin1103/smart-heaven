@@ -104,14 +104,33 @@ export interface Device {
   hardwareTypeKey: string
   createdAt: string
   hasApiKey: boolean
+  // Optional fields returned by the API but not always present
+  description?: string | null
+  locationName?: string | null
+  status?: string
+  lastSeenAt?: string | null
+  hardwareType?: HardwareType
+}
+
+/** Fields that may be changed after device creation.
+ *  Excludes server-managed read-only fields (id, code, hardwareTypeKey, createdAt, hasApiKey). */
+export type UpdateDeviceDto = {
+  name?: string
+  locationName?: string | null
+  description?: string | null
 }
 
 export const devices = {
-  create: (dto: { code: string; name: string; hardwareTypeKey: string }) =>
-    request<Device>('POST', '/devices', dto),
+  create: (dto: {
+    code: string
+    name: string
+    hardwareTypeKey: string
+    locationName?: string
+    description?: string
+  }) => request<Device>('POST', '/devices', dto),
   findAll: () => request<Device[]>('GET', '/devices'),
   findById: (id: number) => request<Device>('GET', `/devices/${id}`),
-  update: (id: number, dto: Partial<Device>) => request<Device>('PATCH', `/devices/${id}`, dto),
+  update: (id: number, dto: UpdateDeviceDto) => request<Device>('PATCH', `/devices/${id}`, dto),
   delete: (id: number) => request<void>('DELETE', `/devices/${id}`),
   generateApiKey: (id: number) => request<{ apiKey: string }>('POST', `/devices/${id}/api-key`),
 }
@@ -186,6 +205,8 @@ export interface HardwareType {
   key: string
   name: string
   description?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export const hardwareTypes = {
