@@ -55,6 +55,7 @@
               <th>CODE</th>
               <th>NAME</th>
               <th>STATUS</th>
+              <th>STATE</th>
               <th>API KEY</th>
               <th>LOCATION</th>
               <th>LAST SEEN</th>
@@ -63,7 +64,7 @@
           </thead>
           <tbody>
             <tr v-if="filteredDevices.length === 0">
-              <td colspan="8" class="empty-cell">No devices for this hardware type.</td>
+              <td colspan="9" class="empty-cell">No devices for this hardware type.</td>
             </tr>
             <tr v-for="item in filteredDevices" :key="item.id">
               <td class="dim">#{{ item.id }}</td>
@@ -73,6 +74,13 @@
                 <span class="status-badge" :class="`status-badge--${(item.status ?? 'OFFLINE').toLowerCase()}`">
                   {{ item.status ?? 'OFFLINE' }}
                 </span>
+              </td>
+              <td>
+                <div v-if="stateMap[item.id]" class="state-cell">
+                  <span class="state-value">{{ stateMap[item.id].state }}</span>
+                  <span v-if="stateMap[item.id].statusMessage" class="state-msg">{{ stateMap[item.id].statusMessage }}</span>
+                </div>
+                <span v-else class="dim">—</span>
               </td>
               <td>
                 <span class="apikey-badge" :class="item.hasApiKey ? 'apikey-badge--set' : 'apikey-badge--none'">
@@ -229,7 +237,7 @@
 <script lang="ts">
 import { defineComponent, ref, computed, onMounted, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { devices, hardwareTypes, type Device, type HardwareType } from '@/services/api'
+import { devices, hardwareTypes, deviceState, type Device, type HardwareType, type DeviceState } from '@/services/api'
 import { getPayload } from '@/services/auth'
 
 interface DeviceExtended extends Device {
@@ -249,6 +257,7 @@ export default defineComponent({
 
     const allDevices = ref<DeviceExtended[]>([])
     const hardwareTypeOptions = ref<HardwareType[]>([])
+    const stateMap = ref<Record<number, DeviceState>>({})
     const selectedType = ref<HardwareType | null>(null)
     const loading = ref(true)
     const loadError = ref('')
@@ -343,6 +352,15 @@ export default defineComponent({
         ])
         allDevices.value = devList
         hardwareTypeOptions.value = htList
+
+        const states = await Promise.allSettled(
+          devList.map((d) => deviceState.getByDeviceId(d.id)),
+        )
+        const map: Record<number, DeviceState> = {}
+        states.forEach((result, i) => {
+          if (result.status === 'fulfilled') map[devList[i].id] = result.value
+        })
+        stateMap.value = map
       } catch (err: unknown) {
         loadError.value = err instanceof Error ? err.message : 'Failed to load data'
       } finally {
@@ -447,6 +465,7 @@ export default defineComponent({
       router,
       isAdmin,
       hardwareTypeOptions,
+      stateMap,
       selectedType,
       filteredDevices,
       deviceCountFor,
@@ -672,6 +691,25 @@ export default defineComponent({
 .status-badge--offline     { color: var(--text-secondary); }
 .status-badge--maintenance { color: #f0a500; }
 .status-badge--error       { color: var(--red); }
+
+.state-cell {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.state-value {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.state-msg {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
 
 .apikey-badge {
   font-size: 0.6rem;

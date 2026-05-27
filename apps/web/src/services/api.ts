@@ -120,13 +120,15 @@ export const devices = {
 
 export interface DeviceState {
   deviceId: number
-  state: Record<string, unknown>
+  state: string
+  statusMessage?: string | null
+  data?: Record<string, unknown> | null
   updatedAt: string
 }
 
 export const deviceState = {
   getByDeviceId: (deviceId: number) => request<DeviceState>('GET', `/device-state/${deviceId}`),
-  upsert: (deviceId: number, dto: Record<string, unknown>, apiKey?: string) =>
+  upsert: (deviceId: number, dto: { state: string; statusMessage?: string; data?: Record<string, unknown> }, apiKey?: string) =>
     request<DeviceState>(
       'PUT',
       `/device-state/${deviceId}`,

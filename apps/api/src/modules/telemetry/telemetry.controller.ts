@@ -1,5 +1,5 @@
 import {Body, Controller, HttpCode, HttpStatus, Post, UseGuards} from '@nestjs/common';
-import {ApiBearerAuth, ApiBody, ApiHeader, ApiOperation, ApiTags} from '@nestjs/swagger';
+import {ApiBearerAuth, ApiBody, ApiHeader, ApiOperation, ApiSecurity, ApiTags} from '@nestjs/swagger';
 import {TelemetryService} from './telemetry.service';
 import {CreateTelemetryDto} from "./dto/create-telemetry.dto";
 import {ApiErrorResponsesDecorator} from "../../common/decorators/api-error-response.decorator";
@@ -11,7 +11,7 @@ import {JwtOrApiKeyGuard} from "../auth/guards/jwt-or-api-key.guard";
 @Controller('telemetry')
 @UseGuards(JwtOrApiKeyGuard)
 @ApiBearerAuth()
-@ApiHeader({name: 'X-Api-Key', description: 'Device API key (alternative to Bearer JWT)', required: false})
+@ApiSecurity('X-Api-Key')
 export class TelemetryController {
     constructor(private readonly telemetryService: TelemetryService) {
     }

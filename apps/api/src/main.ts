@@ -27,6 +27,7 @@ async function bootstrap() {
       .setVersion('1.0')
       .addTag('SCCN')
       .addBearerAuth()
+      .addApiKey({ type: 'apiKey', name: 'X-Api-Key', in: 'header' }, 'X-Api-Key')
       .build();
     SwaggerModule.setup('/docs', app, () => SwaggerModule.createDocument(app, config));
   }
