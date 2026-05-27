@@ -16,7 +16,13 @@
           <span v-if="selectedType" class="page-title-sub">/ {{ selectedType.key }}</span>
         </span>
       </div>
-      <button v-if="isAdmin && selectedType" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
+      <div class="top-right-actions">
+        <button v-if="selectedType" class="refresh-btn" @click="refreshStates" :disabled="refreshing">
+          <span v-if="!refreshing">&#8635; REFRESH STATE</span>
+          <span v-else>REFRESHING<span class="blink">_</span></span>
+        </button>
+        <button v-if="isAdmin && selectedType" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
+      </div>
     </header>
 
     <main class="content">
@@ -235,7 +241,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, computed, onMounted, reactive } from 'vue'
+import { defineComponent, ref, computed, onMounted, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { devices, hardwareTypes, deviceState, type Device, type HardwareType, type DeviceState } from '@/services/api'
 import { getPayload } from '@/services/auth'
@@ -261,6 +267,7 @@ export default defineComponent({
     const selectedType = ref<HardwareType | null>(null)
     const loading = ref(true)
     const loadError = ref('')
+    const refreshing = ref(false)
 
     const filteredDevices = computed(() =>
       selectedType.value
@@ -352,21 +359,34 @@ export default defineComponent({
         ])
         allDevices.value = devList
         hardwareTypeOptions.value = htList
-
-        const states = await Promise.allSettled(
-          devList.map((d) => deviceState.getByDeviceId(d.id)),
-        )
-        const map: Record<number, DeviceState> = {}
-        states.forEach((result, i) => {
-          if (result.status === 'fulfilled') map[devList[i].id] = result.value
-        })
-        stateMap.value = map
       } catch (err: unknown) {
         loadError.value = err instanceof Error ? err.message : 'Failed to load data'
       } finally {
         loading.value = false
       }
     }
+
+    async function refreshStates() {
+      const targets = filteredDevices.value
+      if (targets.length === 0) return
+      refreshing.value = true
+      try {
+        const states = await Promise.allSettled(
+          targets.map((d) => deviceState.getByDeviceId(d.id)),
+        )
+        const map: Record<number, DeviceState> = { ...stateMap.value }
+        states.forEach((result, i) => {
+          if (result.status === 'fulfilled') map[targets[i].id] = result.value
+        })
+        stateMap.value = map
+      } finally {
+        refreshing.value = false
+      }
+    }
+
+    watch(selectedType, (type) => {
+      if (type) refreshStates()
+    })
 
     function openCreate() {
       modal.id = 0
@@ -466,6 +486,8 @@ export default defineComponent({
       isAdmin,
       hardwareTypeOptions,
       stateMap,
+      refreshing,
+      refreshStates,
       selectedType,
       filteredDevices,
       deviceCountFor,
@@ -546,6 +568,35 @@ export default defineComponent({
 .page-title-sub {
   color: var(--text-secondary);
   font-weight: 400;
+}
+
+.top-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.refresh-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .create-btn {
