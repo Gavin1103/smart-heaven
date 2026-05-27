@@ -11,27 +11,42 @@
 
 # Table of Contents
 
- 1.[ Introduction](#1-introduction)
+# Table of Contents
 
- 2.[ ESP32-S3 Microcontroller](#2-esp32-s3-microcontroller)
+1. [Introduction](#1-introduction)
 
-3. [ Ultrasonic Sensor](#3-ultrasonic-sensor)
+2. [ESP32-S3 Microcontroller](#2-esp32-s3-microcontroller)  
+   2.1 [Sub Conclusion](#21-sub-conclusion)
 
- 4.[ Shift Register](#4-shift-register)
+3. [Ultrasonic Sensor](#3-ultrasonic-sensor)  
+   3.1 [Sub Conclusion](#31-sub-conclusion)
 
- 5.[ Transistor](#5-transistor)
+4. [Shift Register](#4-shift-register)  
+   4.1 [Sub Conclusion](#41-sub-conclusion)
 
- 6.[ Passive Buzzer](#6-passive-buzzer)
+5. [Transistor](#5-transistor)  
+   5.1 [Sub Conclusion](#51-sub-conclusion)
 
- 7.[ My Design](#7-my-design)
-   
-   7.1[ Schematic of Traffic Light System](#71-schematic-of-traffic-light-system)
-   
-  7.2[ Bill of Materials ](#72-bill-of-materials)
+6. [Passive Buzzer](#6-passive-buzzer)  
+   6.1 [Sub Conclusion](#61-sub-conclusion)
 
- 8.[ Conclusion](#8-conclusion)
+7. [LED's](#7-leds)  
+   7.1 [Sub Conclusion](#71-sub-conclusion)
 
-9. [ References](#9-references)
+8. [My Design](#8-my-design)  
+   8.1 [Schematic of Traffic Light System](#81-schematic-of-traffic-light-system)  
+   8.2 [Bill of Materials](#82-bill-of-materials)
+
+9. [Conclusion](#9-conclusion)  
+   9.1 [ESP32-S3 Microcontroller](#91-esp32-s3-microcontroller)  
+   9.2 [Ultrasonic Sensors](#92-ultrasonic-sensors)  
+   9.3 [Shift Register](#93-shift-register)  
+   9.4 [Transistors](#94-transistors)  
+   9.5 [Passive Buzzer](#95-passive-buzzer)  
+   9.6 [LED 5MM](#96-led-5mm)  
+   9.7 [Final Conclusion](#97-final-conclusion)
+
+10. [References](#10-references)
 
 ## 1. Introduction
 
@@ -243,7 +258,7 @@ As discused in chapter 6 the passive buzzer was added to provide audible feedbac
 ### 9.6 LED 5MM
 As discused in chapter 7 the 5mm LEDs were selected because they provide a simple, low-cost, and effective method for visually representing traffic states within the smart traffic light system. Their clear colour indication and easy integration made them suitable for prototype Smart City applications.
 
-### Conclusion
+### 9.7 Conclusion
 
 Overall, the results show that the combination of the ESP32-S3, ultrasonic sensors, shift register, transistors, and passive buzzer created a stable and scalable smart traffic light system suitable for Smart City applications. By using external power management and scalable hardware design, the system became more reliable, maintainable, and future-oriented for further development and experimentation.
 
