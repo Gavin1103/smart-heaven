@@ -39,7 +39,7 @@
           <div class="card-label">LOGS</div>
           <div class="card-hint">System events</div>
         </div>
-        <div class="card">
+        <div class="card" @click="navigateTo('hardware-types')">
           <div class="card-icon">⚙️</div>
           <div class="card-label">HARDWARE</div>
           <div class="card-hint">Device types</div>
@@ -68,7 +68,11 @@ export default defineComponent({
       router.push('/login')
     }
 
-    return { userEmail, userRole, logout }
+    function navigateTo(name: string) {
+      router.push({ name })
+    }
+
+    return { userEmail, userRole, logout, navigateTo }
   },
 })
 </script>
