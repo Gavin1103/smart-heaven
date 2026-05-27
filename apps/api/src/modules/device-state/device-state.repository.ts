@@ -12,6 +12,12 @@ export class DeviceStateRepository {
         });
     }
 
+    findByDeviceIds(deviceIds: number[]) {
+        return this.prisma.deviceState.findMany({
+            where: { deviceId: { in: deviceIds } },
+        });
+    }
+
     async upsertWithLog(dto: UpsertDeviceStateDto) {
         return this.prisma.$transaction(async (tx) => {
             const deviceState = await tx.deviceState.upsert({

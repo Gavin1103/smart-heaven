@@ -371,13 +371,9 @@ export default defineComponent({
       if (targets.length === 0) return
       refreshing.value = true
       try {
-        const states = await Promise.allSettled(
-          targets.map((d) => deviceState.getByDeviceId(d.id)),
-        )
+        const states = await deviceState.getByDeviceIds(targets.map((d) => d.id))
         const map: Record<number, DeviceState> = { ...stateMap.value }
-        states.forEach((result, i) => {
-          if (result.status === 'fulfilled') map[targets[i].id] = result.value
-        })
+        states.forEach((s) => { map[s.deviceId] = s })
         stateMap.value = map
       } finally {
         refreshing.value = false

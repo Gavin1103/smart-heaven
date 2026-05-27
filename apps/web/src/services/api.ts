@@ -129,6 +129,8 @@ export interface DeviceState {
 }
 
 export const deviceState = {
+  getByDeviceIds: (deviceIds: number[]) =>
+    request<DeviceState[]>('GET', `/device-state?deviceIds=${deviceIds.join(',')}`),
   getByDeviceId: (deviceId: number) => request<DeviceState>('GET', `/device-state/${deviceId}`),
   upsert: (deviceId: number, dto: { state: string; statusMessage?: string; data?: Record<string, unknown> }, apiKey?: string) =>
     request<DeviceState>(
@@ -159,7 +161,9 @@ export interface LogEntry {
   id: number
   deviceId: number
   level: string
+  eventType: string
   message: string
+  payload?: Record<string, unknown> | null
   createdAt: string
 }
 

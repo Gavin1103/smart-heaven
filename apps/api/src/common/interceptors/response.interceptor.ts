@@ -42,12 +42,13 @@ export class ResponseInterceptor<T> implements NestInterceptor<
         const timestamp = new Date().toISOString();
         const status = res.statusCode;
 
+        const WRAPPER_KEYS = new Set(['data', 'message', 'pagination']);
         const isControllerWrapper =
           response !== null &&
           typeof response === 'object' &&
           !Array.isArray(response) &&
           'data' in response &&
-          Object.keys(response).every((k) => k === 'data' || k === 'message');
+          Object.keys(response).every((k) => WRAPPER_KEYS.has(k));
 
         if (isControllerWrapper) {
           const typedResponse = response as ApiControllerResponse<T>;
