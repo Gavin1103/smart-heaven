@@ -22,12 +22,34 @@ enum class EventCode : uint8_t {
     RailwayOpened    = 0x23,
 };
 
-struct SensorSnapshot {
-    bool boatDetected;
-    bool obstacleDetected;
-    bool carDetected;
-    bool reedClosed;
-    int  stepperPos;
+struct TelemetryField {
+    enum class Type : uint8_t { Bool, Int };
+    const char* key;
+    Type        type;
+    int32_t     value;
+};
+
+struct TelemetryData {
+    static constexpr uint8_t MAX_FIELDS = 8;
+    TelemetryField fields[MAX_FIELDS];
+    uint8_t        count = 0;
+
+    void addBool(const char* key, bool v) {
+        if (count < MAX_FIELDS) fields[count++] = {key, TelemetryField::Type::Bool, v ? 1 : 0};
+    }
+    void addInt(const char* key, int32_t v) {
+        if (count < MAX_FIELDS) fields[count++] = {key, TelemetryField::Type::Int, v};
+    }
+
+    // Test convenience: look up a field by key.
+    const TelemetryField* find(const char* k) const {
+        for (uint8_t i = 0; i < count; ++i) {
+            const char* a = fields[i].key; const char* b = k;
+            while (*a && *a == *b) { ++a; ++b; }
+            if (*a == *b) return &fields[i];
+        }
+        return nullptr;
+    }
 };
 
 struct TelemetryPayload {
@@ -35,7 +57,7 @@ struct TelemetryPayload {
     const char*    fromState;
     const char*    toState;
     const char*    faultReason;
-    SensorSnapshot sensors;
+    TelemetryData  data;
     uint32_t       uptimeMs;
     const char*    deviceCode = nullptr;
 };

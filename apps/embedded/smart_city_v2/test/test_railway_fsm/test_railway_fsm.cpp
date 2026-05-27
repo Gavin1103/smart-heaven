@@ -113,6 +113,27 @@ void test_approaching_to_warning_after_confirm() {
     delete c;
 }
 
+// ── Telemetry carries railway-specific data fields (not bridge-shaped) ───────
+void test_payload_carries_train_fields() {
+    telemetry::TelemetryManager t("", "");
+    auto* c = boot_to_idle(t);
+    feed_train(c, true);
+    feed_train(c, true);                          // → TrainApproaching, payload emitted
+    const telemetry::TelemetryPayload& last = t.log.back();
+
+    TEST_ASSERT_EQUAL_STRING("railway-01", last.deviceCode);
+
+    const telemetry::TelemetryField* train = last.data.find("trainDetected");
+    TEST_ASSERT_NOT_NULL(train);
+    TEST_ASSERT_EQUAL(telemetry::TelemetryField::Type::Bool, train->type);
+    TEST_ASSERT_TRUE(train->value != 0);
+
+    // No leftover bridge-shaped fields in railway telemetry.
+    TEST_ASSERT_NULL(last.data.find("boatDetected"));
+    TEST_ASSERT_NULL(last.data.find("reedClosed"));
+    delete c;
+}
+
 // ── Full crossing cycle: Idle → … → Closed → … → Idle ────────────────────────
 void test_full_close_open_cycle() {
     telemetry::TelemetryManager t("", "");
@@ -171,6 +192,7 @@ int main(int, char**) {
     RUN_TEST(test_train_triggers_approaching);
     RUN_TEST(test_approaching_aborts_on_false_alarm);
     RUN_TEST(test_approaching_to_warning_after_confirm);
+    RUN_TEST(test_payload_carries_train_fields);
     RUN_TEST(test_full_close_open_cycle);
     RUN_TEST(test_servo_close_timeout_faults_and_recovers);
     return UNITY_END();

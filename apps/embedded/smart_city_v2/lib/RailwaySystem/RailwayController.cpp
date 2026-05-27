@@ -77,8 +77,12 @@ void RailwayController::transitionTo(State newState) {
         payload.faultReason = (newState == State::Fault)
                                   ? faultReasonToString(_faultReason)
                                   : nullptr;
-        // Reuse the shared snapshot: trainDetected occupies the boatDetected slot.
-        payload.sensors  = {_trainDetected, false, false, false, 0};
+        // Railway-specific readings — no dead bridge fields.
+        payload.data.addBool("trainDetected", _trainDetected);
+        payload.data.addBool("trainApproachA", _sensors.isTrainDetectedA());
+        payload.data.addBool("trainApproachB", _sensors.isTrainDetectedB());
+        payload.data.addBool("barriersClosed",
+                             _motion.position() == BarrierPosition::Closed);
         payload.uptimeMs = millis();
         _telemetry->enqueue(payload);
     }

@@ -32,14 +32,34 @@ enum class EventCode : uint8_t {
     RailwayOpened     = 0x23,  // Opening → Idle (barriers up)
 };
 
-// ── Sensor snapshot ───────────────────────────────────────────────────────────
-// Captured at the moment of the state transition for correlation.
-struct SensorSnapshot {
-    bool boatDetected;
-    bool obstacleDetected;
-    bool carDetected;
-    bool reedClosed;
-    int  stepperPos;
+// ── Device-specific data ───────────────────────────────────────────────────────
+// Each device fills its own readings into `data.sensors` — there is no shared
+// bridge-shaped struct, so the railway sends `trainDetected`, the bridge sends
+// `boatDetected`/`reedClosed`/…, etc. Fields are plain values (key points to a
+// string literal in .rodata) so the whole payload copies safely across the
+// FreeRTOS queue by value.
+struct TelemetryField {
+    enum class Type : uint8_t { Bool, Int };
+    // No default member initializers: keeps this an aggregate so the
+    // {key, type, value} brace-init below compiles under gnu++11 (Arduino).
+    // The whole payload is value-initialized (`TelemetryPayload p{}`), which
+    // zero-initializes every field, so unused entries are still well-defined.
+    const char* key;
+    Type        type;
+    int32_t     value;   // bool stored as 0/1
+};
+
+struct TelemetryData {
+    static constexpr uint8_t MAX_FIELDS = 8;
+    TelemetryField fields[MAX_FIELDS];
+    uint8_t        count = 0;
+
+    void addBool(const char* key, bool v) {
+        if (count < MAX_FIELDS) fields[count++] = {key, TelemetryField::Type::Bool, v ? 1 : 0};
+    }
+    void addInt(const char* key, int32_t v) {
+        if (count < MAX_FIELDS) fields[count++] = {key, TelemetryField::Type::Int, v};
+    }
 };
 
 // ── Payload ───────────────────────────────────────────────────────────────────
@@ -50,7 +70,7 @@ struct TelemetryPayload {
     const char*    fromState;   // stateToString() result; never nullptr
     const char*    toState;     // stateToString() result; never nullptr
     const char*    faultReason; // faultReasonToString() result; nullptr if not a fault
-    SensorSnapshot sensors;
+    TelemetryData  data;        // device-specific readings (→ JSON data.sensors)
     uint32_t       uptimeMs;
     // Per-event device identifier (Advise.md "deviceCode"). When nullptr the
     // TelemetryManager falls back to the device id it was constructed with, so

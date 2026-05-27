@@ -42,20 +42,15 @@ plus the shared codes for startup and faults.
 
 ## Railway `data.sensors`
 
-The railway reuses the shared (bridge-shaped) sensor snapshot. Only one field is
-meaningful; the rest are always `false` / `0`:
+The railway sends its own readings — only railway-relevant fields, no bridge
+leftovers:
 
-| Field | Type | Meaning for the railway |
-|-------|------|-------------------------|
-| `boatDetected` | bool | **Train present** — sonar A **or** B reads a target within `RAIL_TRAIN_DETECT_MM` (150 mm), 2 confirmations. (Named `boatDetected` because the snapshot is shared with the bridge.) |
-| `obstacleDetected` | bool | unused — always `false` |
-| `carDetected` | bool | unused — always `false` |
-| `reedClosed` | bool | unused — always `false` |
-| `stepperPos` | int | unused — always `0` |
-
-> A per-device sensor schema is noted as future work in the
-> [overview](./index.md#future-work); for now the shared snapshot keeps the
-> backend's flexible-JSON `data` field unchanged across device types.
+| Field | Type | Meaning |
+|-------|------|---------|
+| `trainDetected` | bool | Train present on **either** approach — sonar A or B within `RAIL_TRAIN_DETECT_MM` (150 mm), 2 confirmations |
+| `trainApproachA` | bool | Approach A (sonar A) confirms a train |
+| `trainApproachB` | bool | Approach B (sonar B) confirms a train |
+| `barriersClosed` | bool | Both barrier arms are in the lowered position |
 
 ---
 
@@ -94,11 +89,10 @@ All possible `state` / `data.fromState` / `data.toState` values:
     "toState": "TrainApproaching",
     "faultReason": null,
     "sensors": {
-      "boatDetected": true,
-      "obstacleDetected": false,
-      "carDetected": false,
-      "reedClosed": false,
-      "stepperPos": 0
+      "trainDetected": true,
+      "trainApproachA": true,
+      "trainApproachB": false,
+      "barriersClosed": false
     }
   }
 }
@@ -120,11 +114,10 @@ All possible `state` / `data.fromState` / `data.toState` values:
     "toState": "Closed",
     "faultReason": null,
     "sensors": {
-      "boatDetected": true,
-      "obstacleDetected": false,
-      "carDetected": false,
-      "reedClosed": false,
-      "stepperPos": 0
+      "trainDetected": true,
+      "trainApproachA": true,
+      "trainApproachB": false,
+      "barriersClosed": true
     }
   }
 }
@@ -146,11 +139,10 @@ All possible `state` / `data.fromState` / `data.toState` values:
     "toState": "Fault",
     "faultReason": "ServoCloseTimeout",
     "sensors": {
-      "boatDetected": true,
-      "obstacleDetected": false,
-      "carDetected": false,
-      "reedClosed": false,
-      "stepperPos": 0
+      "trainDetected": true,
+      "trainApproachA": true,
+      "trainApproachB": false,
+      "barriersClosed": false
     }
   }
 }

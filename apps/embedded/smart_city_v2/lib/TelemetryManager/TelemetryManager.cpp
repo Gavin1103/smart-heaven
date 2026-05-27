@@ -107,12 +107,13 @@ void TelemetryManager::sendPayload(const TelemetryPayload& p) {
     if (p.faultReason) data["faultReason"] = p.faultReason;
     else               data["faultReason"] = static_cast<const char*>(nullptr);  // → null
 
-    JsonObject sensors          = data["sensors"].to<JsonObject>();
-    sensors["boatDetected"]     = p.sensors.boatDetected;
-    sensors["obstacleDetected"] = p.sensors.obstacleDetected;
-    sensors["carDetected"]      = p.sensors.carDetected;
-    sensors["reedClosed"]       = p.sensors.reedClosed;
-    sensors["stepperPos"]       = p.sensors.stepperPos;
+    // Device-specific readings — each controller fills its own fields.
+    JsonObject sensors = data["sensors"].to<JsonObject>();
+    for (uint8_t i = 0; i < p.data.count; ++i) {
+        const TelemetryField& f = p.data.fields[i];
+        if (f.type == TelemetryField::Type::Bool) sensors[f.key] = (f.value != 0);
+        else                                      sensors[f.key] = f.value;
+    }
 
     char body[640];
     serializeJson(doc, body, sizeof(body));

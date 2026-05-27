@@ -106,8 +106,11 @@ void BridgeController::transitionTo(State newState) {
         payload.faultReason = (newState == State::Fault)
                                   ? faultReasonToString(_faultReason)
                                   : nullptr;
-        payload.sensors     = {_boatDetected, _obstacleDetected,
-                                _carDetected,  _reedClosed, _stepperPos};
+        payload.data.addBool("boatDetected",     _boatDetected);
+        payload.data.addBool("obstacleDetected", _obstacleDetected);
+        payload.data.addBool("carDetected",      _carDetected);
+        payload.data.addBool("reedClosed",       _reedClosed);
+        payload.data.addInt ("stepperPos",       _stepperPos);
         payload.uptimeMs    = millis();
         _telemetry->enqueue(payload);
     }

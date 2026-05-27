@@ -155,7 +155,10 @@ blocks separate so codes never collide:
        p.fromState   = stateToString(_currentState);
        p.toState     = stateToString(newState);
        p.faultReason = (newState == State::Fault) ? faultReasonToString(_fault) : nullptr;
-       p.sensors     = { /* your snapshot */ };
+       // Device-specific readings → serialized under data.sensors. Add only the
+       // fields your device actually has (up to TelemetryData::MAX_FIELDS = 8).
+       p.data.addBool("trainDetected", _trainDetected);
+       p.data.addInt ("someCount",     _count);
        p.uptimeMs    = millis();
        _telemetry->enqueue(p);
    }
@@ -186,9 +189,4 @@ The `level`, `message`, `state` and the JSON envelope are produced by
 
 ## Future work
 
-- **Per-device sensor schema.** `TelemetryPayload::sensors` is currently the
-  bridge-shaped `SensorSnapshot`, so the railway maps "train present" onto
-  `boatDetected` and leaves the rest unused. A tagged/union snapshot (or a
-  controller-supplied raw `data` object) would let each device send only its own
-  relevant sensor fields.
 - **Per-device API keys** once the endpoint is reachable off the local network.
