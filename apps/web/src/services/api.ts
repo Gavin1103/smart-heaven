@@ -119,11 +119,13 @@ export const devices = {
 // --- Device State ---
 
 export interface DeviceState {
+  id: number
   deviceId: number
   state: string
   statusMessage?: string | null
   data?: Record<string, unknown> | null
   updatedAt: string
+  createdAt: string
 }
 
 export const deviceState = {
