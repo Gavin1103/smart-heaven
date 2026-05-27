@@ -180,7 +180,7 @@ The 5mm LEDs were selected because they provide several advantages for embedded 
 The 5mm LEDs proved to be an effective solution for visually representing traffic states within the smart traffic light system. Their low cost, low power consumption, and easy integration made them suitable for Smart City prototype applications.S
 
 ## 8. My design 
-### Schematic of Traffic Light System 
+### 8.1 Schematic of Traffic Light System 
 
 In this schematic, you can see my smart traffic light system. The system is designed for students, developers, and researchers who want to explore how intelligent traffic systems operate.
 
@@ -194,7 +194,7 @@ With this system, users can study and test how traffic lights respond to real-ti
 
 ---
 
-### Bill of Materials
+### 8.2 Bill of Materials
 
 | Amount | Component                           | Reference      | Price  | Price totaal |
 |--------|-------------------------------------|----------------|--------|---------------|
@@ -238,10 +238,10 @@ As discused in chapter 5 The N2222 transistors were used as electronic switches 
 
 ### 9.5 Passive Buzzer
 
-As discused in chapter 5 the passive buzzer was added to provide audible feedback and warning signals within the system. Because a passive buzzer allows different tones and sound patterns to be generated, it provided a flexible and low-cost solution for audio notifications.
+As discused in chapter 6 the passive buzzer was added to provide audible feedback and warning signals within the system. Because a passive buzzer allows different tones and sound patterns to be generated, it provided a flexible and low-cost solution for audio notifications.
 
-### 9.6
-
+### 9.6 LED 5MM
+As discused in chapter 7 the 5mm LEDs were selected because they provide a simple, low-cost, and effective method for visually representing traffic states within the smart traffic light system. Their clear colour indication and easy integration made them suitable for prototype Smart City applications.
 
 ### Conclusion
 
