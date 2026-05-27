@@ -9,7 +9,6 @@
 | Client | Mayor of the City |
 | Company | Smart Heaven |
 
-# Table of Contents
 
 # Table of Contents
 
@@ -53,24 +52,28 @@
 This document is intended for embedded engineers, junior developers, and Smart City researchers interested in the design and implementation of intelligent traffic systems.
 
 This document describes the design decisions behind the Smart Traffic Light System developed for the Smart Heaven Smart City project.
-
+ ## problem analysis 
 Modern cities increasingly rely on intelligent traffic systems to improve traffic flow, increase road safety, and reduce unnecessary waiting times. Traditional traffic light systems often operate using static timing schedules that do not adapt to real-time traffic conditions. As a result, these systems can contribute to traffic congestion, inefficient traffic flow, and increased air pollution.
 
 The purpose of this project is to design a smart traffic light system capable of responding dynamically to traffic conditions through the use of embedded hardware and sensor technology. The system uses ultrasonic sensors to detect vehicles and an ESP32-S3 microcontroller to process sensor data and control the traffic lights accordingly. Additionally, a 74HC595 shift register is integrated into the system to efficiently manage multiple outputs while reducing the number of GPIO pins required on the microcontroller. It also helps with power management and makes the use of an external power supply possible. Additionally, three transistors are used for the external power supply.
 
 During the development process, multiple design approaches were evaluated, including breadboard prototypes, perfboard implementations, and professional schematic development using KiCad. These design iterations were necessary to improve system reliability, readability, maintainability, and scalability.
 
+
+## main- and sup-questions
 The following main question is central within this design research:
 
 Why is this system the best option for a Smart City environment?
 
 To answer this main question, the following subquestions are defined:
 
-- Why is the ESP32-S3 microcontroller a suitable choice for this system?
+1. Why is the ESP32-S3 microcontroller a suitable choice for this system?
 
-- Why are ultrasonic sensors used for vehicle detection within the traffic system?
+2. Why are ultrasonic sensors used for vehicle detection within the traffic system?
 
-- Why are a shift register and transistors integrated into the hardware architecture?
+3. Why are a shift register and transistors integrated into the hardware architecture?
+
+4. why are  Passive Buzzer used into the hardware architecture?
 
 ## 2. ESP32-S3 Microcontroller
 
@@ -120,7 +123,7 @@ The sensor is particularly suitable for prototype Smart City applications becaus
 
 #### 3.1 Sub Conclusion
 
-The HC-SR04 ultrasonic sensor proved to be a suitable solution for real-time vehicle detection within the smart traffic light system. Its low cost, simple integration, and reliable short-range detection capabilities made it appropriate for embedded Smart City prototyping.
+The HC-SR04 ultrasonic sensor is the best choice because it proved to be a suitable solution for real-time vehicle detection within the smart traffic light system. Its low cost, simple integration, and reliable short-range detection capabilities made it appropriate for embedded Smart City prototyping.
 
 ## 4. Shift Register
 
@@ -142,7 +145,7 @@ Several advantages influenced the selection of the 74HC595 shift register:
 
 #### 4.1 Sub Conclusion
 
-The 74HC595 shift register proved to be an effective solution for expanding the output capabilities of the ESP32. By reducing GPIO usage and simplifying hardware expansion, the shift register improved the scalability and maintainability of the smart traffic light system.
+The 74HC595 shift register is the best choice because it proved to be an effective solution for expanding the output capabilities of the ESP32. By reducing GPIO usage and simplifying hardware expansion, the shift register improved the scalability and maintainability of the smart traffic light system.
 
 ## 5. Transistor
 
@@ -154,7 +157,7 @@ This approach improved the overall reliability and stability of the system by re
 
 #### 5.1 Sub Conclusion
 
-The integration of N2222 transistors improved the power management and stability of the smart traffic light system. By using the transistors as switches for the external power supply, the ESP32 was protected from additional power load while maintaining reliable LED control.
+The integration of N2222 transistors is the best choice because it improved the power management and stability of the smart traffic light system. By using the transistors as switches for the external power supply, the ESP32 was protected from additional power load while maintaining reliable LED control.
 
 ## 6. Passive Buzzer
 
@@ -164,18 +167,18 @@ The buzzer is controlled by the ESP32 and can generate different tones and sound
 
 The passive buzzer was selected because it provides several advantages:
 
-- 
+
 - Low power consumption
- - Simple integration with the ESP32
+- Simple integration with the ESP32
 - Ability to generate different tones and melodies
- - Cost-effective solution for audio feedback
+- Cost-effective solution for audio feedback
 - Suitable for embedded warning systems
 
 Within the smart traffic light system, the buzzer can be used to indicate pedestrian crossing states or system notifications. This improves interaction between the system and its users by adding an additional layer of feedback besides visual LED indicators.
 
 ### 6.1 Sub Conclusion
 
-The passive buzzer provided a simple and effective method for adding audible feedback to the smart traffic light system. Its flexibility, low cost, and compatibility with the ESP32 made it suitable for Smart City prototype applications.
+The passive buzzer is the best choice because it provided a simple and effective method for adding audible feedback to the smart traffic light system. Its flexibility, low cost, and compatibility with the ESP32 made it suitable for Smart City prototype applications.
 
 ### 7 LED's
 
@@ -192,42 +195,45 @@ The 5mm LEDs were selected because they provide several advantages for embedded 
 - Wide availability
 
 ### 7.1 Sub Conclusion
-The 5mm LEDs proved to be an effective solution for visually representing traffic states within the smart traffic light system. Their low cost, low power consumption, and easy integration made them suitable for Smart City prototype applications.S
+The 5mm LEDs is the best choice because it proved to be an effective solution for visually representing traffic states within the smart traffic light system. Their low cost, low power consumption, and easy integration made them suitable for Smart City prototype applications.S
 
 ## 8. My design 
 ### 8.1 Schematic of Traffic Light System 
-
+   #### Introduction.
 In this schematic, you can see my smart traffic light system. The system is designed for students, developers, and researchers who want to explore how intelligent traffic systems operate.
 
+
+
+
+
+#### why kicad 
+KiCad was used for the schematic design because it provides a more professional and organised way of designing electronic circuits compared to simpler tools such as Fritzing. As the smart traffic light system became more complex, KiCad improved the readability, scalability, and maintainability of the design. Additionally, KiCad supports PCB development, making it easier to transition from a prototype to a final professional hardware solution.
+
+
+
+![Design](./teffic%20design2.png)
 The ESP32 processes input from multiple HC-SR04 ultrasonic sensors and controls the LED traffic lights accordingly. Based on real-time distance measurements, the system detects traffic presence and makes decisions based on this data.
 
 A 74HC595 shift register is used to expand the number of output pins. This allows the ESP32 to control multiple traffic lights efficiently while using only a limited number of GPIO pins and to allow the LEDs to be powered through an external power supply instead of directly from the ESP32 itself. .
 
 With this system, users can study and test how traffic lights respond to real-time conditions. This makes the design suitable for learning, experimentation, and the development of smarter and more adaptive traffic solutions.
-
-![Design](./teffic%20design2.png)
-
 ---
 
 ### 8.2 Bill of Materials
-
-| Amount | Component                           | Reference      | Price  | Price totaal |
-|--------|-------------------------------------|----------------|--------|---------------|
-| 9      | Resistors 220Ω                      | R1–R9          | €0.05  | €0.45         |
-| 2      | Resistors 1kΩ                       | R10–R11        | €0.05  | €0.10         |
-| 1      | Passive buzzer                      | BZ1            | €1.50  | €1.50         |
-| 1      | MH breadboard power supply module   | PS1            | €2.50  | €2.50         |
-| 3      | HC-SR04 ultrasonic sensors          | U1–U3          | €2.00  | €6.00         |
-| 1      | ESP32-S3-DevKitC-1                  | ESP1           | €12.00 | €12.00        |
-| 7      | Green LEDs                          | LEDG1–LEDG7    | €0.10  | €0.70         |
-| 7      | Red LEDs                            | LEDR1–LEDR7    | €0.10  | €0.70         |
-| 3      | Orange LEDs                         | LEDO1–LEDO3    | €0.10  | €0.30         |
-| 3      | NPN Transistor 2N3904               | Q1–Q3          | €0.20  | €0.60         |
-| 1      | SN74HC595N Shift Register           | S1             | €1.20  | €1.20         |
-|        |                                     |                |        |               |
-|        | **Total Price**                     |                |        | **€26.05**    |
-
----
+| Ref      | Component                  | Description | Qty | Unit Price | Sub Total | Datasheet | Purchase Link |
+|----------|----------------------------|-------------|-----|------------|------------|------------|----------------|
+| R1–R9    | 220Ω Resistor              | A resistor is an electrical component used to limit the flow of current within a circuit. | 9   | €0.11      | €0.99 | [PDF](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy](https://www.amazon.nl/Innfeeltech-Tolerantie-Metaalfilmweerstand-Project-Experimenten/dp/B0CL6NHTB2/ref=pd_sbs_d_sccl_2_7/261-6222117-5147347?pd_rd_w=BVvsF&content-id=amzn1.sym.6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_p=6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_r=BH62YHYJSEK2ZNAHCSYM&pd_rd_wg=cUXNO&pd_rd_r=cadf9251-5676-43a4-9e66-3abeeb7325e3&pd_rd_i=B0CL6MKWVF&th=1) |
+| R10–R11  | 1kΩ Resistor               | A resistor is an electrical component used to control and reduce electrical current in a circuit. | 2   | €0.11      | €0.22 | [PDF](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy](https://www.amazon.nl/Innfeeltech-Tolerantie-Metaalfilmweerstand-Project-Experimenten/dp/B0CL6NHTB2/ref=pd_sbs_d_sccl_2_7/261-6222117-5147347?pd_rd_w=BVvsF&content-id=amzn1.sym.6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_p=6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_r=BH62YHYJSEK2ZNAHCSYM&pd_rd_wg=cUXNO&pd_rd_r=cadf9251-5676-43a4-9e66-3abeeb7325e3&pd_rd_i=B0CL6MKWVF&th=1) |
+| BZ1      | Passive Buzzer             | A passive buzzer is an audio component capable of generating tones and sound signals when driven by a frequency signal. | 1   | €1.20      | €1.20 | [PDF](https://product.tdk.com/en/system/files/dam/doc/product/sw_piezo/sw_piezo/piezo-buzzer/catalog/piezoelectronic_buzzer_ps_en.pdf) | [Buy](https://www.kiwi-electronics.com/nl/passieve-buzzer-12-x-8-5mm-3v-5v-3664?country=NL&utm_term=3664&gad_source=1&gad_campaignid=19763718639&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO6pTaCs_hm8gw9hcs3vjiC0sOXuYoqNp8e4VY67xWa4hItVOP2A5SBoCW9MQAvD_BwE) |
+| PS1      | Breadboard Power Module    | A breadboard power module supplies regulated voltage to breadboard-based prototype circuits. | 1   | €2.17      | €2.17 | [PDF](https://components101.com/sites/default/files/component_datasheet/MB102-Datasheet.pdf) | [Buy](https://www.kiwi-electronics.com/nl/breadboard-stroomvoorziening-3v3-5v-2946?country=NL&utm_term=2946&gad_source=1&gad_campaignid=19763718639&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO1Yir38K__EworKRbpgNPcgtY6SDBCpUtySVAxfp_rQ0C0FeJJkOHxoCS_kQAvD_BwE) |
+| U1–U3    | HC-SR04 Ultrasonic Sensor  | An ultrasonic sensor measures distance by sending ultrasonic sound waves and detecting their reflection. | 3   | €2.89      | €8.67 | [PDF](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf) | [Buy](https://www.otronic.nl/nl/hc-sr04-ultrasonische-afstandssensor.html?source=googlebase&gad_source=1&gad_campaignid=19639985996&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO18Vn6LtVzYYUSxXeFs5Hg1MFOU5I6QZgN7gANrGiM5ainMV74euzhoCs3kQAvD_BwE) |
+| ESP1     | ESP32-S3-DevKitC-1         | The ESP32-S3 is a dual-core microcontroller with integrated Wi-Fi and Bluetooth designed for embedded and IoT applications. | 1   | €10.00     | €10.00 | [PDF](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | [Buy](https://www.amazon.nl/WROOM-1-N16R8-ESP32-S3-DevKitC-1-ontwikkelingsboards-Bluetooth-compatibel/dp/B0FYFF8CB2/ref=asc_df_B0FYFF8CB2?mcid=79e46edd31f033aebcc12ebe05dcad1f&tag=nlshogostdde-21&linkCode=df0&hvadid=798637274048&hvpos=&hvnetw=g&hvrand=18188809871131463031&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9065189&hvtargid=pla-2456655857519&psc=1&hvocijid=18188809871131463031-B0FYFF8CB2-&hvexpln=0&gad_source=1) |
+| LEDG1–7  | Green LED 5mm              | A green LED is a semiconductor light source used for visual status and signal indication. | 7   | €0.27      | €1.89 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113GD.pdf) | [Buy](https://www.123-3d.nl/123-3D-Led-5-mm-groen-i356.html) |
+| LEDR1–7  | Red LED 5mm                | A red LED is an electronic light component commonly used for warning and status indication. | 7   | €0.27      | €1.89 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf) | [Buy](https://www.123-3d.nl/123-3D-Led-5-mm-rood-i358.html?utm_source=google&utm_medium=cpc&utm_campaign=PPC-SEA-NL-Google-Shopping-B-All-Segments-Parts-CPA-02-00&gad_source=1&gad_campaignid=21210685374&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO7zSirPHyalr_oRJmrLDFSsg439KfcqdQutxTEgfg6V-6xWu1eIkMBoCdNsQAvD_BwE) |
+| LEDO1–3  | Orange LED 5mm             | An orange LED is a light-emitting diode used to visually represent transition or warning states. | 3   | €0.18      | €0.54 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113YD.pdf) | [Buy](https://www.reichelt.com/nl/nl/shop/product/led_5_mm_bedraad_oranje_250_mcd_25_-230912?PROVID=2809&gad_source=1&gad_campaignid=18142433251&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO83R8YWvxZmQLSQjLH8osWUyHamyCX3DE81rNC9HDGkjVroQkf-4MxoCE9AQAvD_BwE) |
+| Q1–Q3    | 2N2222 NPN Transistor      | A transistor is a semiconductor component used for switching or amplifying electrical signals. | 3   | €0.25      | €0.75 | [PDF](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf) | [Buy](https://nl.mouser.com/ProductDetail/onsemi/PN2222ABU?qs=UMEuL5FsraBJOIjLOc%2FtCA%3D%3D&mgh=1&utm_id=20331598300&utm_source=google&utm_medium=cpc&utm_marketing_tactic=emeacorp&gad_source=1&gad_campaignid=20327123918&gclid=CjwKCAjwrNrQBhBjEiwAoR4VOxlW0PN-t4IRbZa5cIbYU5FuEAhf_nGriWvIMcznE4kNyBagsrgyZxoC-xIQAvD_BwE) |
+| S1       | SN74HC595N Shift Register  | A shift register is an integrated circuit used to expand digital outputs using serial communication. | 1   | €0.80      | €0.80 | [PDF](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf) | [Buy](https://www.otronic.nl/nl/74hc595-8-bit-shift-register-schuifregister-ic.html?source=googlebase&gad_source=1&gad_campaignid=19639985996&gclid=CjwKCAjwrNrQBhBjEiwAoR4VOxT4pcWujaCLz1kwNeI-xYpzodCLafgRFZ8uBrv80ZmvAx9092B9tBoC-osQAvD_BwE) |
+|          |                            |             |     | **Total Price** | **€29.23** | | |
 
 
 ## 9. conclusion 
