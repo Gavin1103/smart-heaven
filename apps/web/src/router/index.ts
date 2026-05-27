@@ -6,6 +6,7 @@ import UnauthorizedView from '@/views/UnauthorizedView.vue'
 import ForbiddenView from '@/views/ForbiddenView.vue'
 import HardwareTypesView from '@/views/HardwareTypesView.vue'
 import DevicesView from '@/views/DevicesView.vue'
+import UsersView from '@/views/UsersView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -16,6 +17,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/hardware-types', name: 'hardware-types', component: HardwareTypesView },
     { path: '/devices', name: 'devices', component: DevicesView },
+    { path: '/users', name: 'users', component: UsersView },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

@@ -44,6 +44,11 @@
           <div class="card-label">HARDWARE</div>
           <div class="card-hint">Device types</div>
         </div>
+        <div class="card" @click="navigateTo('users')">
+          <div class="card-icon">👤</div>
+          <div class="card-label">USERS</div>
+          <div class="card-hint">Account management</div>
+        </div>
       </div>
     </main>
   </div>

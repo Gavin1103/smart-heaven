@@ -78,20 +78,21 @@ export const auth = {
 // --- Users ---
 
 export interface User {
-  id: string
+  id: number
   email: string
-  role: string
-  createdAt: string
+  firstName: string
+  lastName: string
 }
 
 export const users = {
-  create: (dto: { email: string; password: string; role?: string }) =>
+  create: (dto: { email: string; password: string; firstName: string; lastName: string }) =>
     request<User>('POST', '/users', dto),
   findAll: () => request<User[]>('GET', '/users'),
   me: () => request<User>('GET', '/users/me'),
-  findById: (id: string) => request<User>('GET', `/users/${id}`),
-  update: (id: string, dto: Partial<User>) => request<User>('PATCH', `/users/${id}`, dto),
-  delete: (id: string) => request<void>('DELETE', `/users/${id}`),
+  findById: (id: number) => request<User>('GET', `/users/${id}`),
+  update: (id: number, dto: { firstName?: string; lastName?: string; password?: string }) =>
+    request<User>('PATCH', `/users/${id}`, dto),
+  delete: (id: number) => request<void>('DELETE', `/users/${id}`),
 }
 
 // --- Devices ---
