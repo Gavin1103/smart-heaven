@@ -9,10 +9,14 @@
 
     <header class="top-bar">
       <div class="top-left">
-        <button class="back-btn" @click="router.push('/')">&#8592; BACK</button>
-        <span class="page-title">DEVICES</span>
+        <button v-if="selectedType" class="back-btn" @click="selectedType = null">&#8592; TYPES</button>
+        <button v-else class="back-btn" @click="router.push('/')">&#8592; BACK</button>
+        <span class="page-title">
+          DEVICES
+          <span v-if="selectedType" class="page-title-sub">/ {{ selectedType.key }}</span>
+        </span>
       </div>
-      <button v-if="isAdmin" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
+      <button v-if="isAdmin && selectedType" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
     </header>
 
     <main class="content">
@@ -22,42 +26,63 @@
 
       <div v-if="loading" class="loading-row">LOADING<span class="blink">_</span></div>
 
-      <table v-else class="data-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>CODE</th>
-            <th>NAME</th>
-            <th>HARDWARE TYPE</th>
-            <th>STATUS</th>
-            <th>LOCATION</th>
-            <th>LAST SEEN</th>
-            <th v-if="isAdmin">ACTIONS</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="items.length === 0">
-            <td :colspan="isAdmin ? 8 : 7" class="empty-cell">No devices found.</td>
-          </tr>
-          <tr v-for="item in items" :key="item.id">
-            <td class="dim">#{{ item.id }}</td>
-            <td class="key-cell">{{ item.code }}</td>
-            <td>{{ item.name }}</td>
-            <td class="dim">{{ item.hardwareType?.key ?? item.hardwareTypeKey ?? '—' }}</td>
-            <td>
-              <span class="status-badge" :class="`status-badge--${(item.status ?? 'OFFLINE').toLowerCase()}`">
-                {{ item.status ?? 'OFFLINE' }}
-              </span>
-            </td>
-            <td class="dim">{{ item.locationName ?? '—' }}</td>
-            <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
-            <td v-if="isAdmin" class="actions-cell">
-              <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
-              <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <!-- Step 1: hardware type picker -->
+      <template v-else-if="!selectedType">
+        <div class="section-label">SELECT HARDWARE TYPE</div>
+        <div v-if="hardwareTypeOptions.length === 0" class="empty-hint">
+          No hardware types found.
+        </div>
+        <div class="type-grid">
+          <button
+            v-for="ht in hardwareTypeOptions"
+            :key="ht.key"
+            class="type-card"
+            @click="selectedType = ht"
+          >
+            <span class="type-card-key">{{ ht.key }}</span>
+            <span class="type-card-name">{{ ht.name }}</span>
+            <span class="type-card-count">{{ deviceCountFor(ht.key) }} device{{ deviceCountFor(ht.key) !== 1 ? 's' : '' }}</span>
+          </button>
+        </div>
+      </template>
+
+      <!-- Step 2: device table for selected type -->
+      <template v-else>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>CODE</th>
+              <th>NAME</th>
+              <th>STATUS</th>
+              <th>LOCATION</th>
+              <th>LAST SEEN</th>
+              <th v-if="isAdmin">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="filteredDevices.length === 0">
+              <td :colspan="isAdmin ? 7 : 6" class="empty-cell">No devices for this hardware type.</td>
+            </tr>
+            <tr v-for="item in filteredDevices" :key="item.id">
+              <td class="dim">#{{ item.id }}</td>
+              <td class="key-cell">{{ item.code }}</td>
+              <td>{{ item.name }}</td>
+              <td>
+                <span class="status-badge" :class="`status-badge--${(item.status ?? 'OFFLINE').toLowerCase()}`">
+                  {{ item.status ?? 'OFFLINE' }}
+                </span>
+              </td>
+              <td class="dim">{{ item.locationName ?? '—' }}</td>
+              <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
+              <td v-if="isAdmin" class="actions-cell">
+                <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
+                <button class="action-btn action-btn--delete" @click="confirmDelete(item)">DELETE</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </main>
 
     <!-- Create / Edit modal -->
@@ -80,13 +105,8 @@
                 <input v-model="modal.code" type="text" placeholder="e.g. B-T1" required />
               </div>
               <div class="field">
-                <label>HARDWARE TYPE *</label>
-                <select v-model="modal.hardwareTypeKey" required>
-                  <option value="" disabled>Select a hardware type</option>
-                  <option v-for="ht in hardwareTypeOptions" :key="ht.key" :value="ht.key">
-                    {{ ht.key }} — {{ ht.name }}
-                  </option>
-                </select>
+                <label>HARDWARE TYPE</label>
+                <input :value="selectedType!.key + ' — ' + selectedType!.name" disabled />
               </div>
             </template>
             <div class="field">
@@ -167,10 +187,26 @@ export default defineComponent({
     const payload = getPayload()
     const isAdmin = computed(() => payload?.role === 'ADMIN')
 
-    const items = ref<DeviceExtended[]>([])
+    const allDevices = ref<DeviceExtended[]>([])
     const hardwareTypeOptions = ref<HardwareType[]>([])
+    const selectedType = ref<HardwareType | null>(null)
     const loading = ref(true)
     const loadError = ref('')
+
+    const filteredDevices = computed(() =>
+      selectedType.value
+        ? allDevices.value.filter(
+            (d) =>
+              (d.hardwareType?.key ?? d.hardwareTypeKey) === selectedType.value!.key,
+          )
+        : [],
+    )
+
+    function deviceCountFor(key: string) {
+      return allDevices.value.filter(
+        (d) => (d.hardwareType?.key ?? d.hardwareTypeKey) === key,
+      ).length
+    }
 
     const modal = reactive({
       open: false,
@@ -178,7 +214,6 @@ export default defineComponent({
       id: 0,
       name: '',
       code: '',
-      hardwareTypeKey: '',
       locationName: '',
       description: '',
       error: '',
@@ -199,23 +234,20 @@ export default defineComponent({
       toastTimer = setTimeout(() => { toast.visible = false }, 3000)
     }
 
-    async function loadItems() {
+    async function loadAll() {
       loading.value = true
       loadError.value = ''
       try {
-        items.value = (await devices.findAll()) as DeviceExtended[]
+        const [devList, htList] = await Promise.all([
+          devices.findAll() as Promise<DeviceExtended[]>,
+          hardwareTypes.findAll(),
+        ])
+        allDevices.value = devList
+        hardwareTypeOptions.value = htList
       } catch (err: unknown) {
-        loadError.value = err instanceof Error ? err.message : 'Failed to load devices'
+        loadError.value = err instanceof Error ? err.message : 'Failed to load data'
       } finally {
         loading.value = false
-      }
-    }
-
-    async function loadHardwareTypes() {
-      try {
-        hardwareTypeOptions.value = await hardwareTypes.findAll()
-      } catch {
-        // non-critical, form will show empty dropdown
       }
     }
 
@@ -223,7 +255,6 @@ export default defineComponent({
       modal.id = 0
       modal.name = ''
       modal.code = ''
-      modal.hardwareTypeKey = ''
       modal.locationName = ''
       modal.description = ''
       modal.error = ''
@@ -235,7 +266,6 @@ export default defineComponent({
       modal.id = item.id
       modal.name = item.name
       modal.code = item.code
-      modal.hardwareTypeKey = item.hardwareTypeKey
       modal.locationName = item.locationName ?? ''
       modal.description = (item.description as string | null | undefined) ?? ''
       modal.error = ''
@@ -253,8 +283,8 @@ export default defineComponent({
         modal.error = 'Name is required.'
         return
       }
-      if (modal.mode === 'create' && (!modal.code.trim() || !modal.hardwareTypeKey)) {
-        modal.error = 'Code and hardware type are required.'
+      if (modal.mode === 'create' && !modal.code.trim()) {
+        modal.error = 'Code is required.'
         return
       }
       modal.saving = true
@@ -263,7 +293,7 @@ export default defineComponent({
           await devices.create({
             name: modal.name.trim(),
             code: modal.code.trim(),
-            hardwareTypeKey: modal.hardwareTypeKey,
+            hardwareTypeKey: selectedType.value!.key,
             ...(modal.locationName.trim() ? { locationName: modal.locationName.trim() } : {}),
             ...(modal.description.trim() ? { description: modal.description.trim() } : {}),
           })
@@ -277,7 +307,7 @@ export default defineComponent({
           showToast(`Device "${modal.code}" bijgewerkt`)
         }
         modal.open = false
-        await loadItems()
+        await loadAll()
       } catch (err: unknown) {
         modal.error = err instanceof Error ? err.message : 'Operation failed'
       } finally {
@@ -299,7 +329,7 @@ export default defineComponent({
         await devices.delete(deleteTarget.value.id)
         deleteTarget.value = null
         showToast(`Device "${label}" verwijderd`)
-        await loadItems()
+        await loadAll()
       } catch (err: unknown) {
         deleteError.value = err instanceof Error ? err.message : 'Delete failed'
       } finally {
@@ -312,16 +342,15 @@ export default defineComponent({
       return new Date(val).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })
     }
 
-    onMounted(() => {
-      loadItems()
-      loadHardwareTypes()
-    })
+    onMounted(loadAll)
 
     return {
       router,
       isAdmin,
-      items,
       hardwareTypeOptions,
+      selectedType,
+      filteredDevices,
+      deviceCountFor,
       loading,
       loadError,
       modal,
@@ -392,6 +421,11 @@ export default defineComponent({
   color: var(--cyan);
 }
 
+.page-title-sub {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 .create-btn {
   background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 102, 255, 0.15));
   border: 1px solid var(--border-strong);
@@ -426,6 +460,68 @@ export default defineComponent({
   padding: 2rem 0;
 }
 
+/* Hardware type picker */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.empty-hint {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.type-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.4rem 1.25rem;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.type-card:hover {
+  border-color: var(--cyan);
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.08);
+}
+
+.type-card-key {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
+.type-card-name {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.type-card-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+/* Device table */
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -449,23 +545,11 @@ export default defineComponent({
   vertical-align: middle;
 }
 
-.data-table tr:last-child td {
-  border-bottom: none;
-}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td { background: var(--bg-card-hover); }
 
-.data-table tbody tr:hover td {
-  background: var(--bg-card-hover);
-}
-
-.key-cell {
-  color: var(--cyan);
-  font-weight: 700;
-}
-
-.dim {
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-}
+.key-cell { color: var(--cyan); font-weight: 700; }
+.dim { color: var(--text-secondary); font-size: 0.75rem; }
 
 .empty-cell {
   text-align: center;
@@ -481,15 +565,12 @@ export default defineComponent({
   border: 1px solid currentColor;
 }
 
-.status-badge--online  { color: var(--green); }
-.status-badge--offline { color: var(--text-secondary); }
+.status-badge--online      { color: var(--green); }
+.status-badge--offline     { color: var(--text-secondary); }
 .status-badge--maintenance { color: #f0a500; }
-.status-badge--error   { color: var(--red); }
+.status-badge--error       { color: var(--red); }
 
-.actions-cell {
-  display: flex;
-  gap: 0.5rem;
-}
+.actions-cell { display: flex; gap: 0.5rem; }
 
 .action-btn {
   background: transparent;
@@ -503,11 +584,12 @@ export default defineComponent({
   transition: border-color 0.2s, color 0.2s;
 }
 
-.action-btn--edit  { color: var(--cyan); }
+.action-btn--edit   { color: var(--cyan); }
 .action-btn--edit:hover { border-color: var(--cyan); }
 .action-btn--delete { color: var(--red); }
 .action-btn--delete:hover { border-color: var(--red); }
 
+/* Shared */
 .banner {
   display: flex;
   align-items: center;
@@ -546,9 +628,7 @@ export default defineComponent({
   box-shadow: 0 0 60px rgba(0, 212, 255, 0.08), 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
-.modal-card--narrow {
-  max-width: 360px;
-}
+.modal-card--narrow { max-width: 360px; }
 
 .modal-header {
   display: flex;
@@ -573,9 +653,7 @@ export default defineComponent({
 }
 .modal-close:hover { color: var(--red); }
 
-.field {
-  margin-bottom: 1.1rem;
-}
+.field { margin-bottom: 1.1rem; }
 
 .field label {
   display: block;
@@ -586,8 +664,7 @@ export default defineComponent({
   margin-bottom: 0.4rem;
 }
 
-.field input,
-.field select {
+.field input {
   width: 100%;
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid var(--border);
@@ -601,15 +678,14 @@ export default defineComponent({
   box-sizing: border-box;
 }
 
-.field select option {
-  background: var(--bg-card);
-  color: var(--text-primary);
-}
-
-.field input:focus,
-.field select:focus {
+.field input:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12);
+}
+
+.field input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .modal-actions {
@@ -637,10 +713,7 @@ export default defineComponent({
   color: var(--text-primary);
 }
 
-.cancel-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.cancel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .submit-btn {
   background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 102, 255, 0.15));
@@ -661,10 +734,7 @@ export default defineComponent({
   box-shadow: 0 0 14px rgba(0, 212, 255, 0.2);
 }
 
-.submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .delete-confirm-btn {
   background: rgba(255, 77, 106, 0.12);
@@ -685,10 +755,7 @@ export default defineComponent({
   box-shadow: 0 0 14px rgba(255, 77, 106, 0.2);
 }
 
-.delete-confirm-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.delete-confirm-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .confirm-text {
   font-family: var(--font-mono);
@@ -698,9 +765,7 @@ export default defineComponent({
   line-height: 1.6;
 }
 
-.confirm-text strong {
-  color: var(--text-primary);
-}
+.confirm-text strong { color: var(--text-primary); }
 
 .modal-fade-enter-active,
 .modal-fade-leave-active { transition: opacity 0.2s ease; }
