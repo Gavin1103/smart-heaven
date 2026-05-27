@@ -129,10 +129,17 @@ mirrors the BridgeSensors pattern — echo edges are sampled at the task tick ra
 
 ## Telemetry
 
-`RailwayController` accepts an optional `telemetry::TelemetryManager*`. It reuses
-the shared `EventCode` vocabulary (a train approach maps onto
-`BoatDetected`/`BoatCleared`; faults use `FaultEntered`/`FaultRecovered`) so the
-backend filters identically across modules.
+`RailwayController` accepts an optional `telemetry::TelemetryManager*` and reports
+under `deviceCode` **`railway-01`** (`TELEMETRY_RAIL_DEVICE_ID`). On every state
+transition it enqueues a payload that the shared `TelemetryManager` serialises
+into the generic backend envelope and POSTs to `/api/v1/telemetry`.
+
+The railway has its own event-code block (`0x20–0x2F`: `TRAIN_DETECTED`,
+`TRAIN_CLEARED`, `RAILWAY_CLOSED`, `RAILWAY_OPENED`) plus the shared startup/fault
+codes. Full event catalogue, payload examples and the sensor-field mapping are in
+[docs/telemetry/railway-telemetry.md](../../../../../docs/telemetry/railway-telemetry.md);
+the envelope contract and "how to add telemetry" guide are in
+[docs/telemetry/index.md](../../../../../docs/telemetry/index.md).
 
 ---
 

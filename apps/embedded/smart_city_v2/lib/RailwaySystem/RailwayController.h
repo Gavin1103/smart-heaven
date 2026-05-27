@@ -21,15 +21,18 @@ namespace railway {
 /// telemetry is optional — pass nullptr to disable remote logging.
 class RailwayController : public CityModule {
 public:
+    // deviceCode identifies this node to the backend (Advise.md "deviceCode").
     explicit RailwayController(uint8_t address,
-                               telemetry::TelemetryManager* telemetry = nullptr);
+                               telemetry::TelemetryManager* telemetry = nullptr,
+                               const char* deviceCode = "railway-01");
 
     bool begin() override;
     void update() override;
     const char* getName() override { return "RailwayNode"; }
 
 private:
-    uint8_t _address;
+    uint8_t     _address;
+    const char* _deviceCode;
 
     RailwaySignaling _signaling;
     RailwayMotion    _motion;

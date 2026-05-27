@@ -15,6 +15,11 @@ enum class EventCode : uint8_t {
     BridgeClosed     = 0x08,
     ClosingAborted   = 0x09,
     StartupValidated = 0x0A,
+    // Railway crossing
+    TrainDetected    = 0x20,
+    TrainCleared     = 0x21,
+    RailwayClosed    = 0x22,
+    RailwayOpened    = 0x23,
 };
 
 struct SensorSnapshot {
@@ -32,6 +37,7 @@ struct TelemetryPayload {
     const char*    faultReason;
     SensorSnapshot sensors;
     uint32_t       uptimeMs;
+    const char*    deviceCode = nullptr;
 };
 
 class TelemetryManager {

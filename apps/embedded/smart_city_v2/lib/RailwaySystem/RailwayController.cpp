@@ -3,8 +3,10 @@
 namespace railway {
 
 RailwayController::RailwayController(uint8_t address,
-                                     telemetry::TelemetryManager* telemetry)
+                                     telemetry::TelemetryManager* telemetry,
+                                     const char* deviceCode)
     : _address(address),
+      _deviceCode(deviceCode),
       _telemetry(telemetry) {}
 
 bool RailwayController::begin() {
@@ -42,16 +44,18 @@ const char* RailwayController::faultReasonToString(FaultReason reason) {
 }
 
 // -----------------------------------------------------------------------------
-// toEventCode — reuse the shared telemetry EventCode vocabulary. A train
-// approach maps onto BoatDetected/BoatCleared (generic "object approaching"),
-// keeping the backend filter logic identical across modules.
+// toEventCode — maps (from, to) onto the railway-specific telemetry event codes
+// so the backend receives meaningful eventType strings (TRAIN_DETECTED,
+// RAILWAY_CLOSED, …) rather than bridge vocabulary.
 // -----------------------------------------------------------------------------
 telemetry::EventCode RailwayController::toEventCode(State from, State to) {
-    if (to   == State::Fault)                                       return telemetry::EventCode::FaultEntered;
-    if (from == State::Fault)                                       return telemetry::EventCode::FaultRecovered;
-    if (from == State::Startup          && to == State::Idle)       return telemetry::EventCode::StartupValidated;
-    if (from == State::Idle             && to == State::TrainApproaching) return telemetry::EventCode::BoatDetected;
-    if (from == State::TrainApproaching && to == State::Idle)       return telemetry::EventCode::BoatCleared;
+    if (to   == State::Fault)                                             return telemetry::EventCode::FaultEntered;
+    if (from == State::Fault)                                             return telemetry::EventCode::FaultRecovered;
+    if (from == State::Startup          && to == State::Idle)             return telemetry::EventCode::StartupValidated;
+    if (from == State::Idle             && to == State::TrainApproaching) return telemetry::EventCode::TrainDetected;
+    if (from == State::TrainApproaching && to == State::Idle)             return telemetry::EventCode::TrainCleared;
+    if (from == State::Closing          && to == State::Closed)           return telemetry::EventCode::RailwayClosed;
+    if (from == State::Opening          && to == State::Idle)             return telemetry::EventCode::RailwayOpened;
     return telemetry::EventCode::StateTransition;
 }
 
@@ -66,6 +70,7 @@ void RailwayController::transitionTo(State newState) {
 
     if (_telemetry) {
         telemetry::TelemetryPayload payload{};
+        payload.deviceCode  = _deviceCode;
         payload.eventCode   = toEventCode(_currentState, newState);
         payload.fromState   = stateToString(_currentState);
         payload.toState     = stateToString(newState);

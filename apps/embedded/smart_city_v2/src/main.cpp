@@ -16,8 +16,9 @@ static telemetry::TelemetryManager gTelemetry(TELEMETRY_ENDPOINT, TELEMETRY_DEVI
 // Bridge state machine wired to telemetry so every state change is reported
 bridge::BridgeController bridgeNode(i2c, 0x10, &gTelemetry);
 
-// Railway crossing — direct-GPIO module (no I2C bus needed), same telemetry sink
-railway::RailwayController railwayNode(0x40, &gTelemetry);
+// Railway crossing — direct-GPIO module (no I2C bus needed), same telemetry
+// sink but reports under its own deviceCode (railway-01).
+railway::RailwayController railwayNode(0x40, &gTelemetry, TELEMETRY_RAIL_DEVICE_ID);
 
 void bridgeTask(void *pvParameters) {
     if (!bridgeNode.begin()) {

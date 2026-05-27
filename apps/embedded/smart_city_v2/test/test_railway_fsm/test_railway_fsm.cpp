@@ -83,7 +83,7 @@ void test_train_triggers_approaching() {
     TEST_ASSERT_EQUAL_STRING("Idle", lastTo(t));  // one cycle: not yet confirmed
     feed_train(c, true);
     TEST_ASSERT_EQUAL_STRING("TrainApproaching", lastTo(t));
-    TEST_ASSERT_EQUAL(telemetry::EventCode::BoatDetected, t.log.back().eventCode);
+    TEST_ASSERT_EQUAL(telemetry::EventCode::TrainDetected, t.log.back().eventCode);
     delete c;
 }
 
@@ -97,7 +97,7 @@ void test_approaching_aborts_on_false_alarm() {
 
     feed_train(c, false);  // train gone before TRAIN_CONFIRM_MS
     TEST_ASSERT_EQUAL_STRING("Idle", lastTo(t));
-    TEST_ASSERT_EQUAL(telemetry::EventCode::BoatCleared, t.log.back().eventCode);
+    TEST_ASSERT_EQUAL(telemetry::EventCode::TrainCleared, t.log.back().eventCode);
     delete c;
 }
 
@@ -126,9 +126,11 @@ void test_full_close_open_cycle() {
     c->update();                  // → Closing (barriers start lowering)
 
     TEST_ASSERT_TRUE(pump_until_state(c, t, "Closed"));  // servo sweep completes
+    TEST_ASSERT_EQUAL(telemetry::EventCode::RailwayClosed, t.log.back().eventCode);
 
     feed_train(c, false);         // train passes / clears
     TEST_ASSERT_TRUE(pump_until_state(c, t, "Idle"));    // min-closed wait, then re-open
+    TEST_ASSERT_EQUAL(telemetry::EventCode::RailwayOpened, t.log.back().eventCode);
 
     delete c;
 }

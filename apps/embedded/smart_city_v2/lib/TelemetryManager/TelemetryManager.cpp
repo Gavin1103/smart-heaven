@@ -19,7 +19,21 @@ const char* TelemetryManager::eventCodeToString(EventCode code) {
         case EventCode::BridgeClosed:     return "BRIDGE_CLOSED";
         case EventCode::ClosingAborted:   return "CLOSING_ABORTED";
         case EventCode::StartupValidated: return "STARTUP_VALIDATED";
+        case EventCode::TrainDetected:    return "TRAIN_DETECTED";
+        case EventCode::TrainCleared:     return "TRAIN_CLEARED";
+        case EventCode::RailwayClosed:    return "RAILWAY_CLOSED";
+        case EventCode::RailwayOpened:    return "RAILWAY_OPENED";
         default:                          return "UNKNOWN";
+    }
+}
+
+// static — maps an event to the LOG severity level expected by the backend
+// (see docs/telemetry — Advise.md §3.2 "level": INFO | WARNING | ERROR).
+const char* TelemetryManager::eventLevel(EventCode code) {
+    switch (code) {
+        case EventCode::FaultEntered:   return "ERROR";
+        case EventCode::FaultRecovered: return "WARNING";
+        default:                        return "INFO";
     }
 }
 
@@ -66,24 +80,41 @@ void TelemetryManager::sendPayload(const TelemetryPayload& p) {
         return;
     }
 
-    // Build JSON payload (~200 bytes typical)
+    // Build the generic telemetry envelope (see docs/telemetry — Advise.md §3.2):
+    // top-level identity/event fields, device-specific details nested in "data".
     JsonDocument doc;
-    doc["device_id"]  = _deviceId;
-    doc["uptime_ms"]  = p.uptimeMs;
-    doc["event"]      = eventCodeToString(p.eventCode);
-    doc["event_code"] = static_cast<uint8_t>(p.eventCode);
-    doc["from_state"] = p.fromState;
-    doc["to_state"]   = p.toState;
-    if (p.faultReason) doc["fault_reason"] = p.faultReason;
+    doc["deviceCode"] = p.deviceCode ? p.deviceCode : _deviceId;
+    doc["eventType"]  = eventCodeToString(p.eventCode);
+    doc["state"]      = p.toState;                 // current functional state
+    doc["level"]      = eventLevel(p.eventCode);
 
-    JsonObject sensors          = doc["sensors"].to<JsonObject>();
-    sensors["boat_detected"]     = p.sensors.boatDetected;
-    sensors["obstacle_detected"] = p.sensors.obstacleDetected;
-    sensors["car_detected"]      = p.sensors.carDetected;
-    sensors["reed_closed"]       = p.sensors.reedClosed;
-    sensors["stepper_pos"]       = p.sensors.stepperPos;
+    // Human-readable message for dashboards/debugging (char[] → copied by ArduinoJson).
+    char message[96];
+    if (p.faultReason) {
+        snprintf(message, sizeof(message), "Fault: %s (%s -> %s)",
+                 p.faultReason, p.fromState, p.toState);
+    } else {
+        snprintf(message, sizeof(message), "%s: %s -> %s",
+                 eventCodeToString(p.eventCode), p.fromState, p.toState);
+    }
+    doc["message"] = message;
 
-    char body[512];
+    JsonObject data    = doc["data"].to<JsonObject>();
+    data["uptimeMs"]   = p.uptimeMs;
+    data["eventCode"]  = static_cast<uint8_t>(p.eventCode);
+    data["fromState"]  = p.fromState;
+    data["toState"]    = p.toState;
+    if (p.faultReason) data["faultReason"] = p.faultReason;
+    else               data["faultReason"] = static_cast<const char*>(nullptr);  // → null
+
+    JsonObject sensors          = data["sensors"].to<JsonObject>();
+    sensors["boatDetected"]     = p.sensors.boatDetected;
+    sensors["obstacleDetected"] = p.sensors.obstacleDetected;
+    sensors["carDetected"]      = p.sensors.carDetected;
+    sensors["reedClosed"]       = p.sensors.reedClosed;
+    sensors["stepperPos"]       = p.sensors.stepperPos;
+
+    char body[640];
     serializeJson(doc, body, sizeof(body));
 
     HTTPClient http;

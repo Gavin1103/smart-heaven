@@ -11,16 +11,25 @@ namespace telemetry {
 // Codes 0x02–0x0B are assigned to semantically significant transitions so the
 // backend can filter without parsing state-name strings.
 enum class EventCode : uint8_t {
+    // ── Shared (any device) ────────────────────────────────────────────────
     StateTransition   = 0x01,  // generic: any transition not covered below
+    FaultEntered      = 0x04,  // any → Fault
+    FaultRecovered    = 0x05,  // Fault → recovery state
+    StartupValidated  = 0x0A,  // Startup → first operational state
+
+    // ── Bridge (0x02–0x09) ──────────────────────────────────────────────────
     BoatDetected      = 0x02,  // IdleClosed → BoatDetected
     BoatCleared       = 0x03,  // BoatDetected → IdleClosed (timeout/abort)
-    FaultEntered      = 0x04,  // any → Fault
-    FaultRecovered    = 0x05,  // Fault → Homing (encoder button press)
     HomingComplete    = 0x06,  // Homing → IdleClosed
     BridgeOpened      = 0x07,  // Opening → Open
     BridgeClosed      = 0x08,  // Closing → RaiseBarriers
     ClosingAborted    = 0x09,  // Closing → Opening (obstacle reversed close)
-    StartupValidated  = 0x0A,  // Startup → Homing
+
+    // ── Railway crossing (0x20–0x2F) ──────────────────────────────────────────
+    TrainDetected     = 0x20,  // Idle → TrainApproaching
+    TrainCleared      = 0x21,  // TrainApproaching → Idle (false alarm)
+    RailwayClosed     = 0x22,  // Closing → Closed (barriers down)
+    RailwayOpened     = 0x23,  // Opening → Idle (barriers up)
 };
 
 // ── Sensor snapshot ───────────────────────────────────────────────────────────
@@ -43,6 +52,10 @@ struct TelemetryPayload {
     const char*    faultReason; // faultReasonToString() result; nullptr if not a fault
     SensorSnapshot sensors;
     uint32_t       uptimeMs;
+    // Per-event device identifier (Advise.md "deviceCode"). When nullptr the
+    // TelemetryManager falls back to the device id it was constructed with, so
+    // single-device nodes (e.g. the bridge) don't need to set it.
+    const char*    deviceCode = nullptr;
 };
 
 // ── TelemetryManager ─────────────────────────────────────────────────────────
@@ -63,6 +76,7 @@ private:
     static void telemetryTask(void* param);
     void        sendPayload(const TelemetryPayload& payload);
     static const char* eventCodeToString(EventCode code);
+    static const char* eventLevel(EventCode code);   // INFO / WARNING / ERROR
 
     const char*   _endpoint;
     const char*   _deviceId;
