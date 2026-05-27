@@ -2,7 +2,7 @@
 
 **Author:** Rocco Reus – Embedded & Robotics Engineer  
 **Date:** May 27, 2026  
-**Version:** 1.2 <br>
+**Version:** 1.3 <br>
 **Classification:** Internal <br>
 **Company**: Smart Heaven B.V.
 
@@ -31,7 +31,7 @@
     * [7.1 Railway Crossing (Gavin; under repair by embedded team) — 9 GPIO](#71-railway-crossing-gavin-under-repair-by-embedded-team--9-gpio)
       * [7.1.1 Root-Cause Hypotheses for the Failure](#711-root-cause-hypotheses-for-the-failure)
     * [7.2 Parking Lot (Bram) — 6 GPIO + shared I2C](#72-parking-lot-bram--6-gpio--shared-i2c)
-    * [7.3 Master Pin Map (Shared ESP32-S3-N16R8)](#73-master-pin-map-shared-esp32-s3-n16r8)
+    * [7.3 Master Pin Map (Shared ESP32-S3 DevKitC-1)](#73-master-pin-map-shared-esp32-s3-devkitc-1)
     * [7.4 Findings](#74-findings)
   * [8. Resource Conflict Analysis](#8-resource-conflict-analysis)
     * [8.1 Table 4: Aggregate GPIO Demand on the Shared ESP32-S3](#81-table-4-aggregate-gpio-demand-on-the-shared-esp32-s3)
@@ -139,27 +139,31 @@ BOM's separate-controller approach is the single largest open question affecting
 
 ## 5. ESP32-S3 GPIO Budget and Reserved Pins
 
-**Confirmed target part: ESP32-S3-WROOM-1-N16R8** (16 MB quad flash, **8 MB octal PSRAM**). The ESP32-S3 die provides 45
-physical GPIOs (GPIO0–GPIO21 and GPIO26–GPIO48; GPIO22–25 do not exist on this part), of which the WROOM-1 module exposes
-roughly **42 pads** — the in-package SPI-flash lines (GPIO27–32) are not broken out. Unlike the classic ESP32, **every**
-ESP32-S3 GPIO supports both input and output — there are no input-only pins (Espressif Systems, 2026).
+**Confirmed board: ESP32-S3-DevKitC-1** carrying an **ESP32-S3-WROOM-1** module with **octal PSRAM** (the DevKitC-1
+ships as the N8R8 or N32R16V variant — both octal-PSRAM). This was verified against the board's physical pin headers,
+which match the official Espressif hardware reference (Espressif Systems, 2023). The ESP32-S3 die provides 45 physical
+GPIOs (GPIO0–GPIO21 and GPIO26–GPIO48; GPIO22–25 do not exist on this part), but the DevKitC-1 breaks out only **36 of
+them** to its two pin headers — the in-package SPI-flash lines (GPIO26–32) and GPIO33–34 are not bonded to the headers
+at all. Unlike the classic ESP32, **every** ESP32-S3 GPIO supports both input and output — there are no input-only pins
+(Espressif Systems, 2026).
 
-The critical consequence of the **R8 (octal PSRAM)** suffix is that **GPIO33–GPIO37 are consumed by the PSRAM** and are
-*not* available, on top of the flash pins. This is a board-level resource conflict that exists before any peripheral is
-wired.
+The critical consequence of the **octal-PSRAM** module is that, among the pins that *are* broken out, **GPIO35, GPIO36
+and GPIO37 are reserved for internal flash/PSRAM communication and must not be used externally** (Espressif Systems,
+2023). This is a board-level resource conflict that exists before any peripheral is wired.
 
-> **Provenance / verify:** No project document explicitly states the **N16R8** variant — the parking BOM lists a generic
-> "ESP32 S3 Development Board" and the firmware uses the PlatformIO env `esp32-s3-devkitm-1` (a **MINI-1**-based board,
-> whose castellated pad count differs from the WROOM-1 assumed here). The N16R8 part and 42-pin figure are working
-> assumptions I adopt for this audit and should be confirmed against the physical board, since the exact module
-> determines both the exposed-pad set and whether octal PSRAM (and its GPIO33–37 cost) is present.
+> **Provenance / verify:** The board identity is **confirmed by inspection** — the physical board's pin headers match
+> the Espressif ESP32-S3-DevKitC-1 v1.1 hardware reference (Espressif Systems, 2023). One discrepancy remains to
+> reconcile: the firmware's PlatformIO env is `esp32-s3-devkitm-1` (a **MINI-1** board, whose pad layout differs from the
+> WROOM-1 actually fitted), so the build config should be aligned to the DevKitC-1. The exact flash/PSRAM suffix
+> (N8R8 vs N32R16V) should still be read off the module shield, but it does not change the pin budget — both are
+> octal-PSRAM, so GPIO35–37 are reserved either way.
 
-### 5.1 Table 2: Reserved / Special-Function Pins on the N16R8
+### 5.1 Table 2: Reserved / Special-Function Pins on the DevKitC-1 (WROOM-1, octal PSRAM)
 
-| Function                       | Pins                          | Usable for peripherals?                          |
-|--------------------------------|-------------------------------|--------------------------------------------------|
-| SPI flash (in-package)         | GPIO26–GPIO32                 | No (not exposed on WROOM-1)                      |
-| **Octal PSRAM (R8)**           | **GPIO33–GPIO37**             | **No — committed to PSRAM on this part**         |
+| Function                          | Pins                          | Usable for peripherals?                          |
+|-----------------------------------|-------------------------------|--------------------------------------------------|
+| SPI flash + unbonded pins         | GPIO26–GPIO34                 | No (not broken out to the DevKitC-1 headers)     |
+| **Octal flash/PSRAM (reserved)**  | **GPIO35–GPIO37**             | **No — broken out but reserved; do not use**     |
 | Native USB (USB-Serial-JTAG)   | GPIO19 (D-), GPIO20 (D+)      | Only if native USB is unused                     |
 | Default UART0 (debug log)      | GPIO43 (TX), GPIO44 (RX)      | Only if serial logging is sacrificed             |
 | Strapping (boot)               | GPIO0, GPIO3, GPIO45, GPIO46  | With care; avoid for outputs that float at boot  |
@@ -169,10 +173,16 @@ Excluding flash and octal-PSRAM pins, the cleanly-usable set is:
 Native-USB (19, 20) and strapping (0, 3, 45, 46) pins can be reclaimed under tradeoffs, raising the absolute ceiling to
 roughly **31 pins** — at the cost of native USB and a more fragile boot configuration.
 
+> **Onboard RGB LED.** On the DevKitC-1 the onboard addressable RGB LED is wired to **GPIO38** (board v1.1; **GPIO48** on
+> v1.0). These pins stay usable, but anything assigned to them shares the line with the onboard LED — the master map
+> (§7.3) places signals on both, so on the deployed board rev one assignment should either tolerate the shared LED or be
+> moved (Espressif Systems, 2023).
+
 ### 5.2 Findings
 
-Despite the "42-pin" headline, the **N16R8 octal PSRAM removes GPIO33–37**, leaving only **~25 cleanly-usable GPIO**
-(~31 if USB and strapping pins are sacrificed). This is the real budget against which the 26-pin direct demand plus the
+Despite the 45-GPIO die, the DevKitC-1 breaks out 36 pins and the **octal-PSRAM module reserves GPIO35–37** (with
+GPIO26–34 not bonded to the headers), leaving only **~25 cleanly-usable GPIO** (~31 if USB and strapping pins are
+sacrificed). This is the real budget against which the 26-pin direct demand plus the
 2-wire I2C bus must be measured — and the margin is effectively zero.
 
 ---
@@ -291,8 +301,8 @@ inspection should test each on the physical board:
 3. **GPIO conflict on a shared board.** If the railway code reuses pin numbers already taken by Hugo's crossing
    (5, 6, 7, 10, 11, 12, 13, 15, 16, 17, 18) or lands on a strapping/flash/PSRAM pin, behaviour is undefined. The §7.3
    map resolves this; confirm the deployed firmware matches it.
-4. **Boot-strapping / PSRAM pin misuse.** A peripheral wired to GPIO0/3/45/46 or GPIO33–37 (PSRAM on N16R8) can prevent
-   boot or be silently non-functional.
+4. **Boot-strapping / PSRAM pin misuse.** A peripheral wired to GPIO0/3/45/46 or GPIO35–37 (reserved for octal
+   flash/PSRAM) can prevent boot or be silently non-functional.
 
 ### 7.2 Parking Lot (Bram) — 6 GPIO + shared I2C
 
@@ -315,7 +325,7 @@ shift register here is only possible by **sacrificing native USB** (program via 
 pin as an output that must idle in a boot-safe state. This is the budget exhaustion made concrete — see §8 and the
 recommended I2C offload in §10, which removes the need for these compromises.
 
-### 7.3 Master Pin Map (Shared ESP32-S3-N16R8)
+### 7.3 Master Pin Map (Shared ESP32-S3 DevKitC-1)
 
 | GPIO | Assignment                       | GPIO | Assignment                          |
 |------|----------------------------------|------|-------------------------------------|
@@ -357,12 +367,12 @@ pin is pressed into service as an output — a fragile configuration that confir
 | **Subtotal (direct GPIO)**        | **26**             |
 | I2C bus (bridge node + parking)   | 2                  |
 | **Total required**                | **28**             |
-| Clean GPIO on N16R8               | **25**             |
+| Clean GPIO on DevKitC-1           | **25**             |
 | Absolute ceiling (sacrifice USB + strapping) | **~31**  |
 
 ### 8.2 Findings
 
-The **26 direct GPIO exceed the 25 clean pins** available on the N16R8; including the I2C bus the requirement is **28**.
+The **26 direct GPIO exceed the 25 clean pins** available on the DevKitC-1; including the I2C bus the requirement is **28**.
 The design only "fits" by consuming the native-USB pair and a strapping pin (§7.2–7.3), leaving **zero margin**, no
 native USB, and no spare pins for a debug UART beyond GPIO43/44. If parking keeps its own controllers (per its BOM, §4),
 its 6 pins leave the shared budget and the remaining 20 direct GPIO fit cleanly — making controller partitioning, not
@@ -405,8 +415,11 @@ the mitigations established for the bridge (Reus, 2026b).
 ## 10. Mitigation: Offloading to the I2C Bus
 
 Because the direct-wired demand exceeds the GPIO budget (§8), the surplus subsystems must be moved off direct GPIO and
-onto the shared I2C bus, exactly as the bridge already is (Reus, 2026a). The I2C bus is the backbone of this mitigation;
-two device classes hang off its two wires to replace the GPIO that was previously run straight to the MCU:
+onto the shared I2C bus, exactly as the bridge already is (Reus, 2026a). The bus has ample room for this: it is a
+multi-drop bus addressing up to ~112 devices, and currently only the bridge node(s) and the parking display sit on it,
+so additional addressable components can be added on the same two wires at no GPIO cost — provided each has a unique
+address and the bus capacitance stays in spec (NXP Semiconductors, 2021). The I2C bus is therefore the backbone of this
+mitigation; two device classes hang off its two wires to replace the GPIO that was previously run straight to the MCU:
 
 - **I2C GPIO expander (PCF8574):** Each expander adds 8 general-purpose I/O lines over the existing 2-wire bus at a
   unique address. Those lines are *static*, however — the chip only latches a high or low level and cannot generate the
@@ -444,9 +457,10 @@ addressable-node pattern.
 ## 11. Synthesis
 
 The audit shows that consolidating the parking lot, railway crossing, and traffic-light crossing as fully direct-wired
-peripherals on a single **ESP32-S3-N16R8** is **viable only on paper, with no margin**:
+peripherals on a single **ESP32-S3-DevKitC-1** is **viable only on paper, with no margin**:
 
-- The **N16R8's octal PSRAM removes GPIO33–37**, cutting the clean budget to ~25 pins. The 26 direct GPIO + 2 I2C lines
+- The **DevKitC-1's octal-PSRAM module reserves GPIO35–37** (and GPIO26–34 are not broken out), cutting the clean budget
+  to ~25 pins. The 26 direct GPIO + 2 I2C lines
   (28 total) can only be fitted by sacrificing native USB (GPIO19/20) and a strapping pin (GPIO0) — zero headroom.
 - The traffic-light crossing's pin map is logically valid but **electrically unsafe**: all 5 V HC-SR04 echo lines (across
   every subsystem — 7 sonars total) are a credible root cause of failure and must be level-shifted.
@@ -466,6 +480,8 @@ The path forward combines:
 
 ## 12. References
 
+* Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 27, 2026, from
+  https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
 * Espressif Systems. (2026). *ESP32-S3 series datasheet (Version 2.2)*. Retrieved May 27, 2026,
   from https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf
 * NXP Semiconductors. (2015). *PCA9685: 16-channel, 12-bit PWM Fm+ I2C-bus LED controller (Rev. 4)*. Retrieved
