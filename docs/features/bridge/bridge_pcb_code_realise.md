@@ -29,6 +29,8 @@
     * [9.1 Peer Review](#91-peer-review)
     * [9.2 AI Code Review](#92-ai-code-review)
   * [10. Testing Status](#10-testing-status)
+    * [10.1 Native Unit Tests](#101-native-unit-tests)
+    * [10.2 Hardware Validation Plan](#102-hardware-validation-plan)
   * [11. Conclusion](#11-conclusion)
 <!-- TOC -->
 
@@ -242,6 +244,27 @@ The implementation is structurally sound and the code-quality issues are minor a
 
 ## 10. Testing Status
 
+The firmware codebase is validated using two testing strategies: local native unit testing to verify the logical correctness of the drivers and FSM, and physical hardware validation on the custom PCBs once they are manufactured.
+
+### 10.1 Native Unit Tests
+
+To verify the logical correctness of the bridge node firmware independently of physical hardware, a suite of native unit tests was developed. These tests are executed in a simulated host environment using PlatformIO's native test runner (`pio test -e native`).
+
+A total of 61 test cases across 6 distinct test suites are implemented and pass successfully:
+
+- **`test_fsm_transitions`**: Verifies all 14 FSM states, transition triggers, timeout handling, and safety timings.
+- **`test_signaling_output`**: Validates the control logic for road/water light signaling patterns, buzzer control, and shift register outputs.
+- **`test_sensor_logic`**: Tests the debouncing and filtering logic for reed switches, IR sensors, encoder pulses, sonar, and load cell inputs.
+- **`test_fsm_strings`**: Assures correct telemetry state names and event descriptions.
+- **`test_motion_stepper`**: Verifies stepper motor phase sequences and staggered servo barrier timing.
+- **`test_address_math`**: Confirms the automatic derivation of I2C addresses based on logical bridge node IDs.
+
+![Native Unit Test Success](../../assets/images/rocco/bridge-unit-tests.png)
+
+*Figure: PlatformIO native test suite summary displaying 61 successful test cases.*
+
+### 10.2 Hardware Validation Plan
+
 > **Note:** The custom PCBs for the bridge node have not yet been manufactured. As a result, the code has not been tested on real hardware.
 
 The following validation is planned for the next sprint, once the PCBs are available:
@@ -262,7 +285,7 @@ A detailed test plan will be written as a follow-up document in the next sprint.
 
 ## 11. Conclusion
 
-The bridge PCB node firmware has been reworked from the Rust prototype into a C++ implementation that integrates with the shared city firmware stack. The FSM logic and safety behavior have been faithfully preserved. Two new I2C drivers (MCP23017, PCA9685) were implemented to route all hardware signals through the bus, enabling the modular node-addressed architecture described in the architecture analysis.
+The bridge PCB node firmware has been reworked from the Rust prototype into a C++ implementation that integrates with the shared city firmware stack. The FSM logic and safety behavior have been faithfully preserved. Two new I2C drivers (MCP23017, PCA9685) were implemented to route all hardware signals through the bus, enabling the modular node-addressed architecture described in the architecture analysis. To verify the logical correctness of the implementation, a suite of 61 native unit tests was written, covering FSM transitions, sensor logic, signaling, stepper motion, and address mathematics.
 
 The code was peer-reviewed by Hugo and analysed through an AI-assisted code review. The review confirmed the rework is structurally sound, with no behavioral regressions from the Rust prototype. The medium-severity robustness issues it identified were fixed, while two high-severity sensor-reliability issues (sonar echo timing and HX711 power-down) were flagged as design-level constraints requiring a hardware decision. Hardware validation is deferred to the next sprint, pending PCB availability, and a test plan will be produced at that point.
 
