@@ -9,19 +9,30 @@
 
     <header class="top-bar">
       <div class="top-left">
-        <button v-if="selectedType" class="back-btn" @click="selectedType = null">&#8592; TYPES</button>
+        <button v-if="selectedDevice" class="back-btn" @click="closeLogs">&#8592; {{ selectedType!.key }}</button>
+        <button v-else-if="selectedType" class="back-btn" @click="selectedType = null">&#8592; TYPES</button>
         <button v-else class="back-btn" @click="router.push('/')">&#8592; BACK</button>
         <span class="page-title">
           DEVICES
           <span v-if="selectedType" class="page-title-sub">/ {{ selectedType.key }}</span>
+          <span v-if="selectedDevice" class="page-title-sub">/ {{ selectedDevice.code }}</span>
         </span>
       </div>
       <div class="top-right-actions">
-        <button v-if="selectedType" class="refresh-btn" @click="refreshStates" :disabled="refreshing">
-          <span v-if="!refreshing">&#8635; REFRESH STATE</span>
-          <span v-else>REFRESHING<span class="blink">_</span></span>
-        </button>
-        <button v-if="isAdmin && selectedType" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
+        <template v-if="selectedDevice">
+          <button class="refresh-btn" @click="loadLogs(true)" :disabled="loadingLogs">&#8635; REFRESH</button>
+          <label class="auto-refresh-label">
+            <input type="checkbox" v-model="autoRefresh" />
+            AUTO
+          </label>
+        </template>
+        <template v-else>
+          <button v-if="selectedType" class="refresh-btn" @click="refreshStates" :disabled="refreshing">
+            <span v-if="!refreshing">&#8635; REFRESH STATE</span>
+            <span v-else>REFRESHING<span class="blink">_</span></span>
+          </button>
+          <button v-if="isAdmin && selectedType" class="create-btn" @click="openCreate">+ NEW DEVICE</button>
+        </template>
       </div>
     </header>
 
@@ -31,6 +42,57 @@
       </div>
 
       <div v-if="loading" class="loading-row">LOADING<span class="blink">_</span></div>
+
+      <!-- Step 3: logs for selected device -->
+      <template v-if="selectedDevice">
+        <div class="log-toolbar">
+          <div class="level-filters">
+            <button
+              v-for="lvl in ['ALL', 'INFO', 'WARNING', 'ERROR']"
+              :key="lvl"
+              class="level-btn"
+              :class="[`level-btn--${lvl.toLowerCase()}`, { 'level-btn--active': levelFilter === lvl }]"
+              @click="levelFilter = lvl"
+            >{{ lvl }}</button>
+          </div>
+          <span class="log-count">{{ filteredLogs.length }} entries</span>
+        </div>
+
+        <div v-if="loadingLogs" class="loading-row">LOADING<span class="blink">_</span></div>
+
+        <table v-else class="log-table">
+          <thead>
+            <tr>
+              <th>TIME</th>
+              <th>LEVEL</th>
+              <th>EVENT</th>
+              <th>MESSAGE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="filteredLogs.length === 0">
+              <td colspan="4" class="empty-cell">No logs found.</td>
+            </tr>
+            <tr v-for="log in filteredLogs" :key="log.id" class="log-row">
+              <td class="dim">{{ formatLogDate(log.createdAt) }}</td>
+              <td>
+                <span class="level-badge" :class="`level-badge--${(log.level ?? 'info').toLowerCase()}`">
+                  {{ log.level }}
+                </span>
+              </td>
+              <td class="dim event-cell">{{ log.eventType }}</td>
+              <td class="message-cell">{{ log.message }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div v-if="!loadingLogs && hasMore" class="load-more-row">
+          <button class="load-more-btn" @click="loadMoreLogs" :disabled="loadingMore">
+            <span v-if="!loadingMore">LOAD MORE</span>
+            <span v-else>LOADING<span class="blink">_</span></span>
+          </button>
+        </div>
+      </template>
 
       <!-- Step 1: hardware type picker -->
       <template v-else-if="!selectedType">
@@ -96,7 +158,7 @@
               <td class="dim">{{ item.locationName ?? '—' }}</td>
               <td class="dim">{{ formatDate(item.lastSeenAt) }}</td>
               <td class="actions-cell">
-                <button class="action-btn action-btn--logs" @click="router.push({ name: 'logs', query: { deviceId: item.id } })">LOGS</button>
+                <button class="action-btn action-btn--logs" @click="openLogs(item)">LOGS</button>
                 <template v-if="isAdmin">
                   <button class="action-btn action-btn--edit" @click="openEdit(item)">EDIT</button>
                   <button class="action-btn action-btn--key" @click="openApiKey(item)">API KEY</button>
@@ -241,9 +303,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, computed, onMounted, reactive, watch } from 'vue'
+import { defineComponent, ref, computed, onMounted, onUnmounted, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { devices, hardwareTypes, deviceState, type Device, type HardwareType, type DeviceState } from '@/services/api'
+import { devices, hardwareTypes, deviceState, logs, type Device, type HardwareType, type DeviceState, type LogEntry } from '@/services/api'
 import { getPayload } from '@/services/auth'
 
 interface DeviceExtended extends Device {
@@ -475,7 +537,89 @@ export default defineComponent({
       return new Date(val).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })
     }
 
+    // Logs
+    const LOG_PAGE_SIZE = 50
+    const selectedDevice = ref<DeviceExtended | null>(null)
+    const logEntries = ref<LogEntry[]>([])
+    const logPage = ref(1)
+    const hasMore = ref(false)
+    const levelFilter = ref('ALL')
+    const autoRefresh = ref(false)
+    const loadingLogs = ref(false)
+    const loadingMore = ref(false)
+    let refreshTimer: ReturnType<typeof setInterval> | null = null
+
+    const filteredLogs = computed(() =>
+      levelFilter.value === 'ALL'
+        ? logEntries.value
+        : logEntries.value.filter((l) => l.level === levelFilter.value),
+    )
+
+    function openLogs(item: DeviceExtended) {
+      selectedDevice.value = item
+      levelFilter.value = 'ALL'
+      logPage.value = 1
+      logEntries.value = []
+      loadLogs(true)
+    }
+
+    function closeLogs() {
+      stopAutoRefresh()
+      autoRefresh.value = false
+      selectedDevice.value = null
+      logEntries.value = []
+    }
+
+    async function loadLogs(reset = false) {
+      if (!selectedDevice.value) return
+      if (reset) { logPage.value = 1; logEntries.value = [] }
+      loadingLogs.value = true
+      try {
+        const result = await logs.findMany({ deviceId: selectedDevice.value.id, page: logPage.value, limit: LOG_PAGE_SIZE })
+        if (reset) {
+          logEntries.value = result
+        } else {
+          logEntries.value.push(...result)
+        }
+        hasMore.value = result.length === LOG_PAGE_SIZE
+      } catch {
+        // silently ignore
+      } finally {
+        loadingLogs.value = false
+      }
+    }
+
+    async function loadMoreLogs() {
+      if (!selectedDevice.value || loadingMore.value) return
+      loadingMore.value = true
+      logPage.value++
+      try {
+        const result = await logs.findMany({ deviceId: selectedDevice.value.id, page: logPage.value, limit: LOG_PAGE_SIZE })
+        logEntries.value.push(...result)
+        hasMore.value = result.length === LOG_PAGE_SIZE
+      } catch {
+        logPage.value--
+      } finally {
+        loadingMore.value = false
+      }
+    }
+
+    function startAutoRefresh() {
+      refreshTimer = setInterval(() => loadLogs(true), 10000)
+    }
+
+    function stopAutoRefresh() {
+      if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null }
+    }
+
+    watch(autoRefresh, (val) => { val ? startAutoRefresh() : stopAutoRefresh() })
+
+    function formatLogDate(val: string) {
+      return new Date(val).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'medium' })
+    }
+
     onMounted(loadAll)
+    onUnmounted(stopAutoRefresh)
 
     return {
       router,
@@ -505,6 +649,19 @@ export default defineComponent({
       confirmDelete,
       executeDelete,
       formatDate,
+      selectedDevice,
+      logEntries,
+      filteredLogs,
+      hasMore,
+      levelFilter,
+      autoRefresh,
+      loadingLogs,
+      loadingMore,
+      openLogs,
+      closeLogs,
+      loadLogs,
+      loadMoreLogs,
+      formatLogDate,
     }
   },
 })
@@ -1062,4 +1219,117 @@ export default defineComponent({
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
+
+/* Log toolbar */
+.log-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.level-filters { display: flex; gap: 0.4rem; }
+
+.level-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.level-btn--active.level-btn--all     { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.07); }
+.level-btn--active.level-btn--info    { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.07); }
+.level-btn--active.level-btn--warning { border-color: #f0a500; color: #f0a500; background: rgba(240,165,0,0.07); }
+.level-btn--active.level-btn--error   { border-color: var(--red); color: var(--red); background: rgba(255,77,106,0.07); }
+.level-btn:not(.level-btn--active):hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+.log-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.log-table th {
+  text-align: left;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+}
+
+.log-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.log-table tr:last-child td { border-bottom: none; }
+.log-row:hover td { background: var(--bg-card-hover); }
+
+.event-cell { white-space: nowrap; }
+.message-cell { color: var(--text-primary); word-break: break-word; }
+
+.level-badge {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.level-badge--info    { color: var(--cyan); }
+.level-badge--warning { color: #f0a500; }
+.level-badge--error   { color: var(--red); }
+
+.load-more-row {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+.load-more-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 1.5rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.load-more-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+.load-more-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.auto-refresh-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.auto-refresh-label input { accent-color: var(--cyan); cursor: pointer; }
 </style>
