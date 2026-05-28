@@ -11,7 +11,7 @@ model Device {
 
   apiKeyHash  String?
 
-  status      DeviceStatus @default(ONLINE)
+  status      DeviceStatus @default(OFFLINE)
   lastSeenAt  DateTime?
   installedAt DateTime?
   createdAt   DateTime     @default(now())
