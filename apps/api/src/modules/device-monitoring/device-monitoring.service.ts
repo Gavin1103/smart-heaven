@@ -69,14 +69,19 @@ export class DeviceMonitoringService {
 
     private async sendWebhookAlert(code: string, name: string, offlineSince: Date): Promise<void> {
         const url = this.config.get<string>('ALERT_WEBHOOK_URL');
-        if (!url) return;
+        if (!url) {
+            this.logger.warn(`Webhook skipped for ${code}: ALERT_WEBHOOK_URL is not set`);
+            return;
+        }
 
+        this.logger.log(`Sending webhook for ${code} to ${url}`);
         try {
-            await fetch(url, {
+            const res = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ deviceCode: code, deviceName: name, offlineSince }),
             });
+            this.logger.log(`Webhook delivered for ${code} — HTTP ${res.status}`);
         } catch (err) {
             // Webhook failure must never block the offline detection job.
             this.logger.warn(`Webhook delivery failed for device ${code}: ${(err as Error).message}`);

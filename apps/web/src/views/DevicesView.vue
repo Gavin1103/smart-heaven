@@ -407,7 +407,13 @@ export default defineComponent({
       if (targets.length === 0) return
       refreshing.value = true
       try {
-        const states = await deviceState.getByDeviceIds(targets.map((d) => d.id))
+        // Fetch both the device list (contains status: ONLINE/OFFLINE) and the
+        // device-state records (contains functional state) in parallel.
+        const [devList, states] = await Promise.all([
+          devices.findAll(),
+          deviceState.getByDeviceIds(targets.map((d) => d.id)),
+        ])
+        allDevices.value = devList
         const map: Record<number, DeviceState> = { ...stateMap.value }
         states.forEach((s) => { map[s.deviceId] = s })
         stateMap.value = map
