@@ -88,9 +88,9 @@ telemetry POST, and read it with a simple query during the offline detection job
 
 ### Updated DEVICE fields
 
-| Field         | Type     | Description                                              |
-|---------------|----------|----------------------------------------------------------|
-| `last_seen_at`| datetime | Timestamp of the most recent telemetry POST from this device |
+| Field          | Type     | Description                                                  |
+|----------------|----------|--------------------------------------------------------------|
+| `last_seen_at` | datetime | Timestamp of the most recent telemetry POST from this device |
 
 This field is updated by the `TelemetryService` at the end of every successful telemetry processing cycle,
 regardless of whether the event was a heartbeat or a state-change event.
@@ -252,8 +252,11 @@ the notification to the appropriate channel. This separation keeps the detection
 notification mechanism.
 
 For Smart Heaven, the most practical notification channel during development is a **webhook** — an HTTP POST sent
-to an external endpoint such as a Discord channel or a logging dashboard. Webhooks are widely supported, require
-no additional infrastructure, and can be replaced later with email or SMS without changing the detection logic.
+to an external endpoint such as a Discord channel or a logging dashboard. According to Navixy (2025), webhooks in
+IoT systems connect device events directly to external systems the moment an event occurs, without requiring custom
+middleware. This makes them a practical choice for alerting because they are widely supported, require no additional
+infrastructure on the backend side, and can be pointed at a different endpoint — such as email or SMS — without
+changing the detection logic.
 
 ## 4.3 Recommended alerting flow for Smart Heaven
 
@@ -368,3 +371,7 @@ device monitoring in Smart Heaven:
 
 - ZenUML. (2024, February 11). Sequence diagrams for event-driven architectures. ZenUML Blog. Retrieved May 24, 2026,
   from https://zenuml.com/blog/2024/02/11/2024/sequence-diagram-in-event-driven-architecture/
+
+- Navixy. (2025, December 17). Webhook node in IoT Logic for real-time telematics automation. Navixy Blog. Retrieved May
+  24, 2026,
+  from https://www.navixy.com/blog/webhook-node-in-iot-logic/
