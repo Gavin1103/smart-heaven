@@ -452,30 +452,30 @@ device monitoring in Smart Heaven:
 
 # 9. References
 
-- Wallace, T. (2018, June 30). Monitoring AWS IoT connections. DevicePilot on Medium. Retrieved May 28, 2026,
+- Wallace, T. (2018, June 30). Monitoring AWS IoT connections. DevicePilot on Medium. Retrieved May 22, 2026,
   from https://medium.com/devicepilot/monitoring-aws-iot-connections-9f2b43c99cf8
 
 - PUSR IoT. (2026, January 9). Optimization of heartbeat packet mechanism for serial to Ethernet converters.
-  PUSR IoT. Retrieved May 28, 2026,
+  PUSR IoT. Retrieved May 22, 2026,
   from https://www.pusr.com/blog/Optimization-of-Heartbeat-Packet-Mechanism-for-Serial-to-Ethernet-Converters
 
-- Memfault. (2026, January 22). The 2026 guide to monitoring IoT devices in the field. Memfault Blog. Retrieved May 28, 2026,
+- Memfault. (2026, January 22). The 2026 guide to monitoring IoT devices in the field. Memfault Blog. Retrieved May 22, 2026,
   from https://memfault.com/blog/the-2026-guide-to-monitoring-iot-devices-in-the-field/
 
-- XDA Developers. (2026, January 2). I automated network monitoring my home with ESP32 boards. XDA Developers. Retrieved May 28, 2026,
+- XDA Developers. (2026, January 2). I automated network monitoring my home with ESP32 boards. XDA Developers. Retrieved May 22, 2026,
   from https://www.xda-developers.com/i-automated-network-monitoring-my-home-with-esp32-boards/
 
-- STS Collective. (2025, December 10). ESP32 IoT security guide. STS Collective. Retrieved May 28, 2026,
+- STS Collective. (2025, December 10). ESP32 IoT security guide. STS Collective. Retrieved May 22, 2026,
   from https://stscollective.com/blogs/blogging/esp32-security-essentials-secure-iot-projects-made-simple
 
-- AWS. (n.d.). Failure management — Internet of Things (IoT) Lens. AWS Well-Architected Framework. Retrieved May 28, 2026,
+- AWS. (n.d.). Failure management — Internet of Things (IoT) Lens. AWS Well-Architected Framework. Retrieved May 22, 2026,
   from https://docs.aws.amazon.com/wellarchitected/latest/iot-lens/failure-management.html
 
-- Microsoft Azure. (n.d.). Manage device reconnections to create resilient applications. Microsoft Learn. Retrieved May 28, 2026,
+- Microsoft Azure. (n.d.). Manage device reconnections to create resilient applications. Microsoft Learn. Retrieved May 22, 2026,
   from https://learn.microsoft.com/en-us/azure/iot/concepts-manage-device-reconnections
 
-- Yalantis. (2026, January 8). Firmware development for embedded IoT devices. Yalantis Blog. Retrieved May 28, 2026,
+- Yalantis. (2026, January 8). Firmware development for embedded IoT devices. Yalantis Blog. Retrieved May 22, 2026,
   from https://yalantis.com/blog/firmware-development-for-embedded-iot-devices/
 
-- Interrupt / Memfault. (2020, September 2). Monitoring fleet health with heartbeat metrics. Interrupt Blog. Retrieved May 28, 2026,
+- Interrupt / Memfault. (2020, September 2). Monitoring fleet health with heartbeat metrics. Interrupt Blog. Retrieved May 22, 2026,
   from https://interrupt.memfault.com/blog/device-heartbeat-metrics

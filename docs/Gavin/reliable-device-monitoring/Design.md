@@ -354,17 +354,17 @@ device monitoring in Smart Heaven:
 
 # 7. References
 
-- GeeksforGeeks. (2025, July 23). How to design databases for IoT applications. GeeksforGeeks. Retrieved May 28, 2026,
+- GeeksforGeeks. (2025, July 23). How to design databases for IoT applications. GeeksforGeeks. Retrieved May 24, 2026,
   from https://www.geeksforgeeks.org/dbms/how-to-design-databases-for-iot-applications/
 
-- NestJS. (n.d.). Task scheduling. NestJS Documentation. Retrieved May 28, 2026,
+- NestJS. (n.d.). Task scheduling. NestJS Documentation. Retrieved May 24, 2026,
   from https://docs.nestjs.com/techniques/task-scheduling
 
-- Dhandala, N. (2026, February 2). How to implement task scheduling in NestJS. OneUptime. Retrieved May 28, 2026,
+- Dhandala, N. (2026, February 2). How to implement task scheduling in NestJS. OneUptime. Retrieved May 24, 2026,
   from https://oneuptime.com/blog/post/2026-02-02-nestjs-task-scheduling/view
 
-- UptimeRobot. (n.d.). IoT monitoring. UptimeRobot Knowledge Hub. Retrieved May 28, 2026,
+- UptimeRobot. (n.d.). IoT monitoring. UptimeRobot Knowledge Hub. Retrieved May 24, 2026,
   from https://uptimerobot.com/knowledge-hub/devops/iot-monitoring/
 
-- ZenUML. (2024, February 11). Sequence diagrams for event-driven architectures. ZenUML Blog. Retrieved May 28, 2026,
+- ZenUML. (2024, February 11). Sequence diagrams for event-driven architectures. ZenUML Blog. Retrieved May 24, 2026,
   from https://zenuml.com/blog/2024/02/11/2024/sequence-diagram-in-event-driven-architecture/
