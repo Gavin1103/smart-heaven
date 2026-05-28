@@ -119,7 +119,9 @@ export class CreateTelemetryDto {
 ```
 
 The controller routes the request through the service to the repository, where everything is handled inside a single
-Prisma transaction:
+Prisma transaction. According to Prisma (n.d.), grouping multiple database operations inside `$transaction` ensures
+that either all operations succeed or none are executed, which prevents the device shadow from becoming inconsistent
+with the log history:
 
 ```typescript
 // apps/api/src/modules/telemetry/telemetry.repository.ts
@@ -177,14 +179,14 @@ X-Api-Key: bridge-01.<secret>
 
 After this POST, the database state satisfies all three requirements simultaneously:
 
-| Table          | Field        | Value                                   |
-|----------------|--------------|------------------------------------------|
-| `device_states`| `state`      | `IdleClosed`                            |
+| Table          | Field        | Value                                        |
+|----------------|--------------|----------------------------------------------|
+| `device_states`| `state`      | `IdleClosed`                                 |
 | `device_states`| `data`       | `{ uptimeMs, rssi, freeHeap, restartCount }` |
-| `logs`         | `eventType`  | `HEARTBEAT`                             |
-| `logs`         | `level`      | `INFO`                                  |
-| `devices`      | `lastSeenAt` | timestamp of this request               |
-| `devices`      | `status`     | `ONLINE`                                |
+| `logs`         | `eventType`  | `HEARTBEAT`                                  |
+| `logs`         | `level`      | `INFO`                                       |
+| `devices`      | `lastSeenAt` | timestamp of this request                    |
+| `devices`      | `status`     | `ONLINE`                                     |
 
 The endpoint returns HTTP 204 No Content on success, consistent with the API convention for write-only operations.
 
@@ -240,19 +242,13 @@ Two read endpoints expose the device shadow:
 
 // Single device — used by the dashboard detail view
 @Get('/:deviceId')
-getByDeviceId(@Param('deviceId', ParseIntPipe)
-deviceId: number
-)
-{
+getByDeviceId(@Param('deviceId', ParseIntPipe) deviceId: number) {
     return this.deviceStateService.getByDeviceId(deviceId);
 }
 
 // Batch endpoint — used by the dashboard to load all states in one request
 @Get()
-getByDeviceIds(@Query('deviceIds')
-deviceIds: string
-)
-{
+getByDeviceIds(@Query('deviceIds') deviceIds: string) {
     const ids = (deviceIds ?? '').split(',').map(Number).filter(n => !isNaN(n) && n > 0);
     return this.deviceStateService.getByDeviceIds(ids);
 }
@@ -532,13 +528,13 @@ imports: [
 
 The following sequence demonstrates that the requirements are met:
 
-| Time       | Event                                                | `devices.status` | Log entries created       |
-|------------|------------------------------------------------------|------------------|---------------------------|
-| T+0s       | Device sends last telemetry → `lastSeenAt` updated   | `ONLINE`         | `HEARTBEAT` (INFO)        |
-| T+90s      | Threshold exceeded, cron fires at T+60s and T+120s  | —                | —                         |
-| T+120s     | Job detects `lastSeenAt` > 90s → transition          | `OFFLINE`        | `DEVICE_OFFLINE` (WARNING) + webhook |
-| T+150s     | Device sends telemetry again → `lastSeenAt` updated  | `ONLINE`*        | `HEARTBEAT` (INFO)        |
-| T+180s     | Job detects device was OFFLINE, now reporting        | `ONLINE`         | `DEVICE_RECOVERED` (INFO) |
+| Time   | Event                                              | `devices.status` | Log entries created                     |
+|--------|----------------------------------------------------|------------------|-----------------------------------------|
+| T+0s   | Device sends last telemetry → `lastSeenAt` updated | `ONLINE`         | `HEARTBEAT` (INFO)                      |
+| T+90s  | Threshold exceeded, cron fires at T+60s and T+120s | —                | —                                       |
+| T+120s | Job detects `lastSeenAt` > 90s → transition        | `OFFLINE`        | `DEVICE_OFFLINE` (WARNING) + webhook    |
+| T+150s | Device sends telemetry again → `lastSeenAt` updated| `ONLINE`*        | `HEARTBEAT` (INFO)                      |
+| T+180s | Job detects device was OFFLINE, now reporting      | `ONLINE`         | `DEVICE_RECOVERED` (INFO)               |
 
 *The telemetry transaction sets `status = ONLINE` immediately on receipt; the cron job confirms it on the next run.
 
@@ -595,8 +591,10 @@ dashboard reflects the monitoring result without requiring engineers to calculat
 that shows the full event history for that device. The panel includes:
 
 - **Level filter buttons:** ALL / INFO / WARNING / ERROR — filters the displayed entries by `LOG.level`
-- **Auto-refresh toggle:** polls `GET /logs?deviceId=X` every 5 seconds when enabled, so engineers can watch
-  live events without refreshing manually
+- **Auto-refresh toggle:** polls `GET /logs?deviceId=X` every 5 seconds when enabled. According to Datastar (n.d.),
+  a 5-second polling interval is a practical starting point for dashboards that need near-real-time data updates
+  without the complexity of a persistent connection. This allows engineers to watch live events without refreshing
+  manually.
 - **Pagination:** loads 50 entries per page with a "LOAD MORE" button for historical queries
 - **Log table columns:** timestamp, level badge, event type, and message
 
@@ -632,8 +630,8 @@ Subquestion 5 — *How was monitoring made visible to engineers in the dashboard
 
 The `DevicesView` component provides a fleet-level status view with colour-coded `STATUS` badges driven by
 `DEVICE.status`, which the offline detection job keeps current. The per-device log panel shows all telemetry events
-and monitoring transitions (offline, recovered) in a single filterable, paginated view with auto-refresh. Together
-these components satisfy the fleet dashboard and log aggregation requirements from the analysis.
+and monitoring transitions (offline, recovered) in a single filterable, paginated view with 5-second auto-refresh.
+Together these components satisfy the fleet dashboard and log aggregation requirements from the analysis.
 
 ---
 
@@ -659,8 +657,8 @@ without a telemetry POST, creates log entries for both offline and recovery tran
 notification on the offline transition. The webhook fires only once per transition to prevent alert fatigue.
 
 Subquestion 5 demonstrated that the monitoring dashboard shows fleet-level status badges driven by the offline
-detection result and a per-device log panel with level filtering and auto-refresh, giving engineers the real-time
-visibility required by the analysis.
+detection result and a per-device log panel with level filtering and 5-second auto-refresh, giving engineers the
+real-time visibility required by the analysis.
 
 **Based on these findings, the main question can be answered as follows:**
 Reliable device monitoring was realised in the Smart Heaven backend by implementing push-based telemetry reception
@@ -713,3 +711,6 @@ Based on the realisation, the following recommendations are made:
 
 - Dhandala, N. (2026, February 2). How to implement task scheduling in NestJS. OneUptime. Retrieved May 28, 2026,
   from https://oneuptime.com/blog/post/2026-02-02-nestjs-task-scheduling/view
+
+- Datastar. (n.d.). How to poll the backend at regular intervals. Datastar Documentation. Retrieved May 28, 2026,
+  from https://data-star.dev/how_tos/poll_the_backend_at_regular_intervals
