@@ -2,10 +2,10 @@
 
 **Title:** Smart City Backend – Database Implementation Documentation (Prisma + TypeScript)  
 **Made by:** Denzel Purperhart  
-**Date:** April 2026  
+**Date:** may 28, 2026  
 **Classification:** Database Implementation Documentation  
-**Client:** Smart City ParkingSpot  
-**Company:** Not specified  
+**Client:** Gerald Stap  
+**Company:** Smart heaven  
 **Subject:** Database implementation document for the Smart City ParkingSpot backend
 <!-- TOC -->
 
