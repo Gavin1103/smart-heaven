@@ -4,7 +4,7 @@
 |---|---|
 | Made by | juniar developer enbaded and robitcs engeneer |
 | Date | 07-05-2026 |
-| Version | 0.2 |
+| Version | 0.4 |
 | Classification | Public |
 | Client | Mayor of the City |
 | Company | Smart Heaven |
