@@ -2,10 +2,10 @@
 
 | Information | Details |
 |---|---|
-| Made by | Hugo Janse |
+| Made by | juniar developer enbaded and robitcs engeneer |
 | Date | 07-05-2026 |
 | Version | 1.1 |
-| Classification | Student HBO-ICT |
+| Classification | public |
 | Client | Mayor of the city |
 | Company | Smart Haven |
 ## Table of Contents

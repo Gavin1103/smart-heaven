@@ -1,14 +1,13 @@
-# Design Choices 
+#  traffic light Design Choices smart heaven
 
 | Information | Details |
 |---|---|
-| Made by | Hugo Janse |
+| Made by | juniar developer enbaded and robitcs engeneer |
 | Date | 07-05-2026 |
 | Version | 0.2 |
 | Classification | Public |
 | Client | Mayor of the City |
 | Company | Smart Heaven |
-
 
 # Table of Contents
 
@@ -45,7 +44,6 @@
    9.6 [LED 5MM](#96-led-5mm)  
    9.7 [Final Conclusion](#97-final-conclusion)
 
-10. [References](#10-references)
 
 ## 1. Introduction
 
@@ -73,12 +71,16 @@ To answer this main question, the following subquestions are defined:
 
 3. Why are a shift register and transistors integrated into the hardware architecture?
 
-4. why are  Passive Buzzer used into the hardware architecture?
+4. why are Passive Buzzer used into the hardware architecture?
+   
+5. why are 5mm LED's used into the hardware architecture?
+   
+6. How are the selected hardware components integrated and used within the final smart traffic light system design?
 
 ## 2. ESP32-S3 Microcontroller
-
+  ### 2.1 Introduction
 The ESP32 microcontroller was selected as the main processing unit for the smart traffic light system because of its processing capabilities, flexibility, and suitability for embedded Smart City applications.
-
+  ### 2.2 Content
 The system requires continuous sensor measurements, traffic light control, timing management, and scalable communication between multiple hardware components. To support these requirements, the microcontroller must provide sufficient processing power, reliable GPIO control, and support for real-time embedded applications (Makwana, 2026).
 
 The ESP32 provides multiple advantages for this type of system:
@@ -97,7 +99,7 @@ Compared to simpler microcontrollers such as the Arduino Uno, the ESP32 offers s
 
 During development, several limitations were also identified. The ESP32 operates on 3.3V logic levels, which requires careful integration with external hardware components and sensors. To prevent instability and power-related issues, an external power supply was used so that the sensors, LEDs, and other hardware components were powered independently rather than directly through the ESP32 itself. This improved the overall reliability and stability of the system.
 
-#### 2.1 Sub Conclusion
+#### 2.3 Sub Conclusion
 
 The ESP32 proved to be a reliable and scalable microcontroller for the smart traffic light system. Its processing power, large number of GPIO pins, and built-in Wi-Fi and Bluetooth functionality make it more suitable for Smart City applications than simpler microcontrollers such as the Arduino Uno.
 
@@ -105,7 +107,10 @@ Although the ESP32 operates on 3.3V logic levels, the use of an external power s
 
 ## 3. Ultrasonic Sensor
 
-The HC-SR04 ultrasonic sensor was selected for the smart traffic light system because it provides a simple and cost-effective method for detecting vehicles and measuring distance in real time.
+### 3.1 Introduction
+
+The HC-SR04 ultrasonic sensor was selected for the smart traffic light system because it provides a simple and cost-effective method for detecting vehicles and measuring distance in real time. 
+### 3.2 Content
 
 The purpose of the sensor within the system is to detect the presence of vehicles waiting for the traffic light.
 
@@ -121,14 +126,18 @@ Several advantages influenced the selection of the HC-SR04 sensor:
 
 The sensor is particularly suitable for prototype Smart City applications because it allows fast testing and implementation without requiring expensive hardware solutions such as camera-based traffic analysis systems.
 
-#### 3.1 Sub Conclusion
+#### 3.3 Sub Conclusion
 
 The HC-SR04 ultrasonic sensor is the best choice because it proved to be a suitable solution for real-time vehicle detection within the smart traffic light system. Its low cost, simple integration, and reliable short-range detection capabilities made it appropriate for embedded Smart City prototyping.
 
 ## 4. Shift Register
 
-The 74HC595 shift register was integrated into the smart traffic light system to expand the number of available output pins on the ESP32 microcontroller and to allow the LEDs to be powered through an external power supply instead of directly from the ESP32 itself.
 
+  ### 4.1 Introduction
+
+The 74HC595 shift register was integrated into the smart traffic light system to expand the number of available output pins on the ESP32 microcontroller and to allow the LEDs to be powered through an external power supply instead of directly from the ESP32 itself.
+  
+  ### 4.2 Content
 The traffic light system requires multiple LEDs to represent traffic states such as red, orange, and green for all traffic lanes. To control all the LEDs on the ESP32 would require a large number of GPIO pins, which reduces scalability and limits future hardware expansion.
 
 The 74HC595 shift register solves this problem by allowing multiple outputs to be controlled using only a small number of ESP32 pins. The ESP32 sends serial data to the shift register, after which the shift register converts the serial input into parallel outputs that control the LEDs (Prabhu, 2026).
@@ -143,26 +152,32 @@ Several advantages influenced the selection of the 74HC595 shift register:
 
 (Shift Registers - SparkFun Learn, z.d.)
 
-#### 4.1 Sub Conclusion
+#### 4.3 Sub Conclusion
 
 The 74HC595 shift register is the best choice because it proved to be an effective solution for expanding the output capabilities of the ESP32. By reducing GPIO usage and simplifying hardware expansion, the shift register improved the scalability and maintainability of the smart traffic light system.
 
 ## 5. Transistor
 
+  ### 5.1 Introduction
+
 N2222 transistors were integrated into the smart traffic light system to control the LEDs using an external power supply instead of powering them directly through the ESP32 or the 74HC595 shift register.
+
+  ### 5.2 Content
 
 Although the shift register can be expanded by chaining multiple 74HC595 chips together, using N2222 transistors provided a simpler and more cost-effective solution for switching the LEDs on and off. The transistors function as electronic switches, allowing the ESP32 and shift register to control higher current loads without placing additional power demands on the microcontroller.
 
 This approach improved the overall reliability and stability of the system by reducing the electrical load on the ESP32 GPIO pins and allowing the LEDs to operate independently from the microcontroller power supply (Transistors - SparkFun Learn, z.d.).
 
-#### 5.1 Sub Conclusion
+#### 5.3 Sub Conclusion
 
 The integration of N2222 transistors is the best choice because it improved the power management and stability of the smart traffic light system. By using the transistors as switches for the external power supply, the ESP32 was protected from additional power load while maintaining reliable LED control.
 
 ## 6. Passive Buzzer
 
+  ### 6.1 Introduction
 A passive buzzer was integrated into the smart traffic light system to provide audible feedback and warning signals for pedestrians and traffic events.
 
+  ### 6.2 Content
 The buzzer is controlled by the ESP32 and can generate different tones and sound patterns depending on the system state. Unlike an active buzzer, a passive buzzer requires a signal frequency generated by the microcontroller, allowing more flexibility in creating custom sounds and warning signals.
 
 The passive buzzer was selected because it provides several advantages:
@@ -176,14 +191,15 @@ The passive buzzer was selected because it provides several advantages:
 
 Within the smart traffic light system, the buzzer can be used to indicate pedestrian crossing states or system notifications. This improves interaction between the system and its users by adding an additional layer of feedback besides visual LED indicators.
 
-### 6.1 Sub Conclusion
+  ### 6.3 Sub Conclusion
 
 The passive buzzer is the best choice because it provided a simple and effective method for adding audible feedback to the smart traffic light system. Its flexibility, low cost, and compatibility with the ESP32 made it suitable for Smart City prototype applications.
 
-### 7 LED's
+## 7 LED's
 
+  ### 7.1 Introduction
 5mm LEDs were selected for the smart traffic light system to visually represent the different traffic states such as red, orange, and green.
-
+  ### 7.2 Content
 The LEDs function as the primary visual output of the system and indicate whether vehicles should stop, prepare to stop, or continue driving. Multiple LEDs are required because the system simulates several traffic lanes and traffic light states simultaneously.
 
 The 5mm LEDs were selected because they provide several advantages for embedded prototype systems:
@@ -194,7 +210,7 @@ The 5mm LEDs were selected because they provide several advantages for embedded 
 - Low hardware cost
 - Wide availability
 
-### 7.1 Sub Conclusion
+### 7.3 Sub Conclusion
 The 5mm LEDs is the best choice because it proved to be an effective solution for visually representing traffic states within the smart traffic light system. Their low cost, low power consumption, and easy integration made them suitable for Smart City prototype applications.S
 
 ## 8. My design 
@@ -202,16 +218,13 @@ The 5mm LEDs is the best choice because it proved to be an effective solution fo
    #### Introduction.
 In this schematic, you can see my smart traffic light system. The system is designed for students, developers, and researchers who want to explore how intelligent traffic systems operate.
 
-
-
-
-
-#### why kicad 
+  #### why kicad 
 KiCad was used for the schematic design because it provides a more professional and organised way of designing electronic circuits compared to simpler tools such as Fritzing. As the smart traffic light system became more complex, KiCad improved the readability, scalability, and maintainability of the design. Additionally, KiCad supports PCB development, making it easier to transition from a prototype to a final professional hardware solution.
 
 
 
 ![Design](./teffic%20design2.png)
+
 The ESP32 processes input from multiple HC-SR04 ultrasonic sensors and controls the LED traffic lights accordingly. Based on real-time distance measurements, the system detects traffic presence and makes decisions based on this data.
 
 A 74HC595 shift register is used to expand the number of output pins. This allows the ESP32 to control multiple traffic lights efficiently while using only a limited number of GPIO pins and to allow the LEDs to be powered through an external power supply instead of directly from the ESP32 itself. .
@@ -236,37 +249,55 @@ With this system, users can study and test how traffic lights respond to real-ti
 |          |                            |             |     | **Total Price** | **€29.23** | | |
 
 
-## 9. conclusion 
-
+## 9. Conclusion
 
 To answer the main question, the research shows that the selected hardware components all contribute to creating a reliable, scalable, and efficient smart traffic light system for Smart City environments. Each component was selected because it solves a specific technical challenge within the system.
 
 ### 9.1 ESP32-S3 Microcontroller
 
-As discused in chapter 2 the ESP32-S3 was selected because it provides sufficient processing power, integrated Wi-Fi and Bluetooth connectivity, and support for real-time embedded applications. Compared to simpler microcontrollers such as the Arduino Uno, the ESP32-S3 offers better scalability and does not require additional wireless communication modules. However, because the ESP32 operates on 3.3V logic levels, an external power supply was required to improve system stability and prevent power-related issues.
+As discussed in chapter 2, the ESP32-S3 was selected because it provides sufficient processing power, integrated Wi-Fi and Bluetooth connectivity, and support for real-time embedded applications. Compared to simpler microcontrollers such as the Arduino Uno, the ESP32-S3 offers better scalability and does not require additional wireless communication modules. However, because the ESP32 operates on 3.3V logic levels, an external power supply was required to improve system stability and prevent power-related issues.
 
-###  9.2 Ultrasonic Sensors
+### 9.2 Ultrasonic Sensors
 
-As discused in chapter 3 The HC-SR04 ultrasonic sensors were used to detect vehicles in real time. These sensors provide a simple and cost-effective solution for measuring distance and detecting traffic presence. Although ultrasonic sensors can be affected by environmental conditions, they proved to be reliable enough for prototype Smart City applications.
+As discussed in chapter 3, the HC-SR04 ultrasonic sensors were used to detect vehicles in real time. These sensors provide a simple and cost-effective solution for measuring distance and detecting traffic presence. Although ultrasonic sensors can be affected by environmental conditions, they proved to be reliable enough for prototype Smart City applications.
 
 ### 9.3 Shift Register
 
-As discused in chapter 4 The 74HC595 shift register was integrated to reduce the number of GPIO pins required on the ESP32. This improved hardware scalability and allowed multiple LEDs to be controlled efficiently. Additionally, the shift register supported the use of an external power supply for the traffic light LEDs.
+As discussed in chapter 4, the 74HC595 shift register was integrated to reduce the number of GPIO pins required on the ESP32. This improved hardware scalability and allowed multiple LEDs to be controlled efficiently. Additionally, the shift register supported the use of an external power supply for the traffic light LEDs.
 
 ### 9.4 Transistors
 
-As discused in chapter 5 The N2222 transistors were used as electronic switches to allow the LEDs to operate using an external power supply instead of directly from the ESP32. This reduced the electrical load on the microcontroller and improved the overall reliability and stability of the system.
+As discussed in chapter 5, the N2222 transistors were used as electronic switches to allow the LEDs to operate using an external power supply instead of directly from the ESP32. This reduced the electrical load on the microcontroller and improved the overall reliability and stability of the system.
 
 ### 9.5 Passive Buzzer
 
-As discused in chapter 6 the passive buzzer was added to provide audible feedback and warning signals within the system. Because a passive buzzer allows different tones and sound patterns to be generated, it provided a flexible and low-cost solution for audio notifications.
+As discussed in chapter 6, the passive buzzer was added to provide audible feedback and warning signals within the system. Because a passive buzzer allows different tones and sound patterns to be generated, it provided a flexible and low-cost solution for audio notifications.
 
 ### 9.6 LED 5MM
-As discused in chapter 7 the 5mm LEDs were selected because they provide a simple, low-cost, and effective method for visually representing traffic states within the smart traffic light system. Their clear colour indication and easy integration made them suitable for prototype Smart City applications.
 
-### 9.7 Conclusion
+As discussed in chapter 7, the 5mm LEDs were selected because they provide a simple, low-cost, and effective method for visually representing traffic states within the smart traffic light system. Their clear colour indication and easy integration made them suitable for prototype Smart City applications.
+### 9.7 
 
-Overall, the results show that the combination of the ESP32-S3, ultrasonic sensors, shift register, transistors, and passive buzzer created a stable and scalable smart traffic light system suitable for Smart City applications. By using external power management and scalable hardware design, the system became more reliable, maintainable, and future-oriented for further development and experimentation.
+### 9.8 Final Conclusion
+
+Overall, the results show that the combination of the ESP32-S3, ultrasonic sensors, shift register, transistors, passive buzzer, and LEDs created a stable and scalable smart traffic light system suitable for Smart City applications. By using external power management and scalable hardware design, the system became more reliable, maintainable, and future-oriented for further development and experimentation.
+
+## 10. Recommendation
+
+Based on the conclusions and identified design trade-offs within this research, the following recommendations are made for future versions of the smart traffic light system.
+
+- Use scalable hardware architectures and modular system designs, because Smart City systems may continue to expand with additional traffic lanes, sensors, and communication systems.
+
+- Use external power supplies for LEDs and other hardware components, because this reduces the electrical load on the ESP32 and improves overall system stability and reliability.
+
+- Continue using scalable GPIO expansion solutions such as shift registers, because the number of required outputs may increase as the system becomes more advanced.
+
+- Consider integrating wireless communication between multiple traffic light systems, because the ESP32-S3 already provides built-in Wi-Fi and Bluetooth capabilities suitable for Smart City communication.
+
+- Continue testing the system under different environmental conditions, because factors such as weather and object positioning can influence ultrasonic sensor measurements and overall system performance.
+
+- Design the system with future scalability in mind, because Smart City environments may require additional sensors, monitoring systems, and traffic management features over time.
+## 11. References 
 
 
 
