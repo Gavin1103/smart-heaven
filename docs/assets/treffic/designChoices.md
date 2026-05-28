@@ -11,27 +11,43 @@
 
 # Table of Contents
 
-1. [Introduction](#1-introduction)
+# Table of Contents
+
+1. [Introduction](#1-introduction)  
+   1.1 [Problem Analysis](#11-problem-analysis)  
+   1.2 [Main- and Sub-Questions](#12-main--and-sub-questions)
 
 2. [ESP32-S3 Microcontroller](#2-esp32-s3-microcontroller)  
-   2.1 [Sub Conclusion](#21-sub-conclusion)
+   2.1 [Introduction](#21-introduction)  
+   2.2 [Content](#22-content)  
+   2.3 [Sub Conclusion](#23-sub-conclusion)
 
 3. [Ultrasonic Sensor](#3-ultrasonic-sensor)  
-   3.1 [Sub Conclusion](#31-sub-conclusion)
+   3.1 [Introduction](#31-introduction)  
+   3.2 [Content](#32-content)  
+   3.3 [Sub Conclusion](#33-sub-conclusion)
 
 4. [Shift Register](#4-shift-register)  
-   4.1 [Sub Conclusion](#41-sub-conclusion)
+   4.1 [Introduction](#41-introduction)  
+   4.2 [Content](#42-content)  
+   4.3 [Sub Conclusion](#43-sub-conclusion)
 
 5. [Transistor](#5-transistor)  
-   5.1 [Sub Conclusion](#51-sub-conclusion)
+   5.1 [Introduction](#51-introduction)  
+   5.2 [Content](#52-content)  
+   5.3 [Sub Conclusion](#53-sub-conclusion)
 
 6. [Passive Buzzer](#6-passive-buzzer)  
-   6.1 [Sub Conclusion](#61-sub-conclusion)
+   6.1 [Introduction](#61-introduction)  
+   6.2 [Content](#62-content)  
+   6.3 [Sub Conclusion](#63-sub-conclusion)
 
-7. [LED's](#7-leds)  
-   7.1 [Sub Conclusion](#71-sub-conclusion)
+7. [LEDs](#7-leds)  
+   7.1 [Introduction](#71-introduction)  
+   7.2 [Content](#72-content)  
+   7.3 [Sub Conclusion](#73-sub-conclusion)
 
-8. [My Design](#8-my-design)  
+8. [Smart Traffic Light System Design](#8-smart-traffic-light-system-design)  
    8.1 [Schematic of Traffic Light System](#81-schematic-of-traffic-light-system)  
    8.2 [Bill of Materials](#82-bill-of-materials)
 
@@ -42,7 +58,12 @@
    9.4 [Transistors](#94-transistors)  
    9.5 [Passive Buzzer](#95-passive-buzzer)  
    9.6 [LED 5MM](#96-led-5mm)  
-   9.7 [Final Conclusion](#97-final-conclusion)
+   9.7 [Smart Traffic Light System Design](#97-smart-traffic-light-system-design)  
+   9.8 [Final Conclusion](#98-final-conclusion)
+
+10. [Recommendation](#10-recommendation)
+
+11. [References](#11-references)
 
 
 ## 1. Introduction
@@ -50,7 +71,7 @@
 This document is intended for embedded engineers, junior developers, and Smart City researchers interested in the design and implementation of intelligent traffic systems.
 
 This document describes the design decisions behind the Smart Traffic Light System developed for the Smart Heaven Smart City project.
- ## problem analysis 
+## 1.1 Problem Analysis
 Modern cities increasingly rely on intelligent traffic systems to improve traffic flow, increase road safety, and reduce unnecessary waiting times. Traditional traffic light systems often operate using static timing schedules that do not adapt to real-time traffic conditions. As a result, these systems can contribute to traffic congestion, inefficient traffic flow, and increased air pollution.
 
 The purpose of this project is to design a smart traffic light system capable of responding dynamically to traffic conditions through the use of embedded hardware and sensor technology. The system uses ultrasonic sensors to detect vehicles and an ESP32-S3 microcontroller to process sensor data and control the traffic lights accordingly. Additionally, a 74HC595 shift register is integrated into the system to efficiently manage multiple outputs while reducing the number of GPIO pins required on the microcontroller. It also helps with power management and makes the use of an external power supply possible. Additionally, three transistors are used for the external power supply.
@@ -58,7 +79,7 @@ The purpose of this project is to design a smart traffic light system capable of
 During the development process, multiple design approaches were evaluated, including breadboard prototypes, perfboard implementations, and professional schematic development using KiCad. These design iterations were necessary to improve system reliability, readability, maintainability, and scalability.
 
 
-## main- and sup-questions
+## 1.2 Main- and Sub-Questions
 The following main question is central within this design research:
 
 Why is this system the best option for a Smart City environment?
@@ -71,9 +92,9 @@ To answer this main question, the following subquestions are defined:
 
 3. Why are a shift register and transistors integrated into the hardware architecture?
 
-4. why are Passive Buzzer used into the hardware architecture?
+4. Why is a passive buzzer used within the hardware architecture?
    
-5. why are 5mm LED's used into the hardware architecture?
+5. Why are 5mm LED's used into the hardware architecture?
    
 6. How are the selected hardware components integrated and used within the final smart traffic light system design?
 
@@ -195,7 +216,7 @@ Within the smart traffic light system, the buzzer can be used to indicate pedest
 
 The passive buzzer is the best choice because it provided a simple and effective method for adding audible feedback to the smart traffic light system. Its flexibility, low cost, and compatibility with the ESP32 made it suitable for Smart City prototype applications.
 
-## 7 LED's
+## 7. LEDs
 
   ### 7.1 Introduction
 5mm LEDs were selected for the smart traffic light system to visually represent the different traffic states such as red, orange, and green.
@@ -211,14 +232,14 @@ The 5mm LEDs were selected because they provide several advantages for embedded 
 - Wide availability
 
 ### 7.3 Sub Conclusion
-The 5mm LEDs is the best choice because it proved to be an effective solution for visually representing traffic states within the smart traffic light system. Their low cost, low power consumption, and easy integration made them suitable for Smart City prototype applications.S
+The 5mm LEDs are the best choice because it proved to be an effective solution for visually representing traffic states within the smart traffic light system. Their low cost, low power consumption, and easy integration made them suitable for Smart City prototype applications.S
 
-## 8. My design 
+## 8. Smart Traffic Light System Design 
 ### 8.1 Schematic of Traffic Light System 
-   #### Introduction.
-In this schematic, you can see my smart traffic light system. The system is designed for students, developers, and researchers who want to explore how intelligent traffic systems operate.
+   #### Introduction
+In this schematic, you can see the smart traffic light system. The system is designed for students, developers, and researchers who want to explore how intelligent traffic systems operate.
 
-  #### why kicad 
+  #### Why KiCad 
 KiCad was used for the schematic design because it provides a more professional and organised way of designing electronic circuits compared to simpler tools such as Fritzing. As the smart traffic light system became more complex, KiCad improved the readability, scalability, and maintainability of the design. Additionally, KiCad supports PCB development, making it easier to transition from a prototype to a final professional hardware solution.
 
 
@@ -227,9 +248,15 @@ KiCad was used for the schematic design because it provides a more professional 
 
 The ESP32 processes input from multiple HC-SR04 ultrasonic sensors and controls the LED traffic lights accordingly. Based on real-time distance measurements, the system detects traffic presence and makes decisions based on this data.
 
-A 74HC595 shift register is used to expand the number of output pins. This allows the ESP32 to control multiple traffic lights efficiently while using only a limited number of GPIO pins and to allow the LEDs to be powered through an external power supply instead of directly from the ESP32 itself. .
+This allows the ESP32 to control multiple traffic lights efficiently while using only a limited number of GPIO pins and allows the LEDs to be powered through an external power supply instead of directly from the ESP32 itself.
 
 With this system, users can study and test how traffic lights respond to real-time conditions. This makes the design suitable for learning, experimentation, and the development of smarter and more adaptive traffic solutions.
+
+### Sub Conclusion
+
+By combining these components into a single hardware design created in KiCad, the system became more organised, maintainable, scalable, and suitable for future Smart City development and experimentation.
+
+
 ---
 
 ### 8.2 Bill of Materials
@@ -276,7 +303,9 @@ As discussed in chapter 6, the passive buzzer was added to provide audible feedb
 ### 9.6 LED 5MM
 
 As discussed in chapter 7, the 5mm LEDs were selected because they provide a simple, low-cost, and effective method for visually representing traffic states within the smart traffic light system. Their clear colour indication and easy integration made them suitable for prototype Smart City applications.
-### 9.7 
+
+### 9.7 Smart Traffic Light System Design 
+As discussed in chapter 8, the final system design combines the ESP32-S3, ultrasonic sensors, LEDs, shift register, transistors, and passive buzzer into a single scalable smart traffic light system. The use of KiCad improved the readability, maintainability, and organisation of the hardware design, making the system more suitable for future Smart City development and experimentation.
 
 ### 9.8 Final Conclusion
 
@@ -297,6 +326,7 @@ Based on the conclusions and identified design trade-offs within this research, 
 - Continue testing the system under different environmental conditions, because factors such as weather and object positioning can influence ultrasonic sensor measurements and overall system performance.
 
 - Design the system with future scalability in mind, because Smart City environments may require additional sensors, monitoring systems, and traffic management features over time.
+
 ## 11. References 
 
 
