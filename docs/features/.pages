@@ -2,6 +2,7 @@ title: Features
 nav:
   - Overview: index.md
   - Subsystem pin & power audit: subsystem-pin-power-audit.md
+  - Integration blueprint: integration-blueprint.md
   - Smart traffic lights: traffic-lights.md
   - Smart bridge: bridge
   - Railway barrier: railway-barrier.md
