@@ -457,7 +457,131 @@ The architecture also supports future smart city expansion by allowing new infra
 
 ---
 
-# code review
+# 5. Code Review and Backend Evaluation
+# 5.1 Introduction
+
+Code reviews are an important part of modern software development because they improve code quality, maintainability, consistency, and scalability. Within backend development projects, code reviews help identify architectural problems, missing best practices, and potential maintainability issues before deployment.
+
+During the development of the Smart City ParkingSpot backend, a code review was performed on several Prisma migration files, schema definitions, NestJS controllers, and Docker configurations. The review focused on improving backend consistency, API documentation, database standards, and development environment stability.
+
+This chapter discusses the findings of the code review process and explains how the suggested improvements contributed to a more maintainable and scalable backend architecture. (Sign in · GitLab, z.d.)
+
+# 5.2 Database Timestamp Standardization
+
+One of the first findings during the code review was the absence of updatedAt and createdAt fields within several database tables.
+
+Example review comment:
+
+“Should add updatedAt as well.”
+
+The reviewer recommended that every table should contain both timestamp fields to improve database consistency and support state tracking. (Sign in · GitLab, z.d.)
+
+Example improved Prisma model:
+```ts
+model ParkingSpot {
+  id         Int      @id @default(autoincrement())
+  spotCode   String   @unique
+  location   String
+  occupied   Boolean
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+```
+
+# 5.3 Prisma Schema Consistency Review
+
+The code review also identified inconsistencies between Prisma models. Some models included timestamp fields while others did not.
+
+Review comment:
+
+“createdAt and updatedAt are 2 items that are kinda default for tables.”
+
+To resolve this issue, all major database entities were updated to use a consistent schema structure.
+
+Example updated model:
+```ts
+model BusSchedule {
+  id          Int      @id @default(autoincrement())
+  line        String
+  destination String
+  arrivalTime DateTime
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+```
+
+Applying standardized schema conventions improves backend consistency and simplifies future maintenance when additional smart city modules are added. (Sign in · GitLab, z.d.)
+
+# 5.4 API Documentation Improvements
+
+Another important code review finding involved missing Swagger API documentation annotations inside the NestJS controllers.
+
+Review comment:
+
+“you should add @ApiResponse with the response for API documentation”
+
+The reviewer recommended improving API documentation by adding Swagger decorators to backend endpoints. (Sign in · GitLab, z.d.)
+
+Original controller:
+```ts
+@Get()
+getAllParking() {
+  return this.parkingService.getAllParking()
+}
+
+Improved controller:
+
+@ApiResponse({
+  status: 200,
+  description: 'Returns all parking spots',
+})
+@Get()
+getAllParking() {
+  return this.parkingService.getAllParking()
+}
+```
+# 5.5 Docker Environment Improvements
+
+The code review also identified improvements for the Docker development environment.
+
+Review comment:
+
+“You can add an api docker-compose container here.”
+
+The reviewer suggested adding the backend API container directly inside the docker-compose.yml configuration so that both the PostgreSQL database and backend API start together automatically.
+
+Example improved Docker Compose structure:
+```
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "5433:5432"
+
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+``` 
+(Sign in · GitLab, z.d.)
+
+# 5.6 Overall Evaluation of the Code Review
+
+The code review process improved multiple aspects of the Smart City backend architecture.
+
+The review contributed to:
+
+- Database consistency	Standardized timestamps
+- API documentation
+- Maintainability	Better code structure
+- Better scalability
+- Development environment	Better Docker configuration
+
+The feedback also demonstrated the importance of collaborative software development practices within backend engineering projects.(Sign in · GitLab, z.d.)
 
 # 6. Conclusion and Recommendations
 
@@ -504,3 +628,5 @@ By implementing these recommendations, the Smart City ParkingSpot platform can e
 * TypeScript. (2026). *TypeScript Documentation*.Retrieved 22-5-2026. Retrieved from https://www.typescriptlang.org/docs
 
 * Docker Documentation. (2026). *Docker Official Documentation*.Retrieved 22-5-2026. Retrieved from https://docs.docker.com
+
+* Sign in · GitLab. (2026). Retrieved 22-5-2026. Retrieved from https://gitlab.fdmci.hva.nl/studio/smart-cities/projecten/2025-2026-semester-2/city-sim-learning-group/city-smart-heaven-city-sim-learning-group/-/merge_requests/14
