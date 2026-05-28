@@ -29,11 +29,11 @@
           <div class="card-label">DEVICES</div>
           <div class="card-hint">Manage IoT nodes</div>
         </div>
-        <div class="card">
-          <div class="card-icon">📊</div>
-          <div class="card-label">TELEMETRY</div>
-          <div class="card-hint">Live sensor data</div>
-        </div>
+<!--        <div class="card">-->
+<!--          <div class="card-icon">📊</div>-->
+<!--          <div class="card-label">TELEMETRY</div>-->
+<!--          <div class="card-hint">Live sensor data</div>-->
+<!--        </div>-->
         <div class="card" @click="navigateTo('hardware-types')">
           <div class="card-icon">⚙️</div>
           <div class="card-label">HARDWARE</div>
