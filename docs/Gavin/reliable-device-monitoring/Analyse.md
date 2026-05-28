@@ -3,7 +3,7 @@
 - **Written by:** Gavin Tjin, software engineer
 - **Date:** 21-05-2026
 - **Classifications:** Public
-- **Version:** 1.0
+- **Version:** 1.1
 - **Target audience:** Backend and embedded engineers
 - **Keywords:** IoT, monitoring, telemetry, Smart City, device health, observability
 - **Client:** Gerald Stap (mayor)
@@ -12,32 +12,34 @@
 # Table of contents
 
 1. Introduction
-2. Monitoring in Smart City systems  
-   2.1 Introduction  
-   2.2 What is monitoring  
-   2.3 Why monitoring is important for Smart City devices  
-   2.4 Partial conclusion
-3. What to monitor from Smart City devices  
-   3.1 Introduction  
-   3.2 Device connectivity and availability  
-   3.3 Telemetry and event data  
-   3.4 System health metrics  
-   3.5 Partial conclusion
-4. Monitoring methods for Smart City devices  
-   4.1 Introduction  
-   4.2 Push-based monitoring  
-   4.3 Pull-based monitoring  
-   4.4 Log aggregation  
-   4.5 Alerting  
-   4.6 Partial conclusion
-5. Real-world monitoring in Smart City systems  
-   5.1 Introduction  
-   5.2 Industry monitoring approaches  
-   5.3 Applying real-world approaches to Smart Heaven  
-   5.4 Partial conclusion
+2. Monitoring in Smart City systems
+    - 2.1 Introduction
+    - 2.2 What is monitoring
+    - 2.3 Why monitoring is important for Smart City devices
+    - 2.4 Partial conclusion
+3. What to monitor from Smart City devices
+    - 3.1 Introduction
+    - 3.2 Device connectivity and availability
+    - 3.3 Telemetry and event data
+    - 3.4 System health metrics
+    - 3.5 Partial conclusion
+4. Monitoring methods for Smart City devices
+    - 4.1 Introduction
+    - 4.2 Push-based monitoring
+    - 4.3 Pull-based monitoring
+    - 4.4 Log aggregation
+    - 4.5 Alerting
+    - 4.6 Partial conclusion
+5. Real-world monitoring in Smart City systems
+    - 5.1 Introduction
+    - 5.2 Industry monitoring approaches
+    - 5.3 Applying real-world approaches to Smart Heaven
+    - 5.4 Partial conclusion
 6. Conclusion
 7. Recommendations
 8. References
+
+---
 
 # 1. Introduction
 
@@ -50,7 +52,7 @@ know whether a device is still online, whether it is sending data at the expecte
 A device can fail silently — its physical components may continue to operate while its data connection has dropped —
 without monitoring this goes completely undetected.
 
-This research is specifically aimed at backend developers and embedded engineers who are responsible for maintaining
+This research is specifically aimed at **backend and embedded engineers** who are responsible for maintaining
 reliable communication between Smart City devices and the backend. It provides insight into what monitoring means in an
 IoT context, what data should be collected, and which methods can be used.
 
@@ -60,21 +62,24 @@ This research focuses on the following main question:
 
 To answer this, the following subquestions are defined:
 
-- What is monitoring in Smart City systems?
-- Why is monitoring important for Smart City (IoT) devices?
-- What information should be monitored from Smart City devices?
-- Which methods can be used to monitor Smart City (IoT) devices?
-- How are Smart City (IoT) devices monitored in real-world systems?
+1. What is monitoring in Smart City systems?
+2. Why is monitoring important for Smart City (IoT) devices?
+3. What information should be monitored from Smart City devices?
+4. Which methods can be used to monitor Smart City (IoT) devices?
+5. How are Smart City (IoT) devices monitored in real-world systems?
 
 This research first explores what monitoring means and why it is necessary, then examines what data should be collected,
 followed by the methods available to collect and act on that data, and finally how this is applied in practice.
+
+---
 
 # 2. Monitoring in Smart City systems
 
 ## 2.1 Introduction
 
-This chapter defines what monitoring means in the context of Smart City IoT devices and explains why it is a necessary
-part of any reliable system.
+This chapter addresses subquestions 1 and 2: what monitoring means in a Smart City context, and why it is
+important for IoT devices. These questions are covered together because the purpose of monitoring is directly tied to
+understanding why it is needed.
 
 ## 2.2 What is monitoring
 
@@ -95,10 +100,9 @@ are physically installed and continuously active.
 
 ## 2.3 Why monitoring is important for Smart City devices
 
-According to Splunk (n.d.), IoT monitoring is essential because IoT devices operate in physical environments that
-are difficult to control. Devices can lose power, lose network connectivity, or malfunction without any visible
-indication. Unlike a web application that shows an error page when it fails, an embedded device may simply stop
-reporting data while appearing to operate normally.
+According to UptimeRobot (n.d.), IoT monitoring is essential because devices operate unattended in physical
+environments where failures can go unnoticed until they cause bigger issues. Monitoring helps detect offline devices,
+network problems, and abnormal behaviour early, which reduces downtime and improves reliability.
 
 Spotflow (n.d.) identifies several specific reasons why monitoring matters for IoT systems:
 
@@ -111,20 +115,18 @@ Spotflow (n.d.) identifies several specific reasons why monitoring matters for I
 - **System reliability** — in a Smart City where physical infrastructure such as traffic control depends on device
   data, unreliable devices can have real consequences for safety and operation.
 
-UptimeRobot (n.d.) adds that device availability monitoring ensures that the backend can detect when a device has gone
-offline and trigger an alert, allowing engineers to respond quickly instead of discovering the problem hours or days
-later.
-
 For Smart Heaven specifically, a railway barrier that loses connectivity could mean the system has no information about
 whether the barrier is open or closed. Without monitoring, this situation would not be noticed until someone observes
 the physical device.
 
 ## 2.4 Partial conclusion
 
+Subquestion 1 — *What is monitoring in Smart City systems?*
 Monitoring in Smart City systems is the continuous process of collecting and analysing data from IoT devices to track
 their status and behaviour. It differs from observability in that monitoring focuses on the current state, while
 observability focuses on understanding why a certain state occurred.
 
+Subquestion 2 — *Why is monitoring important for Smart City (IoT) devices?*
 Monitoring is important for Smart City devices because embedded devices can fail silently, issues are difficult to
 detect remotely without data, and the consequences of undetected failures can directly affect the reliability of
 physical infrastructure. Therefore, monitoring is a required part of any Smart City deployment.
@@ -142,15 +144,16 @@ right information is captured — too little and failures go undetected, too muc
 
 The most fundamental metric for any IoT device is whether it is connected and reachable.
 
-According to UptimeRobot (n.d.), the first thing to monitor for any connected device is its availability. This means
-tracking whether the device is actively communicating with the backend and when it was last seen.
+According to UptimeRobot (n.d.), the first thing to monitor for any connected device is its availability. Key metrics
+include device uptime, network connectivity, and when the device was last seen.
 
 In practice, this is tracked through a **last-seen timestamp** — the time at which the device last successfully
 communicated with the backend. If this timestamp exceeds a defined threshold (for example, no contact in the last 5
 minutes), the device is considered offline.
 
 A related concept is the **heartbeat**: a periodic signal that a device sends purely to indicate it is still running,
-even when there is no event to report. This allows the backend to distinguish between "no events, but alive" and
+even when there is no event to report. According to iLert (2020), heartbeats are liveness pings used to track the
+health of IoT device installations. They allow the backend to distinguish between "no events, but alive" and
 "completely offline".
 
 For Smart Heaven, each device should report a last-seen time. If no data has arrived for a configurable period, this
@@ -186,11 +189,15 @@ According to Spotflow (n.d.), useful system health metrics for IoT devices inclu
 - **Error rate** — the ratio of error-level events to total events over a time window; a rising error rate signals
   degrading hardware or software
 
+UptimeRobot (n.d.) also highlights that monitoring firmware versions and alerting on outdated software is recommended,
+because firmware drift is a common source of device failure in deployed IoT fleets.
+
 For embedded devices like the ESP32-S3 used in Smart Heaven, not all of these metrics are easily available, but uptime,
 restart detection, and WiFi signal strength can be included in telemetry payloads with relatively little effort.
 
 ## 3.5 Partial conclusion
 
+Subquestion 3 — *What information should be monitored from Smart City devices?*
 Effective monitoring of Smart City devices requires data across three categories: connectivity (is the device online
 and when was it last seen?), telemetry (what events are occurring and in what states?), and system health (how is the
 hardware performing?).
@@ -218,8 +225,9 @@ According to Spotflow (n.d.), push-based telemetry is the most common approach f
 with devices that are behind a firewall or NAT, do not have a fixed IP address, and only have outbound HTTP or MQTT
 access — which describes most embedded WiFi devices.
 
-The device sends a payload (typically JSON over HTTP or MQTT) to a backend endpoint. The backend stores the data and
-can evaluate it against alerting rules.
+The Alibaba Cloud engineering team (2022) explains that in a push-based monitoring model, monitored devices actively
+push metrics to the backend without being prompted. This means the backend receives data as soon as an event occurs,
+making push suitable for real-time event-driven systems.
 
 Push-based monitoring is well-suited for Smart Heaven because the ESP32 devices already communicate outbound to the
 backend API via HTTP POST. This pattern extends naturally to include heartbeats and health metrics in the same payloads.
@@ -234,12 +242,13 @@ In a pull-based approach, the backend periodically queries the device for its cu
 According to Splunk (n.d.), pull-based monitoring is common for services and servers where the backend has a stable
 network path to the device. A monitoring agent sends a request to the device's endpoint and checks the response.
 
-For embedded IoT devices, pull-based monitoring is generally less suitable because embedded devices typically do not
-run an HTTP server, may be behind NAT, and have limited resources for handling inbound connections. For Smart Heaven's
-ESP32 devices, this approach is not practical.
+The Alibaba Cloud engineering team (2022) notes that pull-based monitoring requires monitored devices to expose an
+accessible endpoint. This is generally not practical for embedded IoT devices, which typically do not run HTTP servers
+and may be behind NAT with no fixed IP address.
 
-Pull-based monitoring is more applicable for monitoring the backend API itself — the backend can be polled from an
-external monitoring service to verify it is responding correctly.
+For Smart Heaven's ESP32 devices, pull-based monitoring is therefore not suitable. Pull-based monitoring is more
+applicable for monitoring the backend API itself — the backend can be polled from an external monitoring service to
+verify it is responding correctly.
 
 ## 4.4 Log aggregation
 
@@ -267,11 +276,16 @@ Common alerting conditions for IoT devices include:
 - **Unexpected state** — a device remains in a fault state for longer than expected
 - **Missing heartbeat** — a device that normally reports every 30 seconds has not reported in 2 minutes
 
+Dhandala (2026) describes a practical approach where alert thresholds are layered by severity: a device that is 5
+minutes overdue triggers an informational check, 15 minutes triggers a warning, and 1 hour triggers a critical alert.
+This prevents unnecessary noise for brief connectivity gaps while still escalating genuine failures.
+
 Alerting can be implemented at different levels: within the backend API (a scheduled job checks device last-seen
 timestamps), using a dedicated monitoring service, or using platform-level alerting from the hosting provider.
 
 ## 4.6 Partial conclusion
 
+Subquestion 4 — *Which methods can be used to monitor Smart City (IoT) devices?*
 The most suitable monitoring method for Smart City devices like the ESP32-based nodes in Smart Heaven is push-based
 monitoring, because embedded devices naturally communicate outbound and cannot easily accept inbound connections. This
 should be combined with centralised log aggregation in the backend database and alerting rules that detect offline
@@ -304,6 +318,11 @@ streaming, and dashboards to monitor device fleets. Common patterns include:
 - **Fleet-level dashboards** — displaying an overview of all devices at once, colour-coding devices by status
   (online, offline, fault), and allowing drill-down into individual device history.
 
+SocketXP (n.d.), a Smart City IoT management platform, describes how fleet dashboards are used in practice: engineers
+view the status of their entire device fleet from a single dashboard and can generate alerts when errors are detected.
+The platform also highlights that in production Smart City deployments, issues such as software bugs in parking sensor
+systems can disrupt city-wide operations, which is why remote monitoring is essential for rapid detection and response.
+
 Spotflow (n.d.) highlights that in production IoT systems, the distinction between monitoring and observability
 becomes important at scale. Monitoring tells you that device `bridge-01` is offline. Observability tells you that it
 went offline 3 minutes after receiving a specific command, which combined with its last telemetry event points to a
@@ -335,6 +354,7 @@ What is currently missing to complete the monitoring picture:
 
 ## 5.4 Partial conclusion
 
+Subquestion 5 — *How are Smart City (IoT) devices monitored in real-world systems?*
 Real-world IoT monitoring in Smart City systems combines device shadows, time-series event storage, fleet dashboards,
 and active alerting. Smart Heaven already implements a device shadow and time-series telemetry storage.
 
@@ -373,6 +393,8 @@ Smart City (IoT) devices can be monitored by having each device push telemetry e
 centralised backend, storing these as time-series records, maintaining a device shadow with last-seen timestamps,
 and running alerting rules that detect when a device goes offline or reports elevated error rates.
 
+---
+
 # 7. Recommendations
 
 Based on the research findings, the following recommendations are made for implementing reliable device monitoring in
@@ -397,6 +419,8 @@ Smart Heaven:
   event, because this gives engineers a single view to identify which devices require attention without querying each
   device individually.
 
+---
+
 # 8. References
 
 - Spotflow. (n.d.). A practical guide to monitoring & observability of IoT devices. Spotflow. Retrieved May 21, 2026,
@@ -407,3 +431,15 @@ Smart Heaven:
 
 - UptimeRobot. (n.d.). IoT monitoring. UptimeRobot Knowledge Hub. Retrieved May 21, 2026,
   from https://uptimerobot.com/knowledge-hub/devops/iot-monitoring/
+
+- iLert. (2020, September 2). Monitoring IoT devices using heartbeats and MQTT gateways. iLert. Retrieved May 21, 2026,
+  from https://www.ilert.com/blog/monitoring-iot-devices-with-heartbeats
+
+- Alibaba Cloud Community. (2022, June 14). Pull or push: How to select monitoring systems? Alibaba Cloud. Retrieved May 21, 2026,
+  from https://www.alibabacloud.com/blog/pull-or-push-how-to-select-monitoring-systems_599007
+
+- SocketXP. (n.d.). Smart City IoT management. SocketXP. Retrieved May 21, 2026,
+  from https://www.socketxp.com/industries/smart-city-iot-management/
+
+- Dhandala, N. (2026, February 20). Monitoring IoT device fleets with Kubernetes. OneUptime. Retrieved May 21, 2026,
+  from https://oneuptime.com/blog/post/2026-02-20-iot-monitoring-kubernetes/view

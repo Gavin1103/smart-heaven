@@ -1,0 +1,27 @@
+- Title
+- Document info
+  - written by
+  - Date
+  - Classification
+  - Version
+  - Target audience
+  - Keywords
+  - Client
+  - Company
+- Table of content
+- Introduction
+  - target audience
+  - Main question
+  - sub questions - with numbers
+- Chapter per sub question
+  - Intro
+  - Content - at least one source
+  - Partial conclusion - has to cover the content and repeat the sub question when before answering
+- Main conclusion
+  - Answers every sub question
+  - Answers the main question
+- Recommendations
+  - Recommendations are based on the conclusion
+References:
+  - trustworthy source (source with sources)
+  - Date of retrieval
