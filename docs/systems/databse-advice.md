@@ -64,9 +64,11 @@ Which relational database management system is most suitable for the backend arc
 To answer this question, the following sub-questions were formulated:
 
 1. What backend requirements does the Smart City Tile platform have?
-2. Which relational database systems meet these requirements?
-3. How do PostgreSQL, MySQL/MariaDB, Microsoft SQL Server, and SQLite compare in terms of concurrency, scalability, and reliability?
-4. Which database solution best supports future smart city expansion?
+2. Which relational database systems are there?
+3. How do these RDMS compare in terms of concurrency, scalability, and reliability?
+4. How does the selected database solution influence reliability, security, accessibility, and sustainability within smart city infrastructure systems?(Social impact)
+
+
 
 This report evaluates several relational database systems and provides a recommendation based on technical and operational requirements.
 
