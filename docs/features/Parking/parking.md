@@ -76,7 +76,7 @@ Detect when parking spots are taken and show availability locally (LED) and late
 | JMD0 96d-1 | Shenzhen Jinmading Electronics Co., Ltd. | Display OLED 0.96" I2C White JMD0.96D-1 | 1/sign | €2,70 | €2,70 | https://nl.aliexpress.com/i/1005009146291241.html?gatewayAdapt=glo2nld |
 | DUPONT-MM-20 | SparkFun | Dupont jumper wires male-to-male 20 cm | ~ | € | €1,50 | https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html |
 | DUPONT-MF-20 | SparkFun | Dupont jumper wires male-to-female 20 cm | ~4 | €0,50 | €2,75 | https://www.sparkfun.com/jumper-wires-connected-6-m-f-20-pack.html |
-|  | | | | | | |
+|  |  |  |  |  |  |  |
 
 ---
 
