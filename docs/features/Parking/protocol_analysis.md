@@ -102,4 +102,6 @@ TODO change question a bit.
 ## Chapter 2: How compatible are the components we are using with different protocols?
 
 ### Introduction
-The city already has components in use and wants to reuse them if possible. If the components are not natively supported by the protocol they want to research the possibility of modifying the component to allow for the usage of the protocol. The components which were checked for compatability is the following: HC-sro4, jmd0 96d 1, ky-016 and 
+The city already has components in use and wants to reuse them if possible. If the components are not natively supported by the protocol they want to research the possibility of modifying the component to allow for the usage of the protocol. The components which were checked for compatability is the following: HC-sro4, jmd0 96d 1 and the ky-016.
+
+### HC-SR04
