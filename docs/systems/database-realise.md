@@ -58,7 +58,7 @@ This chapter explains how Prisma ORM is implemented within the Smart City backen
 
 Prisma ORM functions as an layer between the backend application and the PostgreSQL database. Instead of writing SQL queries manually, Prisma allows developers to define database models using the Prisma schema language. These models are automatically translated into PostgreSQL tables through migration files (Prisma, 2026).
 
-This approach improves maintainability because the database structure is centrally managed inside a single schema file.
+This approach improves maintainability because the database structure is centrally managed inside a single schema file.  (Prisma, 2026)
 
 Example of our Prisma model:
 
@@ -156,7 +156,7 @@ Using Prisma ORM within the Smart City backend provides several technical advant
 | Maintainability   | Centralized schema management                |
 | Integration       | Works efficiently with NestJS and TypeScript |
 
-These advantages improve development speed and reduce backend complexity during implementation.
+These advantages improve development speed and reduce backend complexity during implementation.  (Prisma, 2026)
 
 ---
 
