@@ -340,19 +340,18 @@ Based on the conclusions and identified design trade-offs within this research, 
 
 
 
-Shift Registers - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/shift-registers/all
+Shift Registers - SparkFun Learn. (n.d.). Retrieved May 26, 2026, from https://learn.sparkfun.com/tutorials/shift-registers/all
 
-Makwana, S. (2026, 7 maart). Why the ESP32-S3 is the best $8 you’ll ever spend on your smart home. XDA. https://www.xda-developers.com/why-the-esp32-s3-is-the-best-8-youll-ever-spend-on-your-smart-home/
+Makwana, S. (2026, March 7). Why the ESP32-S3 is the best $8 you’ll ever spend on your smart home. XDA. https://www.xda-developers.com/why-the-esp32-s3-is-the-best-8-youll-ever-spend-on-your-smart-home/
 
+ESP32-S3. (2024, October 15). Espressif Systems. Retrieved May 26, 2026, from https://www.espressif.com/en/products/socs/esp32-s3
 
-ESP32-S3. (2024, 15 oktober). Espressif Systems. Geraadpleegd op 26 mei 2026, van https://www.espressif.com/en/products/socs/esp32-s3
+Bot verification. (2024, March 1). Retrieved May 26, 2026, from https://www.acebott.com/nl/stem-blogs/esp32-vs-arduino-what-is-different/
 
-Bot verification. (2024, 1 maart). Geraadpleegd op 26 mei 2026, van https://www.acebott.com/nl/stem-blogs/esp32-vs-arduino-what-is-different/
+De Bakker, B. (2026, January 6). How to use an HC-SR04 Ultrasonic Distance Sensor with Arduino. Makerguides.com. Retrieved May 26, 2026, from https://www.makerguides.com/hc-sr04-arduino-tutorial/
 
-De Bakker, B. (2026, 6 januari). How to use an HC-SR04 Ultrasonic Distance Sensor with Arduino. Makerguides.com. Geraadpleegd op 26 mei 2026, van https://www.makerguides.com/hc-sr04-arduino-tutorial/
+Prabhu, S. (2026, January 20). In-Depth: How 74HC595 Shift Register Works & Interface with Arduino. Last Minute Engineers. Retrieved May 26, 2026, from https://lastminuteengineers.com/74hc595-shift-register-arduino-tutorial/
 
-Prabhu, S. (2026, 20 januari). In-Depth: How 74HC595 Shift Register Works & Interface with Arduino. Last Minute Engineers. Geraadpleegd op 26 mei 2026, van https://lastminuteengineers.com/74hc595-shift-register-arduino-tutorial/
+Transistors - SparkFun Learn. (n.d.). Retrieved May 26, 2026, from https://learn.sparkfun.com/tutorials/transistors/all
 
-Transistors - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/transistors/all
-
-Light-Emitting Diodes (LEDs) - SparkFun Learn. (z.d.). Geraadpleegd op 27 mei 2026, van https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all
+Light-Emitting Diodes (LEDs) - SparkFun Learn. (n.d.). Retrieved May 27, 2026, from https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all
