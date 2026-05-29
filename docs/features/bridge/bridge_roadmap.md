@@ -14,7 +14,7 @@ The bridge runs as a standalone autonomous node at 100 Hz via a FreeRTOS task.
 
 Phase 3 (telemetry) is now implemented. Every FSM state transition is enqueued into a FreeRTOS queue
 and HTTP-POSTed to the backend by a dedicated background task. The full payload schema and event-code
-catalogue are documented in [`telemetry_spec.md`](./telemetry_spec.md).
+catalogue are documented in [Bridge telemetry](../../telemetry/bridge-telemetry.md).
 
 See [`bridge_firmware.md`](./bridge_firmware.md) for the current implementation details.
 
@@ -82,13 +82,13 @@ See [`bridge_firmware.md`](./bridge_firmware.md) for the current implementation 
 
 - [x] Add Wi-Fi connection management to `main.cpp` — blocking connect with 10 s timeout; bridge continues offline if WiFi unavailable
 - [x] Implement an HTTP POST client for log events — `HTTPClient` with 5 s timeout, fires on each dequeued payload
-- [x] Define the log payload schema (JSON) — documented in [`telemetry_spec.md`](./telemetry_spec.md); fields: `device_id`, `uptime_ms`, `event`, `event_code`, `from_state`, `to_state`, `fault_reason`, `sensors{}`
+- [x] Define the log payload schema (JSON) — documented in [Bridge telemetry](../../telemetry/bridge-telemetry.md); generic envelope (`deviceCode`, `eventType`, `state`, `level`, `message`, `data{}`) per the backend [Advice](../../Gavin/raspberry-PI-deployment/Advise.md)
 - [x] Create `TelemetryManager` class — non-blocking `enqueue()` called from `BridgeController::transitionTo()`; 10 specific `EventCode` values (see spec)
 - [x] Queue log events in a FreeRTOS queue (depth 16) — separate priority-2 task drains and POSTs; bridge task is never blocked
 - [x] Expose `device_id` as compile-time config (`TELEMETRY_DEVICE_ID` in `telemetry_config.h`; overridable via `build_flags`)
 - [ ] Handle offline reconnect flush — currently events are dropped when WiFi is down; a persistent ring buffer with flush-on-reconnect is not yet implemented
 - [ ] Add NTP time sync on boot — timestamps are `uptime_ms` (millis since boot), not wall-clock; NTP sync would enable absolute timestamps
-- [ ] Backend: implement `POST /api/v1/telemetry` receiver — schema defined in [`telemetry_spec.md`](./telemetry_spec.md); coordinate with API team
+- [ ] Backend: implement `POST /api/v1/telemetry` receiver — schema defined in [Bridge telemetry](../../telemetry/bridge-telemetry.md); coordinate with API team
 
 **Implementation notes:**
 - Endpoint, credentials, and device ID are set in `include/telemetry_config.h` — override at build time with `build_flags` to avoid committing real credentials

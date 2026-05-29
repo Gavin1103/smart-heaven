@@ -1,75 +1,98 @@
-# Presentation Framework: The Case for Rust in Embedded & Robotics
+# Why Rust for Your Next Project?
 
-## Section 1: The "Why are we here?" (The Problem)
-**Goal:** Establish that while C++ is the legend, it’s becoming a liability in modern, complex robotics.
+**Engineering Future-Proof Robots — A shift from the C++ standard to safety and efficiency.**
 
-### Slide 1: The Status Quo vs. The Complexity Wall
-* **The Hook:** We are building robots that are more autonomous, more connected, and more concurrent than ever.
-* **The Conflict:** C++ was designed for a different era. Today, 70% of our time is spent debugging memory, not building features.
-* **Key Fact:** Industry giants like Microsoft and Google report that **70% of all high-severity security vulnerabilities** are memory safety issues (buffer overflows, use-after-free) [1].
+Presenter: Rocco Reus — Embedded & Robotics Engineering
 
-### Slide 2: The "Human Discipline" Trap
-* **Concept:** C++ safety depends on the "perfect programmer." In a team of students or engineers, someone *will* forget a pointer check.
-* **The Robotics Risk:** In embedded, a memory bug isn't just a "Blue Screen"—it’s a drone falling out of the sky or a robotic arm crashing into hardware.
+> Slides: [`assets/switching-to-rust-presentation.pptx`](assets/switching-to-rust-presentation.pptx)
+
+This document holds the speaker notes and talking points for the 12-slide deck.
 
 ---
 
-## Section 2: Rust’s "Secret Sauce" (The Technical Edge)
-**Goal:** Explain *how* Rust solves these problems without losing the performance of C++.
+## Slide 1: Title — Why Rust for Your Next Project?
 
-### Slide 3: The Borrow Checker (Memory Safety without GC)
-* **Fact:** Unlike Java or Python, Rust has **No Garbage Collector**.
-* **The Pitch:** It uses an "Ownership" system. The compiler checks memory at *compile time*. If your code compiles, it is mathematically guaranteed to be memory-safe.
-* **Analogy:** C++ is like flying a plane where you have to manually check every bolt mid-flight. Rust is like a pre-flight inspection that won't let the engine start if a bolt is loose.
+* **Hook:** "Engineering Future-Proof Robots."
+* Frame the talk: this is about shifting away from the C++ default toward safety and efficiency.
+* Audience: fellow Embedded & Robotics students.
 
-### Slide 4: Fearless Concurrency
-* **Fact:** Robotics involves many things happening at once (Sensors, PID loops, Motors).
-* **The Pitch:** Rust prevents "Data Races" at compile-time. You cannot have two threads fighting over the same motor controller variable. In C++, this is a nightmare to debug; in Rust, it’s a compiler error.
+## Slide 2: The Dilemma
 
-### Slide 5: Zero-Cost Abstractions & Performance
-* **Hard Fact:** Benchmarks show Rust is typically within **5-10% of C++ performance** in microbenchmarks, but often **beats C++ in real-world scenarios** because the compiler can optimize safer code more aggressively [2].
-* **Power Efficiency:** Frameworks like **Embassy** allow for "Async" code that puts the CPU to sleep automatically when waiting for sensors, significantly increasing battery life [3].
+* Hardware is evolving fast — drones, IoT nodes, autonomous robots.
+* Yet we still rely on languages that allow 30-year-old mistakes. We build the future with fragile tools.
+* Three recurring pain points:
+  * **Segfaults** — memory errors that halt critical hardware mid-mission.
+  * **Data Races** — concurrency bugs in complex multi-sensor stacks.
+  * **Fragmented Toolchains** — fighting CMake and manual dependency management in C++.
+
+## Slide 3: Safety Matters
+
+* **Key stat:** Microsoft and Google report that ~**70% of security vulnerabilities** are memory safety issues [1].
+* In robotics, a memory leak isn't just a crash — it's a physical hazard (a drone falling, an arm crashing into hardware).
+
+## Slide 4: Rust's Safety Pillars
+
+* **Ownership** — every value has a clear owner. No double-frees, no leaks.
+* **Borrowing** — the compiler ensures references stay valid. No dangling pointers.
+* **Fearless Concurrency** — data races are caught at compile-time, not in the field.
+* Takeaway line: *"The compiler is your friend."*
+
+## Slide 5: Modern Tooling — Cargo
+
+* Side-by-side of the C++ workflow vs. the Rust (Cargo) workflow:
+  * Write complex `CMakeLists.txt` → `cargo new robot_project`
+  * Manually download header files → `cargo add driver_crate`
+  * Fight the linker for hours → automatic dependency resolution
+  * Manual version management → reproducible builds with `Cargo.lock`
+
+## Slide 6: Embassy — Async on Metal
+
+* Write concurrent, non-blocking code without the overhead of a traditional RTOS — **no "RTOS Tax."**
+* Tasks are declared with `#[embassy_executor::task]` as plain `async fn`s.
+* Benefits:
+  * Zero-allocation state machines.
+  * All tasks run on a single stack.
+  * Automatic CPU sleep when idle (battery savings).
+
+## Slide 7: Case Study — ESP32-S3
+
+* **Semester Project 2024** — Xtensa dual-core implementation.
+* Handled async sensor reads and Wi-Fi control using `embassy-esp32`.
+* Quote: *"Once it compiled... it just worked. Flawless on the first try."*
+
+## Slide 8: The Honest Truth
+
+* **The Initial Pain:** setup for the ESP32-S3 is rough — Xtensa toolchains and custom configuration hurdles require grit.
+* **The Solution:** the industry shift to **RISC-V** means native support is arriving. The pain is temporary.
+
+## Slide 9: Performance — No Compromise
+
+* Comparison framing: C++ vs. Rust vs. Python.
+* **Zero-Cost Abstractions** — you only pay for what you use; high-level code compiles to tiny assembly.
+* **No Garbage Collector** — no hidden pauses, deterministic timing for control loops.
+
+## Slide 10: Concurrency — Mutex Management
+
+* **C++ (risk of data race):** a shared `int` with nothing stopping you from forgetting the lock.
+* **Rust (data encapsulation):** the data is inaccessible without acquiring the lock — the data and the lock are one (`Mutex<T>`).
+
+## Slide 11: Conclusion — Try Rust for Your Next Project!
+
+Tailored pitch per study track:
+
+* **TI Students** — zero-overhead and hardware safety for bare-metal.
+* **SE Students** — modern tooling and high-level async syntax.
+* **Cyber Students** — eliminate memory vulnerabilities by default.
+
+## Slide 12: Any Questions? — Feedback
+
+* Open floor: ask about Embassy, the Borrow Checker, or the ESP32 setup.
+* **Feedback QR code:** the slide includes a QR code linking to a Google Form. Ask the audience to scan it and submit feedback on the presentation before they leave.
 
 ---
 
-## Section 3: The Developer Experience (The "Quality of Life")
-**Goal:** Show your classmates that their lives will be easier.
+## References & Data Points
 
-### Slide 6: Cargo vs. The "CMake Pain"
-* **The Pain:** Everyone in class has spent 3 hours trying to get a C++ library to link in CMake.
-* **The Solution:** **Cargo**. One command (`cargo build`) handles your dependencies, compilation, and testing.
-* **Fact:** Rust’s adoption has grown by **nearly 70% since 2021**, with over 2.2 million developers, largely due to this superior tooling [2].
-
-### Slide 7: Typestate & Hardware Safety
-* **The Concept:** Using Rust’s type system to represent hardware states.
-* **Example:** You can write code where it is *physically impossible* to send data to a pin unless that pin has been configured as an Output. The code won't compile otherwise.
-
----
-
-## Section 4: The Robotics Ecosystem
-**Goal:** Prove that Rust is ready for professional robotics.
-
-### Slide 8: RTIC & Embassy (The Modern RTOS)
-* **RTIC (Real-Time Interrupt-driven Concurrency):** Best for hard real-time tasks.
-* **Embassy:** Modern "Async/Await" for embedded. It eliminates the "RTOS Tax" (no manual stack size configuration) and turns tasks into state machines at compile-time [3].
-
-### Slide 9: ROS2 & The Future
-* **Integration:** Mention `ros2rust` and `roslibrust`.
-* **The Shift:** Android reduced memory safety vulnerabilities from **76% to 24%** over 6 years by shifting to memory-safe languages like Rust [1]. Robotics is the next logical frontier.
-
----
-
-## Section 5: The "Start Today" Plan
-**Goal:** Give them an actionable takeaway.
-
-### Slide 10: How to Transition
-1.  **Don't Delete, Integrate:** Use FFI (Foreign Function Interface) to keep your old C++ drivers while writing your high-level logic in Rust.
-2.  **Pick a Project:** Try your next ESP32 or STM32 project using the **Embassy framework**.
-3.  **The Challenge:** "If you start your next project in C++, you are choosing to spend 30% of your time on bugs that shouldn't exist."
-
----
-
-## References & Data Points for your Notes:
-1. **Google/Microsoft Stat:** 70% of CVEs are memory safety issues. Android's switch to Rust saw a 50%+ drop in these vulnerabilities.
-2. **Performance:** The "Computer Languages Benchmark Game" shows Rust is 95-100% the speed of C++ while being memory safe.
-3. **Embassy Benefits:** Eliminates "stack overflow" crashes by calculating memory needs at compile-time.
+1. **Google/Microsoft stat:** ~70% of CVEs are memory safety issues. Android's switch to memory-safe languages saw memory safety vulnerabilities drop from 76% to 24% over six years.
+2. **Performance:** Rust runs at roughly 95–100% the speed of C++ while being memory safe; adoption has grown rapidly since 2021.
+3. **Embassy:** eliminates the "RTOS Tax" by turning async tasks into zero-allocation state machines, with automatic CPU sleep when idle.
