@@ -28,8 +28,8 @@ void traffic1();
 void traffic2();
 void traffic3();
 void playMelody();
-void padTone();
-void pad();
+void pedestrianCrossingTone();
+void pedestrianLight();
 void wachtMillis(unsigned long tijd);
 bool detectVehicle;
 byte led = 0;
@@ -52,18 +52,17 @@ void setup() {
 }
 
 void loop() {
-  // Example: Display a pattern on the 8 LEDs connected to the shift register
-  //  measure(1);
+
    traffic1();
-  //  measure(2);
+
    traffic2();
-   pad();
-   //measure (3);
+   pedestrianLight();
+   
     traffic3();
 
 }
 
-void pad() {
+void pedestrianLight() {
 
   led = (1 << 0) | (1 << 3) | (1 << 6);   // alle LEDs aan
   
@@ -72,7 +71,7 @@ void pad() {
   shiftOut(dataPin, clockPin, MSBFIRST, led);
   digitalWrite(latchPin, HIGH);
   
-  padTone();
+  pedestrianCrossingTone();
   led =   (1 << 3) | (1 << 6)|(1 << 7);   // alle LEDs aan
   
 
@@ -160,7 +159,7 @@ void traffic3(){
   }
 }
 
-void padTone(){
+void pedestrianCrossingTone(){
   unsigned long start = millis();
   while (millis() - start < padDuration)
   {

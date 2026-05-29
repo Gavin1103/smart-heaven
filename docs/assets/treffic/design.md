@@ -1,48 +1,92 @@
+# smart traffic light system
+
 | Information | Details |
 |---|---|
-| Author | Hugo Janse |
-| Date | 19/05/2026 |
-| Version | 1.0 |
-| Classification | Internal |
-| Client | The Mayor of the City |
+| Made by | juniar developer enbaded and robitcs engeneer |
+| Date | 07-05-2026 |
+| Version | 0.1 |
+| Classification | Public |
+| Client | Mayor of the City |
 | Company | Smart Heaven |
 
 # Table of Contents
 
-- [1. Introduction](#1-introduction)
-- [2. Video](#2-video)
-- [3. Content of the Video](#3-content-of-the-video)
-- [4. Purpose of the Video](#4-purpose-of-the-video)
-- [5. Conclusion](#5-conclusion)
-- [6. Recommendation](#6-recommendation)
+1.[ Introduction](#1-introduction)
+2.[ Video Demonstration](#2-video-demonstration)
+    2.1 [Content of the Video](#21-content-of-the-video)
+    2.2 [Purpose of the Video](#22-purpose-of-the-video)
+    2.3[ Sub-conclusion](#23-sub-conclusion)
+3.[ Code Validation](#3-code-validation)
+    3.1[ Linter Results](#31-linter-results)
+    3.2[ Purpose of Code Validation](#32-purpose-of-code-validation)
+    3.3[ Sub-conclusion](#33-sub-conclusion)
+4.[ Unit Testing](#4-unit-testing)
+    4.1[ Test Results](#41-test-results)
+    4.2 [ Purpose of Unit Testing](#42-purpose-of-unit-testing)
+4.3  [Sub-conclusion](#43-sub-conclusion)
+5. [ Conclusion](#5-conclusion)
+6. [ Recommendation](#6-recommendation)
 
 ---
 # 1. Introduction
 
-On this page, you can find a video demonstrating a smart traffic light simulation. The system uses ultrasonic sensors to detect cars and respond to real-time traffic situations.
+I am a Junior Developer Embedded and Robotics Engineer at Smart Heaven. As part of the development of intelligent traffic solutions for modern cities, a Smart Traffic Light System was designed and realised to improve traffic flow and pedestrian safety.
 
-The traffic light system is designed for a shopping street, where pedestrians are considered the main users. Therefore, the pedestrian lights remain green by default to improve walkability and safety. However, when a car is detected by the sensors, the system automatically changes the traffic lights, giving cars a green light while pedestrians receive a red light. Once the cars have passed, the system switches back and prioritizes pedestrians again.
+This report demonstrates the realisation of the Smart Traffic Light System. The purpose of this phase is to prove that the designed system has been successfully implemented and tested.
 
-This approach creates a safer and more balanced traffic flow while still allowing vehicles to pass efficiently when needed.
+This document is intended for embedded engineers, junior developers, and Smart City researchers interested in the design and implementation of intelligent traffic systems. It provides evidence that the proposed solution has been realised and operates according to the design requirements.
 
-This document contains the following:
-- A video demonstration
-- An explanation of the video
-- The purpose of the video
----
 
-## 2. Video
+## 1.1 Problem Analysis
+Designing a smart traffic light system is only one part of the development process. Before such a system can be considered reliable, it must be demonstrated that the realised hardware and software operate according to the design requirements.
 
-The video is intended for the mayor of the city and for anyone interested in the functionality and behavior of the smart traffic light system.
+A smart traffic light system consists of multiple components, including sensors, a microcontroller, traffic light outputs, and software that controls the behaviour of the intersection. If one of these components does not function correctly, the system may make incorrect decisions, resulting in inefficient traffic flow or unsafe situations.
 
+Because the system is intended for use in a Smart City environment, it is important to verify that the prototype behaves as expected. This includes validating that vehicles are correctly detected, that traffic lights switch according to the programmed logic, and that the software is reliable and maintainable.
+
+## 1.2 Main- and Sub-Questions
+To verify that the Smart Traffic Light System has been successfully realised and operates according to the design requirements, the following main question is defined:
+The main question of this report is:
+
+**How can it be demonstrated that the Smart Traffic Light System has been successfully realised and operates correctly?**
+
+To answer this question, the following sub-questions are used:
+
+1. Does the implemented system function correctly in practice?
+2. Does the source code meet quality standards?
+3. Do the individual software components function as intended?
+
+
+
+
+# 2. System Validation in Practice
+
+To determine whether the implemented Smart Traffic Light System functions correctly in practice, a video demonstration was created. The video provides visual evidence that the realised system operates according to the design requirements and demonstrates how the different hardware and software components work together.
+A video demonstration was created to provide visual evidence that the Smart Traffic Light System has been successfully realised and functions according to the design requirements. While technical documentation, code validation, and unit tests provide proof of correctness, a practical demonstration allows stakeholders to observe the system operating in a realistic environment.
+
+The video focuses on the interaction between the ultrasonic sensors and the traffic light controller. It demonstrates how the system detects vehicles, processes sensor input, and adjusts the traffic lights based on current traffic conditions. By showing the prototype in operation, the video provides a clear understanding of the behaviour, functionality, and reliability of the system.
+
+## 2.1 Content of the Video
+
+The video demonstrates the operation of the Smart Traffic Light System. To simulate vehicles, a hand is placed in front of the ultrasonic sensors. When a vehicle is detected, the system automatically changes the traffic lights according to the programmed traffic rules.
+
+The demonstration covers all directions of the T-crossing and shows how the traffic lights react to different traffic situations while maintaining pedestrian priority whenever possible.
+
+## 2.2 Purpose of the Video
+
+The purpose of the video is to demonstrate that the prototype functions correctly in a realistic scenario. It provides visual proof that the system can detect vehicles and dynamically adjust traffic lights based on real-time sensor input.
+
+## 2.3 Demonstration Video
+
+The complete demonstration video can be viewed using the link below.
 👉 [Watch the video](./trafficlight_demo.mp4)
+## 2.4 Sub-conclusion
+
+The video demonstrates that the Smart Traffic Light System successfully detects vehicles and responds according to the programmed traffic logic.
+
 
 ---
-## 3. Content of the Video
-
-In this video, I demonstrate how the smart traffic light system operates. To simulate cars waiting at the traffic lights, I place my hand in front of the ultrasonic sensors. This allows the system to detect a “vehicle” and respond accordingly.
-
-The demonstration is performed on the different sides of the T-crossing to show how the system reacts to traffic coming from multiple directions. The video highlights how the traffic lights automatically adapt to real-time traffic situations while still prioritizing pedestrians whenever possible.
+## 3. quality standards
 
 ---
 
