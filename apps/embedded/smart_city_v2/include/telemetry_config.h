@@ -13,8 +13,15 @@
 #endif
 
 // ── Device Identity ───────────────────────────────────────────────────────────
+// Default deviceCode for the shared TelemetryManager (used by payloads that
+// don't set their own). Per-device nodes can override per-payload — see the
+// railway node, which reports as TELEMETRY_RAIL_DEVICE_ID.
 #ifndef TELEMETRY_DEVICE_ID
 #define TELEMETRY_DEVICE_ID      "bridge-01"
+#endif
+
+#ifndef TELEMETRY_RAIL_DEVICE_ID
+#define TELEMETRY_RAIL_DEVICE_ID "railway-01"
 #endif
 
 // ── Backend Endpoint ─────────────────────────────────────────────────────────

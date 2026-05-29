@@ -14,6 +14,9 @@
 #define ADDR_PARKING_MIN   0x30
 #define ADDR_PARKING_MAX   0x3F
 
+#define ADDR_RAIL_MIN      0x40
+#define ADDR_RAIL_MAX      0x4F
+
 // ── Bridge Node PCB — IC I2C addresses ────────────────────────────────────
 // Each Bridge Node PCB carries an MCP23017 (I/O expander) and a PCA9685PW
 // (PWM driver). Their hardware address pins are set by solder jumpers on the PCB.
@@ -66,3 +69,28 @@
 // later at 50 Hz) to avoid simultaneous echo interference.
 #define PCA_SONAR_EAST_OFFSET  0u
 #define PCA_SONAR_WEST_OFFSET  2048u
+
+// ── Railway Crossing — direct ESP32-S3 GPIO assignments ───────────────────
+// Unlike the Bridge Node (I2C expander PCB), the railway crossing is wired
+// straight to the ESP32-S3 GPIO header. Pins avoid the I2C bus (8/9) and the
+// S3 strapping pins (0, 3, 45, 46). Hardware: 2 barrier servos, 2 HC-SR04
+// sonars (one per track approach), 4 LEDs (red+green on each road side).
+//
+// Barrier servos (PWM-capable GPIO)
+#define RAIL_SERVO_LEFT_PIN    4   // left barrier arm servo
+#define RAIL_SERVO_RIGHT_PIN   5   // right barrier arm servo
+
+// HC-SR04 sonar A (approach side A) and B (approach side B)
+#define RAIL_SONAR_A_TRIG_PIN  6
+#define RAIL_SONAR_A_ECHO_PIN  7
+#define RAIL_SONAR_B_TRIG_PIN  15
+#define RAIL_SONAR_B_ECHO_PIN  16
+
+// Crossing LEDs — one red + one green facing each road side
+#define RAIL_LED_RED_LEFT_PIN    17
+#define RAIL_LED_GREEN_LEFT_PIN  18
+#define RAIL_LED_RED_RIGHT_PIN   10
+#define RAIL_LED_GREEN_RIGHT_PIN 11
+
+// Train is "detected" when an approach sonar reads closer than this (mm).
+#define RAIL_TRAIN_DETECT_MM   150u

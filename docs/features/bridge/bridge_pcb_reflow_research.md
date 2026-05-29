@@ -1,0 +1,250 @@
+# Research: Reflow Oven Thermal Profile for the Bridge PCB
+
+**Author:** Rocco Reus – Embedded & Robotics Engineer  
+**Date:** May 27, 2026  
+**Version:** 1.0 <br>
+**Classification:** Internal <br>
+**Company**: Smart Heaven B.V.
+
+---
+
+## Table of Contents
+
+<!-- TOC -->
+* [Research: Reflow Oven Thermal Profile for the Bridge PCB](#research-reflow-oven-thermal-profile-for-the-bridge-pcb)
+  * [Table of Contents](#table-of-contents)
+  * [1. Introduction](#1-introduction)
+  * [2. Problem Statement](#2-problem-statement)
+  * [3. Research Questions](#3-research-questions)
+  * [4. Method](#4-method)
+  * [5. Where Reflow Data Lives (and Where It Hides)](#5-where-reflow-data-lives-and-where-it-hides)
+    * [5.1 The governing standards](#51-the-governing-standards)
+    * [5.2 Common points of confusion](#52-common-points-of-confusion)
+  * [6. Component-by-Component Audit](#6-component-by-component-audit)
+    * [6.1 Table 1: BOM Reflow Classification](#61-table-1-bom-reflow-classification)
+    * [6.2 Findings](#62-findings)
+  * [7. The Selected Reflow Profile](#7-the-selected-reflow-profile)
+    * [7.1 Table 2: Lead-Free (SAC305) Profile Zones](#71-table-2-lead-free-sac305-profile-zones)
+    * [7.2 The binding constraint: ceramic capacitors](#72-the-binding-constraint-ceramic-capacitors)
+  * [8. Solder Paste Selection](#8-solder-paste-selection)
+  * [9. Assembly Workflow](#9-assembly-workflow)
+  * [10. Synthesis](#10-synthesis)
+  * [11. References](#11-references)
+<!-- TOC -->
+
+---
+
+## 1. Introduction
+
+The bridge controller is being migrated from a breadboard prototype to a custom PCB that integrates the I2C node
+electronics — an MCP23017 GPIO expander, a PCA9685 PWM driver, an SN74HC595 shift register, BSS138 level-shifters, an
+AP63200 buck regulator, and the associated passive components. Assembly will use a **reflow oven** rather than hand
+soldering for the surface-mount devices (SMD).
+
+A reflow oven applies a single, time-controlled temperature curve to the whole board at once. Before committing to a
+build, the assembler must confirm that one curve can safely solder *every* part — or determine which parts need a
+different treatment. This research establishes where reflow specifications are documented, audits all 16 components on
+the bill of materials (BOM), and derives a single profile that satisfies the entire board.
+
+---
+
+## 2. Problem Statement
+
+The initial concern was whether the BOM contains components with **conflicting thermal profiles**, which would force
+multiple oven passes. Multiple reflow cycles are undesirable: each pass adds thermal stress, promotes intermetallic
+layer growth on the copper pads, and increases the risk of damaging or de-soldering already-placed parts.
+
+The difficulty is that reflow data is **not presented uniformly** across manufacturers. Some datasheets print a full
+profile graph, others reference an external packaging specification, and others omit soldering data entirely and defer
+to an industry standard. Distinguishing a true thermal limit from an *operating* temperature rating, and a reflow
+*profile* from a reflow *footprint*, is a common source of error for first-time PCB builders.
+
+---
+
+## 3. Research Questions
+
+**Main Research Question**  
+Can the entire bridge PCB BOM be soldered in a single reflow oven pass, and what profile should that pass use?
+
+**Sub-questions**
+
+1. Where is reflow/soldering data documented for each component, and which standards govern it?
+2. Which BOM items are reflow-compatible SMD, and which must be excluded from the oven?
+3. What single thermal profile (and matching solder paste) satisfies every reflow-compatible part?
+
+---
+
+## 4. Method
+
+Each of the 16 BOM line items was traced to its manufacturer datasheet. Datasheets were searched for the keywords
+*"reflow"*, *"soldering"*, *"profile"*, *"IPC/JEDEC"*, and *"J-STD-020"*. For each part the following were recorded: the
+package type, whether an explicit profile is printed or a standard is referenced, the maximum peak body temperature, and
+whether the part is surface-mount (oven) or through-hole (hand-soldered). Findings were cross-checked against the two
+governing industry standards (§5.1).
+
+---
+
+## 5. Where Reflow Data Lives (and Where It Hides)
+
+Manufacturers document reflow limits in one of three ways:
+
+1. **Explicit profile/graph in the part datasheet** — e.g. NXP (PCA9685, §15), Bourns (SRN6045TA, p.2), Littelfuse
+   (1206L200SL, p.5), Kyocera-AVX (AutoMLCC soldering profile).
+2. **A reference to a master Packaging Specification** — e.g. Microchip's MCP23017 points to the company-wide packaging
+   document rather than repeating the curve in every datasheet.
+3. **Only an Absolute-Maximum line, deferring to a standard** — e.g. Texas Instruments (SN74HC595) and Diodes Inc.
+   (AP63200) list `Lead Temperature (soldering, 10 s): +260 °C` and rely on IPC/JEDEC J-STD-020.
+
+### 5.1 The governing standards
+
+Two standards cover the entire BOM, and they harmonise:
+
+- **IPC/JEDEC J-STD-020** — the global semiconductor/component lead-free reflow standard. Defines the Moisture
+  Sensitivity Level (MSL) classification and the peak body temperature (≈245–260 °C depending on package volume).
+- **IEC 61760-1** — the international (European-origin) standard for SMD mounting and solderability, cited by Vishay for
+  its CRCW/RCA resistors.
+
+Both define functionally identical lead-free reflow boundaries with a peak ceiling of **260 °C**, so a profile that
+satisfies one satisfies the other.
+
+### 5.2 Common points of confusion
+
+- **Operating temperature ≠ soldering temperature.** A line such as `−40 °C to +125 °C` is the *operating ambient*
+  range (chip powered, in the field). It does not constrain reflow. The relevant figures are *Storage Temperature*
+  (e.g. `−65 °C to +150 °C`) and *Lead/Peak Body Temperature (soldering)* (`+260 °C`). During reflow the part is
+  unpowered and above 200 °C only for ~60–90 s, which silicon tolerates easily.
+- **Reflow profile ≠ reflow footprint.** The "Reflow soldering footprint" in the Nexperia BSS138 datasheet is the
+  *copper-pad geometry* used in PCB layout — not an oven curve. Modern EDA tools (KiCad, EasyEDA, Altium) supply the
+  standard SOT-23 footprint automatically.
+
+---
+
+## 6. Component-by-Component Audit
+
+### 6.1 Table 1: BOM Reflow Classification
+
+| # | Part number            | Function / package                     | Reflow source                         | Max peak | Process       |
+|---|------------------------|----------------------------------------|---------------------------------------|----------|---------------|
+| 1 | MCP23017-E/SO          | I2C GPIO expander (SOIC-28)            | Microchip packaging spec → J-STD-020  | 260 °C   | Oven          |
+| 2 | PCA9685PW118           | 16-ch PWM driver (TSSOP-28)           | Explicit graph, datasheet §15         | 250/260 °C| Oven         |
+| 3 | SN74HC595DR            | 8-bit shift register (SOIC)           | Abs-max lead temp → J-STD-020         | 260 °C   | Oven          |
+| 4 | AP63200WU-7            | Buck regulator (TSOT-26)              | Abs-max lead temp → J-STD-020         | 260 °C   | Oven          |
+| 5 | BSS138BK215            | MOSFET / level-shifter (SOT-23)       | J-STD-020 (footprint ≠ profile)       | 260 °C   | Oven          |
+| 6 | S3A-E3-9AT             | Power rectifier diode (DO-214AB/SMC)  | MSL-1, J-STD-020                       | 260 °C   | Oven          |
+| 7 | 1206L200SLYR           | Resettable PTC fuse (1206)            | Explicit table, datasheet p.5         | 260 °C   | Oven          |
+| 8 | SRN6045TA-100M         | 10 µH power inductor                  | Explicit graph, datasheet p.2         | 245/260 °C| Oven         |
+| 9 | RCA120610K0FKEAHP      | 10 kΩ resistor (1206, automotive)     | IEC 61760-1                            | 260 °C   | Oven          |
+| 10| CRCW12067K68FKEA       | 7.68 kΩ resistor (1206)               | IEC 61760-1                            | 260 °C   | Oven          |
+| 11| CRCW120640K2FKEA       | 40.2 kΩ resistor (1206)               | IEC 61760-1                            | 260 °C   | Oven          |
+| 12| 12065C104J4Z2A         | 0.1 µF MLCC (1206, X7R)               | Kyocera-AVX AutoMLCC profile          | 260 °C   | Oven (slow ramp)|
+| 13| 1206YC226MAT2A         | 22 µF MLCC (1206, X7R)                | Kyocera-AVX AutoMLCC profile          | 260 °C   | Oven (slow ramp)|
+| 14| GXT31CR6YA106KE01L     | 10 µF MLCC (1206, AEC-Q200 GXT)       | Standard MLCC (PDF hidden in SimSurfing)| 260 °C | Oven (slow ramp)|
+| 15| EEU-FS1V102LB          | 1000 µF radial electrolytic (**THT**) | Liquid electrolyte — not reflowable   | —        | **Hand-solder** |
+| 16| 2-pin screw terminal   | 5.08 mm connector block (**THT**)     | Plastic housing warps in oven         | —        | **Hand-solder** |
+
+### 6.2 Findings
+
+Of the 16 components, **14 are surface-mount and share a 260 °C maximum peak body temperature** under either J-STD-020
+or IEC 61760-1 — there is **no thermal conflict** between them. The only two exceptions are **through-hole**: the
+Panasonic radial electrolytic capacitor (liquid electrolyte will vent/dry out in the oven) and the screw terminal block
+(plastic housing warps). These must bypass the oven entirely. No SMD part requires a separate profile, so **a single
+reflow pass is sufficient**.
+
+---
+
+## 7. The Selected Reflow Profile
+
+Because all SMD parts tolerate 260 °C, the profile is dictated by the **solder paste** rather than by any single
+component. Standard lead-free SAC305 paste liquefies at **217 °C**; the profile must clear that point, peak comfortably
+below the 260 °C ceiling, and ramp gently enough to protect the ceramic capacitors.
+
+### 7.1 Table 2: Lead-Free (SAC305) Profile Zones
+
+| Zone        | Target                          | Rationale                                                        |
+|-------------|---------------------------------|------------------------------------------------------------------|
+| Preheat     | Ramp 1–2 °C/s up to ~150 °C     | Slow ramp prevents thermal shock / cracked MLCCs                 |
+| Soak        | 150–200 °C for 60–120 s         | Equalises board temperature, activates flux                      |
+| Reflow      | Peak **240–245 °C**, 10–20 s at peak; ≥217 °C for 40–90 s | Melts and wets the solder; stays below 260 °C limit |
+| Cooling     | ≤ 4 °C/s (never exceed 6 °C/s)  | Forms strong joints without snapping them via rapid contraction |
+
+### 7.2 The binding constraint: ceramic capacitors
+
+The strictest single requirement on the board comes from the MLCC capacitors (Kyocera-AVX and Murata). Ceramic is
+glass-like and cracks under thermal shock, so the manufacturers mandate a preheat ramp of **≤ 3 °C/s** and a controlled
+cool-down. Targeting **≤ 2 °C/s** on the ramp and ≤ 4 °C/s on cool-down keeps the most sensitive parts safe while
+remaining within every other component's allowance — making the ceramic-capacitor limit, not the ICs, the binding
+constraint on the profile.
+
+---
+
+## 8. Solder Paste Selection
+
+| Option            | Alloy            | Melting point | Peak profile | Trade-off                                  |
+|-------------------|------------------|---------------|--------------|--------------------------------------------|
+| **SAC305** (rec.) | Sn / Ag / Cu     | 217 °C        | 240–245 °C   | Industry standard; strong, durable joints  |
+| Sn42/Bi58 (alt.)  | Sn / Bi          | 138 °C        | ~165–170 °C  | Lower oven demand, but brittle joints       |
+
+**Recommendation: SAC305, "No-Clean", Type 3 or Type 4.** "No-Clean" leaves non-corrosive flux residue (optional IPA
+clean-up); Type 4 has finer solder spheres suited to fine-pitch IC leads. SAC305 directly matches the Table 2 profile
+and all datasheet limits.
+
+> **Practical note:** University/makerspace labs almost always stock lead-free **SAC305** (often refrigerated). Confirm
+> the label reads "Lead-Free / Pb-Free / RoHS" and "SAC305" (or `Sn96.5/Ag3.0/Cu0.5`). Let refrigerated paste reach room
+> temperature ~30–60 min before stencilling to avoid condensation-induced splatter. If only Sn42/Bi58 is available, the
+> oven profile must be re-tuned to peak ~170 °C.
+
+---
+
+## 9. Assembly Workflow
+
+1. **Stencil & paste** — apply SAC305 to the SMD pads only.
+2. **Place** all 14 SMD parts (ICs, MOSFETs, diode, fuse, inductor, resistors, capacitors).
+3. **Reflow — single pass** — run the Table 2 profile (peak 240–245 °C, ramp ≤ 2 °C/s).
+4. **Cool** the board naturally (≤ 4 °C/s).
+5. **Hand-solder the 2 through-hole parts** — the Panasonic radial electrolytic capacitor and the 2-pin screw terminal,
+   using a soldering iron. Keep the iron tip off nearby ceramic capacitor bodies to avoid cracking them.
+
+---
+
+## 10. Synthesis
+
+The audit confirms the BOM is **thermally homogeneous for reflow**: every surface-mount part — whether its datasheet
+prints a full graph (NXP, Bourns, Littelfuse, Kyocera), references a master packaging spec (Microchip), or merely lists
+an absolute-maximum lead temperature (TI, Diodes Inc.) — converges on the same **260 °C J-STD-020 / IEC 61760-1**
+lead-free limit. Consequently:
+
+- **One reflow pass** suffices for all 14 SMD components; multiple oven loops are unnecessary and would only add stress.
+- The profile is set by the **SAC305 paste** (peak 240–245 °C), with the **ceramic-capacitor ramp limit (≤ 2 °C/s)** as
+  the binding constraint.
+- The **two through-hole parts are hand-soldered afterward**, never reflowed.
+
+The single most useful conceptual takeaways for future boards are that an *operating* temperature rating is not a
+soldering limit, and a reflow *footprint* is not a reflow *profile* — conflating either leads to wasted datasheet hunts
+or damaged parts.
+
+---
+
+## 11. References
+
+* IPC & JEDEC. (2014). *J-STD-020E: Moisture/reflow sensitivity classification for nonhermetic surface mount devices*.
+  Retrieved May 27, 2026, from https://www.jedec.org/standards-documents/docs/j-std-020e
+* International Electrotechnical Commission. (2017). *IEC 61760-1: Surface mounting technology — Part 1: Standard method
+  for the specification of surface mounting components (SMDs)*. Retrieved May 27, 2026, from https://webstore.iec.ch/publication/26023
+* Microchip Technology. (n.d.). *MCP23017/MCP23S17 datasheet (DS20001952)*. Retrieved May 27, 2026,
+  from https://nl.mouser.com/datasheet/3/282/1/MCP23017-Data-Sheet-DS20001952.pdf
+* NXP Semiconductors. (n.d.). *PCA9685 — 16-channel, 12-bit PWM Fm+ I²C-bus LED controller (§15 Soldering of SMD
+  packages)*. Retrieved May 27, 2026, from https://nl.mouser.com/datasheet/3/118/1/PCA9685.pdf
+* Texas Instruments. (n.d.). *SN54HC595, SN74HC595 8-bit shift registers datasheet*. Retrieved May 27, 2026,
+  from https://www.ti.com/lit/ds/symlink/sn54hc595.pdf
+* Nexperia. (n.d.). *BSS138BK N-channel MOSFET datasheet*. Retrieved May 27, 2026,
+  from https://assets.nexperia.com/documents/data-sheet/BSS138BK.pdf
+* Diodes Incorporated. (n.d.). *AP63200/AP63201/AP63203 buck regulator datasheet*. Retrieved May 27, 2026.
+* Vishay. (n.d.). *CRCW e3 / D-CRCW e3 thick-film chip resistors datasheet*. Retrieved May 27, 2026,
+  from https://www.vishay.com/docs/20035/dcrcwe3.pdf
+* Vishay. (n.d.). *S3A through S3M surface-mount rectifiers datasheet*. Retrieved May 27, 2026,
+  from https://www.vishay.com/docs/88713/s3a.pdf
+* Littelfuse. (n.d.). *1206L series resettable PTC datasheet (Soldering Parameters, p.5)*. Retrieved May 27, 2026.
+* Bourns. (n.d.). *SRN6045TA semi-shielded power inductors datasheet (Soldering Profile, p.2)*. Retrieved May 27, 2026,
+  from https://nl.mouser.com/datasheet/3/40/1/srn6045ta.pdf
+* Kyocera-AVX. (n.d.). *Automotive MLCC (AutoMLCC) packaging & soldering recommendations*. Retrieved May 27, 2026,
+  from https://datasheets.kyocera-avx.com/AutoMLCC.pdf

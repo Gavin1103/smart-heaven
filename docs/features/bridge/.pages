@@ -8,6 +8,7 @@ nav:
   - Firmware: bridge_firmware.md
   - References: references.md
   - Power Analysis: power_analysis.md
+  - PCB Reflow Profile Research: bridge_pcb_reflow_research.md
   - Bridge Realise: bridge_realise.md
   - Bridge Advise: bridge_advise.md
   - Bridge Analysis: bridge_analysis.md
