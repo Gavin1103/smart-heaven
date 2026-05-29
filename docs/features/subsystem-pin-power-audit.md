@@ -164,8 +164,9 @@ valid across every board; it is an analytical constraint, not a deployment topol
 
 ## 5. Subsystem Inventory
 
-The audit covers four subsystems. Three are directly wired to the shared ESP32-S3; the bridge is an addressable node on
-the I2C bus and therefore consumes bus lines plus power rather than a large block of dedicated GPIO (Reus, 2026a).
+The audit covers four subsystems. Three are directly wired to the shared ESP32-S3; the bridge is delivered as
+**addressable I2C nodes** (three of them — tiles E/F/G) and therefore consumes bus lines plus power rather than a large
+block of dedicated GPIO (Reus, 2026a).
 
 ### 5.1 Table 1: Subsystem GPIO and Power Catalog
 
@@ -174,14 +175,17 @@ the I2C bus and therefore consumes bus lines plus power rather than a large bloc
 | Parking lot             | Bram     | 6           | + I2C (shared) | 2× HC-SR04, 2× RGB LED via 74HC595, I2C LCD/OLED    |
 | Railway crossing        | Gavin¹   | 9           | Direct GPIO²   | 2× SG90 servo, 2× HC-SR04, 2× signal head (4 LEDs)  |
 | Traffic-light crossing  | Hugo     | 11          | Direct GPIO    | 3× HC-SR04, 74HC595 + LEDs, buzzer, RYG signal      |
-| Bridge                  | Rocco    | 0 (node)    | I2C (2 lines)  | Servos/stepper/sensors via local node + power       |
+| Bridge ×3 nodes         | Rocco    | 0 (nodes)   | I2C (2 lines)³ | 3× (MCP23017 + PCA9685); servos/stepper/sensors via node |
 
 ¹ The railway crossing is the **broken subsystem under repair**: built by Gavin, now being debugged and fixed by the
 embedded team (Rocco, Bram, Hugo). It is the primary root-cause target of this audit (see §8.1). Reference build:
 `docs/Gavin/railway-barrier/`.  
 ² The railway crossing **stays on direct ESP32-S3 GPIO** — it is *not* offloaded to the I2C bus. The unified map is made
 to fit by consolidating sonar triggers instead (§11). The per-subsystem counts above assume one shared trigger *within*
-each subsystem; consolidating the triggers *across* subsystems reduces the union further (§9).
+each subsystem; consolidating the triggers *across* subsystems reduces the union further (§9).  
+³ The city carries **three** bridge nodes (tiles E/F/G in the integration blueprint), each an MCP23017 + PCA9685. They
+all share the same two I2C lines, so they consume **no additional GPIO** beyond the bus — the budget below is unchanged.
+Their chip addresses must be unique (MCP 0x20/0x21/0x22, PCA 0x40/0x41/0x42); see the integration blueprint §7.
 
 > **Component sources & discrepancies.** The railway-crossing parts (2 servos, 2 sonars, 2 signal heads = 4 LEDs) are
 > the ones Gavin built that subsystem around. Parking parts are reconciled from Bram's documented BOM

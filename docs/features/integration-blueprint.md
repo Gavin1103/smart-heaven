@@ -80,6 +80,8 @@ acceptance criteria the final wiring is checked against.
 | R7 | No data-bus collisions               | Unique I²C addresses; correct pull-ups; bus capacitance in spec (§7)       |
 | R8 | Breadboard-free, swappable tiles     | Connectorised harness; consistent per-tile cabling (tile-map standard)     |
 | R9 | Maintainable / labelled              | Every cable and connector labelled for fault isolation (§8)               |
+| R10| Per-tile independent power           | Each tile self-powers in deployment; USB-C 5 V primary, 9 V battery fallback (§5) |
+| R11| Three Bridge I²C nodes, unique addrs | Tiles E/F/G each carry an MCP23017 + PCA9685; chip addresses must be unique (§7) |
 
 ---
 
@@ -97,13 +99,13 @@ paths visually separate** so the rail separation (R5) is obvious.
 
 **Figure 1:** End-to-end integration topology of the Smart Heaven city. USB-C 5 V enters power conditioning, which feeds
 a 3.3 V logic rail and a 5 V actuator rail. The ESP32-S3 master drives three directly-wired subsystems (traffic, railway,
-parking) and acts as I²C master to the Bridge node (MCP23017 + PCA9685) and the parking OLED. A single shared sonar
-trigger line fans out to all seven HC-SR04 sensors.
+parking) and acts as I²C master to **three Bridge nodes** (tiles E/F/G, each an MCP23017 + PCA9685) and the parking OLED,
+all on the same two-wire bus. A single shared sonar trigger line fans out to all seven HC-SR04 sensors.
 
-> **Figure 1 must show:** USB-C input → buck/regulator → 3.3 V & 5 V rails (distinct colours); ESP32-S3 master; I²C bus
-> (SDA=GPIO8, SCL=GPIO9) with the Bridge node and parking OLED as drops; traffic / railway / parking as direct-GPIO
-> blocks; the shared TRIG line (GPIO4) branching to all 7 sonars; a single common-ground symbol. Data lines solid,
-> power lines bold/coloured.
+> **On the single Bridge node in Figure 1:** the topology deliberately draws **one** Bridge node as the representative
+> pattern. Because every bridge node attaches to the I²C bus identically (a new address, no new controller pins), the
+> diagram shows the *method* of adding a node; the city's three nodes (E/F/G, Figures 2 and 4) are simply this same drop
+> replicated. This is the visual argument for the platform's scalability (see the Deployment Advisory, Reus, 2026e, §5).
 
 ---
 
@@ -196,6 +198,13 @@ control.
 
 *Figures carried from audit §10; see Reus (2026b) for the servo inrush basis.*
 
+> **Power source and the per-tile reality.** The primary source is **USB-C 5 V**. In deployment **each tile carries its
+> own power and its own components**, so the shared 500 mA rail above is the *unified-model worst case* — it bounds the
+> design as if every load sat on one supply, which is what keeps the firmware valid (cf. the pin-map model, audit §2),
+> not how current actually flows tile-to-tile. If a combined bench bring-up *does* exceed the USB-C budget — most likely
+> the railway's ~1200 mA servo inrush (R6) — the **9 V battery → 5 V buck → 3.3 V regulator** path shown in the Fritzing
+> schematic (Figure 2) is the fallback supply. Either way, the dual-rail split and single star-ground (R5) are unchanged.
+
 ---
 
 ## 6. Physical Mounting and Cable Routing
@@ -219,14 +228,22 @@ marked so tiles remain individually removable.
 
 ### 6.1 Table 3: Per-Tile Connector and Harness Plan
 
-| Tile           | Subsystem        | Signals to central board                          | Power rail(s)        | Connector / label |
-|----------------|------------------|---------------------------------------------------|----------------------|-------------------|
-| _TBD_          | Traffic crossing | TRIG (shared), 3× echo, 595 ×3, buzzer, R/Y/G     | 5 V + 3.3 V + GND    | _e.g. J-TRAF_     |
-| _TBD_          | Railway crossing | TRIG (shared), 2× echo, 2× servo, 4× LED          | 5 V + 3.3 V + GND    | _e.g. J-RAIL_     |
-| _TBD_          | Parking lot      | TRIG (shared), 2× echo, 595 ×3, I²C (SDA/SCL)     | 5 V + 3.3 V + GND    | _e.g. J-PARK_     |
-| _TBD_          | Bridge node      | I²C (SDA/SCL) only                                | 5 V + 3.3 V + GND    | _e.g. J-BRDG_     |
+| Tile | Subsystem            | Signals to central board                          | Power rail(s)     | Connector  |
+|------|----------------------|---------------------------------------------------|-------------------|------------|
+| A    | Traffic crossing     | TRIG (shared), 3× echo, 595 + R/Y/G, buzzer       | 5 V + 3.3 V + GND | J-TRAF     |
+| B    | Railway crossing     | TRIG (shared), 2× echo, 2× servo, 4× LED          | 5 V + 3.3 V + GND | J-RAIL     |
+| C    | Central control      | ESP32-S3 master + power entry (the hub itself)    | source + both rails | Power + MCU hub |
+| D    | Parking lot          | TRIG (shared), 2× echo, 595 + 2× RGB, I²C OLED    | 5 V + 3.3 V + GND | J-PARK     |
+| E    | Bridge node #1       | I²C (SDA/SCL) only — MCP23017 0x20 + PCA9685 0x40  | 5 V + 3.3 V + GND | J-BRDG-1   |
+| F    | Bridge node #2       | I²C (SDA/SCL) only — MCP23017 0x21 + PCA9685 0x41  | 5 V + 3.3 V + GND | J-BRDG-2   |
+| G    | Bridge node #3       | I²C (SDA/SCL) only — MCP23017 0x22 + PCA9685 0x42  | 5 V + 3.3 V + GND | J-BRDG-3   |
 
-*Fill tile IDs from the final tile-map once placement is fixed.*
+Tile IDs and connectors are taken from the physical layout (Figure 4). The seven-tile line is A–G; the central hub
+(Tile C) is the single point where power enters and the ESP32-S3 sits. The three Bridge nodes (E/F/G) take **no direct
+GPIO** — they ride the shared I²C bus only, which is why they cost no pins in the budget (audit §5).
+
+> **595 count to confirm.** Figure 1 labels the traffic crossing "595×3" while the audit models it with one 595 (3
+> control lines). Confirm the physical shift-register count per tile and align this table, §4 and Figure 1 to it.
 
 ---
 
@@ -239,19 +256,24 @@ single master pin map in §4.1) and **address collisions** on the shared I²C bu
 
 ### 7.1 Table 4: I²C Address Map
 
-| Device / range          | Address(es)     | Role                                  | Source                     |
-|-------------------------|-----------------|---------------------------------------|----------------------------|
-| Bridge node (logical)   | 0x10–0x1F       | Reserved logical node range           | `city_config.h`            |
-| Traffic (logical)       | 0x20–0x2F       | Reserved logical node range           | `city_config.h`            |
-| Parking (logical)       | 0x30–0x3F       | Reserved logical node range           | `city_config.h`            |
-| Railway (logical)       | 0x40–0x4F       | Reserved logical node range           | `city_config.h`            |
-| Bridge MCP23017 (chip)  | 0x20 (base)     | GPIO expander on the bridge PCB       | `city_config.h`            |
-| Bridge PCA9685 (chip)   | 0x40 (base)     | PWM driver on the bridge PCB          | `city_config.h`            |
-| Parking OLED (chip)     | 0x3C / 0x3D     | Display (typical SSD1306 address)     | confirm on bus scan        |
+| Physical device (chip)        | Address | Role                                | Set by                         |
+|-------------------------------|---------|-------------------------------------|--------------------------------|
+| Bridge #1 (Tile E) MCP23017   | 0x20    | GPIO expander                       | address pins / jumpers (base)  |
+| Bridge #1 (Tile E) PCA9685    | 0x40    | PWM driver                          | address pins / jumpers (base)  |
+| Bridge #2 (Tile F) MCP23017   | 0x21    | GPIO expander                       | address pins / jumpers         |
+| Bridge #2 (Tile F) PCA9685    | 0x41    | PWM driver                          | address pins / jumpers         |
+| Bridge #3 (Tile G) MCP23017   | 0x22    | GPIO expander                       | address pins / jumpers         |
+| Bridge #3 (Tile G) PCA9685    | 0x42    | PWM driver                          | address pins / jumpers         |
+| Parking OLED (Tile D)         | 0x3C    | Display (SSD1306, 0x3D alt)         | fixed / solder bridge          |
 
-> **Verify on the bench.** The physical chip addresses (MCP 0x20, PCA 0x40, OLED ~0x3C) must each be unique on the wire
-> — confirm with an I²C bus scan during bring-up (§9). If a physical address clashes, set it via the chip's address pins
-> / solder jumpers.
+Three bridge nodes share the bus, so each MCP23017 and each PCA9685 must hold a **distinct** address. The MCP23017's
+three address pins give 0x20–0x27 and the PCA9685's six give 0x40–0x7F, so the scheme above (MCP 0x20/0x21/0x22, PCA
+0x40/0x41/0x42) is collision-free with plenty of room. These physical chip addresses are separate from the *logical*
+node-ID ranges defined in `city_config.h` (bridge 0x10–0x1F, traffic 0x20–0x2F, parking 0x30–0x3F, railway 0x40–0x4F),
+which the firmware uses to identify nodes — do not confuse the two layers.
+
+> **Verify on the bench.** Run an I²C bus scan during bring-up (§9) and confirm all seven addresses above appear exactly
+> once. If two chips answer the same address, re-strap one via its address pins / solder jumpers before connecting loads.
 
 ---
 
@@ -283,7 +305,7 @@ smallest possible scope before loads are connected.
 |------|----------------------------------------------------|-------------------------------------------------|-----------|
 | V1   | Power rails, no load                               | 3.3 V and 5 V rails within tolerance at the board | §5        |
 | V2   | Common ground continuity                           | Single star-ground; no ground loops             | §5        |
-| V3   | I²C bus scan                                       | MCP/PCA/OLED each answer at a unique address    | §7        |
+| V3   | I²C bus scan                                       | All 7 addresses (3× MCP, 3× PCA, OLED) appear once | §7     |
 | V4   | Shift-register validation                          | 595 outputs follow shifted pattern              | §4        |
 | V5   | Echo-line protection audit                         | 1 kΩ series resistor present on all 7 echoes    | §4.2      |
 | V6   | Shared-trigger ping test                           | All 7 sonars respond to GPIO4 trigger; echoes gate cleanly | §4.2 |
