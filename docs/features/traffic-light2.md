@@ -1,113 +1,171 @@
-# Smart Traffic light.
+# Smart Traffic Light
 
-## Introduction 
+## Table of Contents
+- [Introduction](#introduction)
+- [Main Question](#main-question)
+- [Sub-questions](#sub-questions)
+- [1. Normal Traffic Lights](#1-normal-traffic-lights)
+- [2. Smart Traffic Lights](#2-smart-traffic-lights)
+- [3. Sensors in Smart Traffic Lights](#3-sensors-in-smart-traffic-lights)
+- [Sensors](#sensors)
+- [Result](#result)
+- [Recommendation](#recommendation)
+- [Conclusion](#conclusion)
 
-Why do we need smarter traffic lights? Traffic jams are a real problem in cities. It’s not only annoying for people and stressful, but it also increases air pollution, and poorly timed traffic lights can create dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to real-time conditions.
+---
 
-What is a smart traffic light? A smart traffic light uses real-time data and makes decisions based on what its environment demands. Traditional lights work on fixed schedules, which can cause traffic jams or waste green lights when no one is waiting, stopping traffic unnecessarily. In contrast, a smart traffic light adapts to traffic demands by communicating with its environment. For example, if it detects a long line of traffic, it can give more green time, or if it senses a pedestrian, it can activate a timer for safe crossing.
+## Introduction
 
-## The main question:
+Why do we need smarter traffic lights? Traffic jams are a real problem in cities. They are not only annoying and stressful for people, but they also increase air pollution. Poorly timed traffic lights can also create dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to real-time conditions.
+
+A smart traffic light uses real-time data and makes decisions based on what its environment demands. Traditional lights work on fixed schedules, which can cause traffic jams or waste green-light time when no one is waiting. In contrast, smart traffic lights adapt to traffic demands. For example, if a long queue is detected, the system can extend the green light. If a pedestrian is detected, it can activate a safe crossing phase.
+
+---
+
+## Main Question
+
 What are smart traffic lights and what sensors do we need?
 
-## Sub-questions:
+---
 
-### 1.	“normal” traffic lights.
+## Sub-questions
 
-### 2.  smart traffic light.
+1. What are normal traffic lights?  
+2. What are smart traffic lights?  
+3. What sensors are used in smart traffic lights?  
 
-### 3.	sensors in smart traffic light.
+---
 
+## 1. Normal Traffic Lights
 
-#### 1.	“normal” traffic lights.
+One of the most common problems in traffic is congestion. Traffic jams cause delays, stress, and increased pollution. The longer cars are waiting, the more fuel they use and the more pollution they produce.
 
-One of the most common irritations in traffic is congestion. Traffic jams are the reason people are late to work or experience stress. It’s not only annoying for people but also harmful to the environment. The longer cars are stuck in traffic, the longer their engines run and pollute the area, which is bad for everyone.
+Traffic lights are a relatively simple and low-cost solution to guide traffic. A traffic light consists of three lights: red, orange (yellow), and green.  
+- Green: vehicles may proceed  
+- Orange: prepare to stop  
+- Red: stop  
 
-A simple and relatively low-cost solution for this problem is traffic lights, which help guide traffic. But how do they work exactly? In short, a traffic light is a set of three lights (red, green, and orange) facing each lane of an intersection. A green light means the lane can cross the road, orange means it will soon turn red and the lane should stop if possible, and red means vehicles cannot cross.
+![crossroad](../assets/treffic/traf1.png)  
+<sup><sub>Image 1. A 4-lane intersection without movement directions.</sub></sup>
 
-![crossroad](../assets/treffic/traf1.png) 
+At an intersection, vehicles can go left, right, or straight. These movements are grouped into phases.
 
-<sup><sub>Image 1. In the image is a 4-lane traffic crossing visible without any markings of direction.</sub></sup>
+![crossroad+movement](../assets/treffic/traf2.png)  
+<sup><sub>Image 2. A 4-lane intersection with movement directions.</sub></sup>
 
-At every approach to an intersection, there are three possible directions: right, left, and straight. In traffic light systems, right turns and left turns are often grouped into one movement. Because of this, this intersection has 8 vehicle movements and 4 pedestrian movements (look at image 2).
+These movements are controlled in phases.
 
-![crossroad+movement](../assets/treffic/traf2.png)
+![phases](../assets/treffic/traf3.png)  
+<sup><sub>Image 3. Ring-and-barrier diagram showing traffic phases.</sub></sup>
 
-<sup><sub>Image 2. in the immage is a 4 lane traffic crossing vissible in this one I added the directions that vehicle can move in </sub></sup>
+Each phase has fixed timing for green, orange, and red lights. This fixed timing is inefficient because it cannot adapt to real-time traffic conditions.
 
-<sup><sub>Image 2. In the image is a 4-lane traffic crossing. In this one, I added the directions that vehicles can move in.</sub></sup>
+---
 
-These movements are grouped into phases of traffic signals.
+## 2. Smart Traffic Lights
 
-If we look at the left-turn movements on opposite sides of the intersection, they can be grouped into one phase because both directions can turn left at the same time without conflicts. In image 3, you can see the four phases in a diagram.
+Now that we understand traditional traffic lights, we can look at smart traffic lights.
 
-![phases](../assets/treffic/traf3.png)
+A “smart” system can sense its environment, collect data, and respond automatically. A smart traffic light uses sensors and a microcontroller to adjust its behavior based on real-time conditions.
 
-<sup><sub>Image 3. This is a ring-and-barrier diagram.   </sub></sup>
+For example:
+- Detecting vehicles waiting at an intersection  
+- Detecting pedestrians  
+- Adjusting green-light duration dynamically  
 
+Smart traffic lights improve traffic flow and safety by reacting to actual conditions instead of following a fixed schedule.
 
-Each phase consists of a green, orange (yellow), and red light, each with its own duration. First, the green light turns on for a certain amount of time. This is followed by the orange light for a short duration, and then the red light turns on, signaling the end of the phase.
+---
 
-The duration of each light is fixed and cannot be changed. This can cause situations where a light stays green even when there are no cars, while traffic builds up in another lane.
+## 3. Sensors in Smart Traffic Lights
 
+To make traffic lights smart, sensors are required. In this report, three types of sensors are analyzed.
 
+---
 
-Smart traffic light 
+## Sensors
 
+### 1. Inductive Loop
 
-Why do we need smarter traffic lights? 
-Traffic jams are a real problem in cities. Its not only  nothing for People and can cause a lot of stress but it also increases air pollution and bad traffic lights can also cause Dangerous situations. Traditional traffic lights follow a fixed schedule and struggle to adapt to real time conditions.
-What is a smart traffic light 
+Inductive loops are commonly used in real traffic systems. They are wires embedded in the road that create a magnetic field. When a vehicle passes over them, the field changes, and the system detects the vehicle.
 
+**Advantages:**
+- Very reliable  
+- Widely used  
 
-#### 2. smart traffic light.
+**Disadvantages:**
+- Difficult to install  
+- Requires road construction  
 
-Now we know how a traffic light works, it is time to look at how we can make a traffic light smart.
+---
 
-But what is “smart”? There is no single standard answer for this. The meaning of “smart” can vary depending on the context, the type of technology, and the perspective of the user.
+### 2. Ultrasonic Sensors
 
-Many times, an object is called smart when it is more than a normal object with one basic function. Smart objects can often sense their environment, collect data, and respond to what is happening around them. Smart objects use sensors that measure different things, depending on what the object is used for. These objects also contain a microcontroller and are often connected to the internet or a local network.
+Ultrasonic sensors measure distance using sound waves. They send out a signal and measure how long it takes to return.
 
-So, if I had to give a definition of a smart object, I would say:
-“A smart object is an object that consists of a microcontroller and sensors that collect data and makes changes on its own based on the collected data and the wishes of the user.”
+**Advantages:**
+- Low cost  
+- Easy to install  
+- Good for prototypes  
 
-If we look at how we make a traffic light smart, we mainly look at ways to improve the flow of traffic. One way to do this is by detecting where traffic is. We can use sensors to determine if there are vehicles waiting in front of the traffic light, or if pedestrians are waiting to cross the road.
+**Disadvantages:**
+- Less accurate than other systems  
+- Limited range  
 
-Smart traffic lights can also be used to help maintain the speed limit. For example, the traffic light system could change its behavior when a vehicle approaches while driving over the speed limit.
+---
 
-### 3.	sensors in smart traffic light.
+### 3. Camera Detection
 
-first we are goin tolook in to 3 diffrent sensors that we can use to make our traffic light smart. then baste on my findings im going to make a desision on what sensors I am going to use fot my city
+Camera systems analyze video images to detect vehicles and traffic conditions.
 
-## sensors 
-1. Inductive-loop
-Induction loops are one of the most common methods used in traffic light systems today to detect the presence of a vehicle. They consist of wire loops embedded in the pavement that generate a magnetic field when an electric current flows through them. When a vehicle made of metal drives over or stops above the loop, it disturbs this magnetic field. This change is detected by a controller, which then sends a signal to the traffic light system indicating that a vehicle is present and waiting. Induction loops are reliable, widely used, and form an important part of many intelligent traffic control systems.
+**Advantages:**
+- Advanced detection  
+- Flexible use  
 
-2. ultrasoon sensors
-Ultrasonic sensors are not really commomly used in traffic light systems to detect the presence and distance of vehicles. They work by sending out high-frequency sound waves and measuring the time it takes for the echo to return after bouncing off an object, such as a car. Based on the time it takes for the sound to get back, the system can calculate how far away the object is. In traffic light systems, ultrasonic sensors are often mounted above or beside the road to monitor traffic flow without the need need to be instaled in the pavement. The data collected is sent to a microcontroller, which can then adjust the traffic lights in real time, for example by extending a green light when vehicles are detected or switching signals when no traffic is present. Ultrasonic sensors are relatively low-cost, easy to install, and well-suited for prototypes and smart traffic systems.
+**Disadvantages:**
+- Expensive  
+- Sensitive to weather and lighting  
 
-3. camera detection 
-camera detection in smart traffic lights woeks by analyzing live video date in the form of imafes to detect vihicles and other travic to determen de conditions. The system looks at a set detection zones and recognizes when a vehicle enters the area. Based on this information, the traffic light controller can adjust signal timing or detect violations such as running a red light. Camera systems are more expensive but easier to install and maintain since they are placed above the road and dont need any big peperation to install. A major disadvantage of camera-based detection is that it is sensitive to environmental conditions such as rain, fog, darkness, and bright sunlight.
+---
 
 ## Result
 
-From this research, I learned how both traditional and smart traffic lights work and what the key differences are. Traditional traffic lights operate on fixed timings, which can lead to inefficient traffic flow and unnecessary waiting. Smart traffic lights improve this by using real-time data to adapt to traffic conditions.
+From this research, I learned how both traditional and smart traffic lights work. Traditional traffic lights use fixed timings, which can lead to inefficiency and unnecessary waiting.
 
-I also explored different types of sensors, such as inductive loops, ultrasonic sensors, and camera detection. Each sensor has its own advantages and disadvantages in terms of cost, accuracy, and reliability.
+Smart traffic lights improve this by using real-time data and sensors to adapt to traffic conditions.
 
-Based on this, I now have a better understanding of how to design a smart traffic light system and which sensors are most suitable for my project.
+I also explored different sensors, each with its own strengths and weaknesses. This helped me understand which sensors are suitable for my project.
 
-## recomendation 
-For this project, it is recommended to use ultrasonic sensors as the detection method to detect vehicles. Ultrasonic sensors are relatively low-cost, easy to install, and suitable for small-scale prototypes. They provide reliable distance measurements and are not affected by lighting conditions, which makes them practical for indoor and controlled environments.
+---
 
-While induction loops are more reliable in real-world traffic systems, they are difficult to implement in a prototype because they need to be installed in the road surface. Camera-based systems offer more advanced data and flexibility, but they are more expensive and sensitive to environmental conditions such as lighting and weather.
+## Recommendation
 
-Therefore, ultrasonic sensors are the best choice for this project, as they offer a good balance between cost, simplicity, and functionality while still demonstrating the concept of a smart traffic light system.
+For this project, ultrasonic sensors are recommended.
 
- [my trafficlight design ](design.md)
- 
+They are:
+- Affordable  
+- Easy to install  
+- Suitable for prototypes  
+
+Inductive loops are more reliable but difficult to implement in a prototype. Camera systems are powerful but expensive and sensitive to environmental conditions.
+
+Therefore, ultrasonic sensors provide the best balance between cost, simplicity, and functionality.
 
 
 
+---
+
+## Conclusion
+
+In this report, the differences between traditional and smart traffic lights were analyzed. Traditional systems rely on fixed timings, which often leads to inefficient traffic flow, unnecessary waiting times, and increased air pollution.
+
+Smart traffic lights improve this by using sensors and real-time data to adapt to their environment. By detecting vehicles and pedestrians, they can make better decisions, resulting in safer and more efficient traffic flow.
+
+Different sensors were explored, including inductive loops, ultrasonic sensors, and camera detection. Each has its own advantages and disadvantages.
+
+It can be concluded that smart traffic lights are a more effective solution for modern cities. They improve traffic flow, reduce waiting times, and help reduce pollution. Therefore, they are an important step toward smarter and more efficient cities.
+
+👉 [My traffic light design](design.md)
 
 
 
