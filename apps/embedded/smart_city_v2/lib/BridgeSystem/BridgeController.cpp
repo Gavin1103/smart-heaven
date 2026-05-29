@@ -126,20 +126,23 @@ void BridgeController::transitionTo(State newState) {
   Serial.printf("[Bridge] %s -> %s  (t=%lu ms)\n", stateToString(_currentState),
                 stateToString(newState), millis());
 
-  // Enqueue telemetry before updating _currentState so fromState is correct.
-  if (_telemetry) {
-    telemetry::TelemetryPayload payload{};
-    payload.eventCode = toEventCode(_currentState, newState);
-    payload.fromState = stateToString(_currentState);
-    payload.toState = stateToString(newState);
-    payload.faultReason = (newState == State::Fault)
-                              ? faultReasonToString(_faultReason)
-                              : nullptr;
-    payload.sensors = {_boatDetected, _obstacleDetected, _carDetected,
-                       _reedClosed, _stepperPos};
-    payload.uptimeMs = millis();
-    _telemetry->enqueue(payload);
-  }
+    // Enqueue telemetry before updating _currentState so fromState is correct.
+    if (_telemetry) {
+        telemetry::TelemetryPayload payload{};
+        payload.eventCode   = toEventCode(_currentState, newState);
+        payload.fromState   = stateToString(_currentState);
+        payload.toState     = stateToString(newState);
+        payload.faultReason = (newState == State::Fault)
+                                  ? faultReasonToString(_faultReason)
+                                  : nullptr;
+        payload.data.addBool("boatDetected",     _boatDetected);
+        payload.data.addBool("obstacleDetected", _obstacleDetected);
+        payload.data.addBool("carDetected",      _carDetected);
+        payload.data.addBool("reedClosed",       _reedClosed);
+        payload.data.addInt ("stepperPos",       _stepperPos);
+        payload.uptimeMs    = millis();
+        _telemetry->enqueue(payload);
+    }
 
   _currentState = newState;
   _stateTimer = millis();

@@ -11,6 +11,38 @@ extern uint32_t custom_mock_micros;
 inline uint32_t millis() { return custom_mock_millis; }
 inline uint32_t micros() { return custom_mock_micros; }
 
+// ── Digital GPIO mock ──────────────────────────────────────────────────────
+// Direct-GPIO modules (e.g. RailwaySystem) use pinMode/digitalWrite/digitalRead.
+// Tests drive inputs via mock_gpio::in[pin] and inspect outputs via
+// mock_gpio::out[pin]. Pin numbers index a fixed table (ESP32-S3 GPIO ≤ 48).
+#define HIGH 1
+#define LOW  0
+#define INPUT        0
+#define OUTPUT       1
+#define INPUT_PULLUP 2
+
+namespace mock_gpio {
+    inline constexpr int PIN_COUNT = 64;
+    inline int out[PIN_COUNT];   // last value written via digitalWrite()
+    inline int in[PIN_COUNT];    // value returned by digitalRead()
+    inline int mode[PIN_COUNT];  // last pinMode() applied
+
+    inline void reset() {
+        for (int i = 0; i < PIN_COUNT; ++i) { out[i] = LOW; in[i] = LOW; mode[i] = INPUT; }
+    }
+}
+
+inline void pinMode(int pin, int m) {
+    if (pin >= 0 && pin < mock_gpio::PIN_COUNT) mock_gpio::mode[pin] = m;
+}
+inline void digitalWrite(int pin, int v) {
+    if (pin >= 0 && pin < mock_gpio::PIN_COUNT) mock_gpio::out[pin] = v;
+}
+inline int digitalRead(int pin) {
+    return (pin >= 0 && pin < mock_gpio::PIN_COUNT) ? mock_gpio::in[pin] : LOW;
+}
+inline void delayMicroseconds(uint32_t) {}
+
 // Minimal Serial Stub
 class MockSerial {
 public:
