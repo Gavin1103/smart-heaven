@@ -11,7 +11,6 @@
 
 # Table of Contents
 
-# Table of Contents
 
 1. [Introduction](#1-introduction)  
    1.1 [Problem Analysis](#11-problem-analysis)  
@@ -258,32 +257,20 @@ By combining these components into a single hardware design created in KiCad, th
 
 
 ---
-
-| Ref      | Component                  | Description | Power / Requirements | Qty | Unit Price | Sub Total | Datasheet | Purchase Link |
+| Ref | Component | Description | Power / Requirements | Qty | Unit Price | Sub Total | Datasheet | Purchase Link |
 |----------|----------------------------|-------------|----------------------|-----|------------|------------|------------|----------------|
-| R1–R9    | 220Ω Resistor | A resistor is an electrical component used to limit the flow of current within a circuit. | Limits current flow, commonly used with 5V and 3.3V circuits | 9 | €0.11 | €0.99 | [PDF](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy](https://www.amazon.nl/) |
-
-| R10–R11  | 1kΩ Resistor | A resistor is an electrical component used to control and reduce electrical current in a circuit. | Limits signal and transistor current in 3.3V and 5V systems | 2 | €0.11 | €0.22 | [PDF](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy](https://www.amazon.nl/) |
-
-| BZ1 | Passive Buzzer | A passive buzzer is an audio component capable of generating tones and sound signals when driven by a frequency signal. | Operates on 3V–5V, requires PWM signal from microcontroller | 1 | €1.20 | €1.20 | [PDF](https://product.tdk.com/en/system/files/dam/doc/product/sw_piezo/sw_piezo/piezo-buzzer/catalog/piezoelectronic_buzzer_ps_en.pdf) | [Buy](https://www.kiwi-electronics.com/) |
-
-| PS1 | Breadboard Power Module | A breadboard power module supplies regulated voltage to breadboard-based prototype circuits. | Input: 6.5V–12V, Output: 3.3V / 5V | 1 | €2.17 | €2.17 | [PDF](https://components101.com/sites/default/files/component_datasheet/MB102-Datasheet.pdf) | [Buy](https://www.kiwi-electronics.com/) |
-
-| U1–U3 | HC-SR04 Ultrasonic Sensor | An ultrasonic sensor measures distance by sending ultrasonic sound waves and detecting their reflection. | Operates on 5V, detection range: 2cm–400cm | 3 | €2.89 | €8.67 | [PDF](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf) | [Buy](https://www.otronic.nl/) |
-
-| ESP1 | ESP32-S3-DevKitC-1 | The ESP32-S3 is a dual-core microcontroller with integrated Wi-Fi and Bluetooth designed for embedded and IoT applications. | Operates on 3.3V logic, powered through USB 5V | 1 | €10.00 | €10.00 | [PDF](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | [Buy](https://www.amazon.nl/) |
-
-| LEDG1–7 | Green LED 5mm | A green LED is a semiconductor light source used for visual status and signal indication. | Typical voltage: 2V–3V, low current consumption | 7 | €0.27 | €1.89 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113GD.pdf) | [Buy](https://www.123-3d.nl/) |
-
-| LEDR1–7 | Red LED 5mm | A red LED is an electronic light component commonly used for warning and status indication. | Typical voltage: 1.8V–2.2V, low current consumption | 7 | €0.27 | €1.89 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf) | [Buy](https://www.123-3d.nl/) |
-
-| LEDO1–3 | Orange LED 5mm | An orange LED is a light-emitting diode used to visually represent transition or warning states. | Typical voltage: 2V–2.2V, low current consumption | 3 | €0.18 | €0.54 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113YD.pdf) | [Buy](https://www.reichelt.com/) |
-
-| Q1–Q3 | 2N2222 NPN Transistor | A transistor is a semiconductor component used for switching or amplifying electrical signals. | Collector current up to 800mA, suitable for 5V switching | 3 | €0.25 | €0.75 | [PDF](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf) | [Buy](https://nl.mouser.com/) |
-
-| S1 | SN74HC595N Shift Register | A shift register is an integrated circuit used to expand digital outputs using serial communication. | Operates on 2V–6V, commonly used at 5V | 1 | €0.80 | €0.80 | [PDF](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf) | [Buy](https://www.otronic.nl/) |
-
-| | | | | | **Total Price** | **€29.23** | | |
+| R1–R9 | 220Ω Resistor | A resistor is an electrical component used to limit the flow of current within a circuit. | Limits current flow, commonly used with 5V and 3.3V circuits | 9 | €0.11 | €0.99 | [Datasheet 220Ω Resistor](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy 220Ω Resistor](https://www.amazon.nl/) |
+| R10–R11 | 1kΩ Resistor | A resistor is an electrical component used to control and reduce electrical current in a circuit. | Limits signal and transistor current in 3.3V and 5V systems | 2 | €0.11 | €0.22 | [Datasheet 1kΩ Resistor](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy 1kΩ Resistor](https://www.amazon.nl/) |
+| BZ1 | Passive Buzzer | A passive buzzer is an audio component capable of generating tones and sound signals when driven by a frequency signal. | Operates on 3V–5V, requires PWM signal from microcontroller | 1 | €1.20 | €1.20 | [Datasheet Passive Buzzer](https://product.tdk.com/en/system/files/dam/doc/product/sw_piezo/sw_piezo/piezo-buzzer/catalog/piezoelectronic_buzzer_ps_en.pdf) | [Buy Passive Buzzer](https://www.kiwi-electronics.com/) |
+| PS1 | Breadboard Power Module | A breadboard power module supplies regulated voltage to breadboard-based prototype circuits. | Input: 6.5V–12V, Output: 3.3V / 5V | 1 | €2.17 | €2.17 | [Datasheet Breadboard Power Module](https://components101.com/sites/default/files/component_datasheet/MB102-Datasheet.pdf) | [Buy Breadboard Power Module](https://www.kiwi-electronics.com/) |
+| U1–U3 | HC-SR04 Ultrasonic Sensor | An ultrasonic sensor measures distance by sending ultrasonic sound waves and detecting their reflection. | Operates on 5V, detection range: 2cm–400cm | 3 | €2.89 | €8.67 | [Datasheet HC-SR04 Ultrasonic Sensor](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf) | [Buy HC-SR04 Ultrasonic Sensor](https://www.otronic.nl/) |
+| ESP1 | ESP32-S3-DevKitC-1 | The ESP32-S3 is a dual-core microcontroller with integrated Wi-Fi and Bluetooth designed for embedded and IoT applications. | Operates on 3.3V logic, powered through USB 5V | 1 | €10.00 | €10.00 | [Datasheet ESP32-S3-DevKitC-1](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | [Buy ESP32-S3-DevKitC-1](https://www.amazon.nl/) |
+| LEDG1–7 | Green LED 5mm | A green LED is a semiconductor light source used for visual status and signal indication. | Typical voltage: 2V–3V, low current consumption | 7 | €0.27 | €1.89 | [Datasheet Green LED 5mm](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113GD.pdf) | [Buy Green LED 5mm](https://www.123-3d.nl/) |
+| LEDR1–7 | Red LED 5mm | A red LED is an electronic light component commonly used for warning and status indication. | Typical voltage: 1.8V–2.2V, low current consumption | 7 | €0.27 | €1.89 | [Datasheet Red LED 5mm](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf) | [Buy Red LED 5mm](https://www.123-3d.nl/) |
+| LEDO1–3 | Orange LED 5mm | An orange LED is a light-emitting diode used to visually represent transition or warning states. | Typical voltage: 2V–2.2V, low current consumption | 3 | €0.18 | €0.54 | [Datasheet Orange LED 5mm](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113YD.pdf) | [Buy Orange LED 5mm](https://www.reichelt.com/) |
+| Q1–Q3 | 2N2222 NPN Transistor | A transistor is a semiconductor component used for switching or amplifying electrical signals. | Collector current up to 800mA, suitable for 5V switching | 3 | €0.25 | €0.75 | [Datasheet 2N2222 NPN Transistor](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf) | [Buy 2N2222 NPN Transistor](https://nl.mouser.com/) |
+| S1 | SN74HC595N Shift Register | A shift register is an integrated circuit used to expand digital outputs using serial communication. | Operates on 2V–6V, commonly used at 5V | 1 | €0.80 | €0.80 | [Datasheet SN74HC595N Shift Register](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf) | [Buy SN74HC595N Shift Register](https://www.otronic.nl/) |
+| | | | | | **Total Price** | **€29.12** | | |
 
 ## 9. Conclusion
 
