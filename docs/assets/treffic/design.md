@@ -86,13 +86,15 @@ The complete demonstration video can be viewed using the link below.
 
 The video demonstrates that the Smart Traffic Light System successfully detects vehicles and responds according to the programmed traffic logic.
 
-[this is the Linter log file](.../apps)
 
 ---
 # 3. coding quality standards
 
-## introduction 
-the validate the quality of the code a linter sowftware will be used 
+## 3.1 introduction 
+To validate the quality of the source code, a linter was used. A linter is a software tool that performs static code analysis by examining the source code without executing it. The purpose of this analysis is to identify potential programming errors, coding style issues, unused code, and other problems that may affect the maintainability and readability of the software.
+
+to check this we will be using Cppcheck as the linter. The tool was run on the traffic light source code to verify that the code follows good programming practices and does not contain major static analysis warnings. The results of the analysis are included in the linter log file and are discussed in this chapter.
+
 
 
 ---
