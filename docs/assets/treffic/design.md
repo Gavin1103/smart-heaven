@@ -80,13 +80,20 @@ The purpose of the video is to demonstrate that the prototype functions correctl
 
 The complete demonstration video can be viewed using the link below.
 👉 [Watch the video](./trafficlight_demo.mp4)
+
+
 ## 2.4 Sub-conclusion
 
 The video demonstrates that the Smart Traffic Light System successfully detects vehicles and responds according to the programmed traffic logic.
 
+[this is the Linter log file](.../apps)
 
 ---
-## 3. quality standards
+# 3. coding quality standards
+
+## introduction 
+the validate the quality of the code a linter sowftware will be used 
+
 
 ---
 

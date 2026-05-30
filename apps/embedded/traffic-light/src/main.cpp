@@ -91,7 +91,7 @@ void pedestrianLight() {
       wachtMillis(delayGreenToYellow);
     } else if (i == 2){
       wachtMillis(delayYellowToRed);
-    } else if (i == 3){
+    } else {
       wachtMillis(redCleantime);
     }
   }
@@ -114,7 +114,7 @@ void traffic2() {
         }
         else if (i == 5){
           wachtMillis(delayYellowToRed);
-        } else if (i == 6){
+        } else {
           wachtMillis(redCleantime);
         }
       }
@@ -141,7 +141,7 @@ void traffic3(){
         digitalWrite(orangeTraffic, HIGH);
         wachtMillis(delayYellowToRed);
         
-      }else if (i == 3){
+      }else{
         digitalWrite(orangeTraffic, LOW);
         digitalWrite(redTraffic, HIGH);
         wachtMillis(redCleantime);
@@ -218,14 +218,4 @@ bool measure(int trafficNumber){ // Measures the distance for a given traffic di
     return false; // Geen voertuig gedetecteerd
   }
   
-}
-bool measureAll(){
-  for (int i = 1; i <= 3; i++){
-    if(measure(i)){
-      Serial.print("Vehicle detected at traffic ");
-      return true;
-    } else {
-      return false;
-    }
-  }
 }
