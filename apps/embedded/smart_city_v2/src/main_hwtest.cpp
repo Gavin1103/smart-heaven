@@ -359,7 +359,7 @@ static void startInputMonitor() {
     _inputEnd       = millis() + INPUT_DURATION_MS;
     _inputLastPrint = 0;
     Serial.println(F("\n[INPUT] Monitoring for 5 s — trigger sensors now."));
-    Serial.println(F("  [reed         | ir            | weight       ]"));
+    Serial.println(F("  [reed | ir | weight | sonar E mm | sonar W mm]"));
 }
 
 static void updateInputMonitor() {
@@ -376,7 +376,15 @@ static void updateInputMonitor() {
         Serial.print(F(" ir="));
         Serial.print(_sensors.isObstacleBlocking() ? F("BLOCKED ") : F("clear   "));
         Serial.print(F(" weight="));
-        Serial.println(_sensors.isWeightDetected() ? F("DETECTED") : F("none    "));
+        Serial.print(_sensors.isWeightDetected() ? F("DETECTED") : F("none    "));
+        Serial.print(F(" sonarE="));
+        Serial.print(_sensors.getDistanceEastMm());
+        Serial.print(F("mm"));
+        Serial.print(_sensors.isBoatDetectedEast() ? F("(NEAR)") : F("      "));
+        Serial.print(F(" sonarW="));
+        Serial.print(_sensors.getDistanceWestMm());
+        Serial.print(F("mm"));
+        Serial.println(_sensors.isBoatDetectedWest() ? F("(NEAR)") : F("      "));
     }
 }
 
