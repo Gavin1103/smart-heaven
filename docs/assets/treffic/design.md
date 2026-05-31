@@ -142,3 +142,67 @@ The purpose of the system test is to confirm that the traffic light system meets
 The following table contains the results of the system tests performed on the Smart Traffic Light System. These tests were carried out to verify that the system functions according to the specified requirements and that the hardware and software components operate correctly together.
 
 The tests cover key functionalities such as vehicle detection, traffic light sequencing, pedestrian priority, and sensor failure handling. The date of execution is recorded to provide traceability and evidence of when the validation activities were performed.
+
+#### Test Information
+
+**Test Date:** 15/05/2026  
+**Tester:** Hugo Janse  
+**System Version:** 1.0
+
+| Test ID | Test Name | What needs to be tested | Expected Result | Actual Result | Passed | Problems Found | Solution |
+|---|---|---|---|---|---|---|---|
+| ST-01 | No Traffic Situation | Check system behavior when no vehicles are detected | Pedestrian light turns green and all traffic lights stay red | Pedestrian light became green and all traffic lights stayed red | True | None | No action needed |
+| ST-02 | North Traffic Detection | Detect a vehicle at the North traffic light | North traffic light turns green and all others stay red | North traffic light turned green correctly | True | None | No action needed |
+| ST-03 | South Traffic Detection | Detect a vehicle at the South traffic light | South traffic light turns green and all others stay red | South traffic light turned green correctly | True | None | No action needed |
+| ST-04 | West Traffic Detection | Detect a vehicle at the West traffic light | West traffic light turns green and all others stay red | West traffic light turned green correctly | True | None | No action needed |
+| ST-05 | Traffic Priority Order | Verify the traffic light order when vehicles are waiting at all directions | North → South → Pedestrian → West | Correct traffic light sequence executed | True | Sequence timing was incorrect during first test | Delay timing adjusted |
+| ST-06 | Multiple Vehicle Detection | Detect multiple waiting vehicles at the same time | System processes traffic lights in the correct order | Vehicles processed in the correct order | True | None | No action needed |
+| ST-07 | Traffic Light Safety | Ensure no conflicting green lights appear | Only one direction is green at a time | Only one green light active | True | Multiple LEDs activated during early testing | Corrected shift register logic |
+| ST-08 | Sensor Stability | Verify stable detection while a vehicle remains above a sensor | Vehicle remains detected consistently | Small fluctuations detected | False | Sensor values fluctuated slightly | Added filtering and averaging |
+| ST-09 | Sensor Failure Fallback | Check system behavior when all sensors stop working | System switches to a default pre-programmed traffic light program | System switched to fallback program correctly | True | Sensors returning invalid values caused unstable behavior during first test | Added sensor failure detection and fallback mode |
+
+## 4.4 Test Results
+
+Based on the results of these system tests, it can be concluded that the Smart Traffic Light System functions according to the specified requirements. The tests demonstrate that the system can correctly detect vehicles, control the traffic lights, maintain pedestrian priority, follow the programmed traffic sequence, and continue operating in failure scenarios. The recorded results provide evidence that the implemented solution is reliable and suitable for practical demonstration and further validation.
+
+
+## 4.5 Sub Conclusion
+
+The system validation tests demonstrate that the Smart Traffic Light System operates according to the specified requirements. All core functionalities, including vehicle detection, traffic light control, pedestrian priority, traffic sequencing, and sensor failure handling, performed as expected during testing. Although minor issues were identified during development, these were resolved and retested successfully. Based on the test results, it can be concluded that the system is functioning reliably and is suitable for practical use and further validation.
+
+---
+# 5. Conclusion
+
+## 5.1 Video Validation
+
+
+As discussed in Chapter 2, the video demonstration showed that the Smart Traffic Light System operates according to the intended design. The interaction between the ultrasonic sensors, ESP32 controller, traffic lights, and pedestrian crossing was successfully demonstrated. The video provides practical evidence that the realised system functions correctly in a realistic scenario
+
+## 5.2 Coding Quality Standards
+
+As discussed in Chapter 3, the Cppcheck analysis showed that no critical errors or major code quality issues were present in the source code. The reported messages were related to the Arduino and ESP32 development environment and did not indicate implementation problems. The linter results provide evidence that the code is readable, maintainable, and suitable for further development.
+
+## 5.3 System Validation Tests
+
+As discussed in Chapter 4, the system validation tests confirmed that the Smart Traffic Light System meets its functional requirements. Vehicle detection, traffic light sequencing, pedestrian priority, and sensor failure handling all operated as expected. The test results demonstrate that the hardware and software components work together correctly and reliably.
+
+## Main Conclusion
+
+To answer the main question, "How can it be demonstrated that the Smart Traffic Light System has been successfully realised and operates correctly?", the results presented in Chapters 2, 3, and 4 provide sufficient evidence that the system has been successfully realised and validated.
+
+The video demonstration provided practical proof that the system functions correctly in a realistic environment. The linter analysis verified that the source code meets basic software quality requirements, and the system validation tests confirmed that the implemented hardware and software operate according to the specified requirements.
+
+Therefore, it can be concluded that the Smart Traffic Light System has been successfully realised, functions correctly, and is suitable for further development and Smart City experimentation.
+---
+
+# 6. Recommendation
+
+Based on the results of the video validation, code validation, and system testing, it is recommended to continue the development of the Smart Traffic Light System. The current implementation successfully demonstrates the core functionality of a smart traffic management solution and has proven to operate according to the specified requirements.
+
+For future development, it is recommended to test the system in a larger and more realistic environment, integrate additional traffic sensors, and improve the traffic control algorithms to handle more complex traffic situations. It is also recommended to continue monitoring code quality through static analysis tools and to perform additional validation tests whenever new functionality is added.
+
+By following these recommendations, the Smart Traffic Light System can become more scalable, reliable, and suitable for real-world Smart City applications.
+
+# 7. References
+
+Formatting & linting | Developer.overheid.nl. (z.d.). Geraadpleegd op 12 mei 2026, van https://developer.overheid.nl/kennisbank/front-end/formatting-linting
