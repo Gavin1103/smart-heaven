@@ -11,22 +11,59 @@
 
 # Table of Contents
 
-1.[ Introduction](#1-introduction)
-2.[ Video Demonstration](#2-video-demonstration)
-    2.1 [Content of the Video](#21-content-of-the-video)
-    2.2 [Purpose of the Video](#22-purpose-of-the-video)
-    2.3[ Sub-conclusion](#23-sub-conclusion)
-3.[ Code Validation](#3-code-validation)
-    3.1[ Linter Results](#31-linter-results)
-    3.2[ Purpose of Code Validation](#32-purpose-of-code-validation)
-    3.3[ Sub-conclusion](#33-sub-conclusion)
-4.[ Unit Testing](#4-unit-testing)
-    4.1[ Test Results](#41-test-results)
-    4.2 [ Purpose of Unit Testing](#42-purpose-of-unit-testing)
-4.3  [Sub-conclusion](#43-sub-conclusion)
-5. [ Conclusion](#5-conclusion)
-6. [ Recommendation](#6-recommendation)
 
+1. [Introduction](#1-introduction)
+
+   1.1 [Problem Analysis](#11-problem-analysis)
+   1.2 [Main- and Sub-Questions](#12-main--and-sub-questions)
+
+
+2. [System Validation in Practice](#2-system-validation-in-practice)
+   
+   2.1 [Content of the Video](#21-content-of-the-video)
+   
+   2.2 [Purpose of the Video](#22-purpose-of-the-video)
+   
+   2.3 [Demonstration Video](#23-demonstration-video)
+   
+   2.4 [Sub-conclusion](#24-sub-conclusion)
+
+
+3. [Coding Quality Standards](#3-coding-quality-standards)
+   
+   3.1 [Introduction](#31-introduction)
+   
+   3.2 [The Linter Log](#32-the-linter-log)
+   
+   3.3 [Summary of the Linter](#33-summary-of-the-linter)
+   
+   3.4 [Sub Conclusion](#34-sub-conclusion)
+
+4. [Functional Testing](#4-functional-testing)
+   
+   4.1 [Introduction](#41-introduction)
+   
+   4.2 [Why Do We Perform a System Test?](#42-why-do-we-perform-a-system-test)
+   
+   4.3 [System Test](#43-system-test)
+   
+   4.4 [Test Results](#44-test-results)
+   
+   4.5 [Sub Conclusion](#45-sub-conclusion)
+
+5. [Conclusion](#5-conclusion)
+   
+   5.1 [Video Validation](#51-video-validation)
+   
+   5.2 [Coding Quality Standards](#52-coding-quality-standards)
+   
+   5.3 [System Validation Tests](#53-system-validation-tests)
+   
+   5.4 [Main Conclusion](#54-main-conclusion)
+
+6. [Recommendation](#6-recommendation)
+
+7. [References](#7-references)
 ---
 # 1. Introduction
 
@@ -93,7 +130,7 @@ The video demonstrates that the Smart Traffic Light System successfully detects 
 ## 3.1 introduction 
 To validate the quality of the source code, a linter was used. A linter is a software tool that performs static code analysis by examining the source code without executing it. The purpose of this analysis is to identify potential programming errors, coding style issues, unused code, and other problems that may affect the maintainability and readability of the software.
 
-to check this we will be using Cppcheck as the linter. The tool was run on the traffic light source code to verify that the code follows good programming practices and does not contain major static analysis warnings. The results of the analysis are included in the linter log file and are discussed in this chapter.
+to check this we will be using Cppcheck as the linter. The tool was run on the traffic light source code to verify that the code follows good programming practices and does not contain major static analysis warnings. The results of the analysis are included in the linter log file and are discussed in this chapter.(Formatting & Linting | Developer.overheid.nl, z.d.)
 
 ## 3.2 the linter log
 
@@ -127,7 +164,7 @@ The results of the Cppcheck analysis show that no critical errors or major code 
 
 To verify that the Smart Traffic Light System functions correctly in practice, a series of system validation tests were performed. These tests were designed to validate the interaction between the hardware and software components and to confirm that the system behaves according to the specified requirements.
 
-The tests focus on key functionalities such as vehicle detection, traffic light control, pedestrian priority, traffic sequencing, and sensor failure handling. By testing the complete system in realistic scenarios, it is possible to determine whether the implemented solution operates safely, reliably, and as intended.
+The tests focus on key functionalities such as vehicle detection, traffic light control, pedestrian priority, traffic sequencing, and sensor failure handling. By testing the complete system in realistic scenarios, it is possible to determine whether the implemented solution operates safely, reliably, and as intended.(Powell & Smalley, 2025)
 
 ## 4.2 Why Do We Perform a System Test?
 
@@ -205,4 +242,6 @@ By following these recommendations, the Smart Traffic Light System can become mo
 
 # 7. References
 
-Formatting & linting | Developer.overheid.nl. (z.d.). Geraadpleegd op 12 mei 2026, van https://developer.overheid.nl/kennisbank/front-end/formatting-linting
+Formatting & linting | Developer.overheid.nl. (z.d.). Date of retrieval 12,05,2026 van https://developer.overheid.nl/kennisbank/front-end/formatting-linting
+
+Powell, P., & Smalley, I. (2025, 17 november). System testing. What is system testing? Date of retrieval 15,05,2026, van https://www.ibm.com/think/topics/system-testing
