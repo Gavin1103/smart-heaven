@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: BridgeMotion.h — Bridge stepper + servo barrier motion control
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #ifndef BRIDGE_MOTION_H
 #define BRIDGE_MOTION_H
 

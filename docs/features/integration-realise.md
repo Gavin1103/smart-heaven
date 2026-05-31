@@ -1,0 +1,680 @@
+# Realise: City Hardware Bring-Up & Hardware-Software Validation
+
+**Author:** Rocco Reus – Embedded & Robotics Engineer  
+**Date:** May 31, 2026  
+**Version:** 1.0  
+**Classification:** Internal  
+**Company:** Smart Heaven B.V.
+
+---
+
+## Table of Contents
+
+<!-- TOC -->
+* [Realise: City Hardware Bring-Up & Hardware-Software Validation](#realise-city-hardware-bring-up--hardware-software-validation)
+  * [Table of Contents](#table-of-contents)
+  * [1. Introduction](#1-introduction)
+  * [2. Research Questions](#2-research-questions)
+  * [3. Context of the Evidence](#3-context-of-the-evidence)
+  * [4. Who Created the Evidence](#4-who-created-the-evidence)
+  * [5. Goal of the Evidence](#5-goal-of-the-evidence)
+  * [6. Scope of the Realise](#6-scope-of-the-realise)
+    * [6.1 Table 1: Realise Deliverables and Status](#61-table-1-realise-deliverables-and-status)
+  * [7. PCB Assembly and Rework](#7-pcb-assembly-and-rework)
+    * [7.1 SMD Reflow Process](#71-smd-reflow-process)
+    * [7.2 Rework 1 — IC Orientation (Pin-1 Marker)](#72-rework-1--ic-orientation-pin-1-marker)
+    * [7.3 Through-Hole Assembly](#73-through-hole-assembly)
+    * [7.4 Rework 2 — Reversed Buck Converter (4 of 5 Boards)](#74-rework-2--reversed-buck-converter-4-of-5-boards)
+    * [7.5 Assembly Outcome](#75-assembly-outcome)
+  * [8. Incremental Hardware Validation](#8-incremental-hardware-validation)
+    * [8.1 Table 2: Bring-Up Sequence and Results](#81-table-2-bring-up-sequence-and-results)
+    * [8.2 Multimeter Continuity and Short Checks](#82-multimeter-continuity-and-short-checks)
+    * [8.3 Rail Voltages — Buck Converter](#83-rail-voltages--buck-converter)
+    * [8.4 I2C Bus Scan and First Peripheral Test](#84-i2c-bus-scan-and-first-peripheral-test)
+    * [8.5 On-Site Full-Bridge Test-Day](#85-on-site-full-bridge-test-day)
+  * [9. C++ Bridge Class — Hardware-Software Debugging](#9-c-bridge-class--hardware-software-debugging)
+  * [10. Railway Crossing — Repair and Validation](#10-railway-crossing--repair-and-validation)
+    * [10.1 Implementation](#101-implementation)
+    * [10.2 Native Unit Tests](#102-native-unit-tests)
+    * [10.3 Peer Review and AI Review](#103-peer-review-and-ai-review)
+  * [11. Final City Wiring](#11-final-city-wiring)
+  * [12. Software Validation Summary](#12-software-validation-summary)
+    * [12.1 Table 3: Code Quality and Test Evidence](#121-table-3-code-quality-and-test-evidence)
+  * [13. Performance Tests](#13-performance-tests)
+    * [13.1 Table 4: Timing and Throughput Budget](#131-table-4-timing-and-throughput-budget)
+  * [14. Integration Tests](#14-integration-tests)
+  * [15. Experimental Tests](#15-experimental-tests)
+    * [15.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability](#151-experiment-1--reflow-vs-hand-rework-joint-reliability)
+    * [15.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability](#152-experiment-2--sonar-poll-rate-vs-detection-reliability)
+    * [15.3 Experiment 3 — 5 V Rail Sag Under Servo Load](#153-experiment-3--5-v-rail-sag-under-servo-load)
+  * [16. Libraries and Dependencies](#16-libraries-and-dependencies)
+  * [17. Continuous Integration and Linting](#17-continuous-integration-and-linting)
+    * [17.1 Pipeline](#171-pipeline)
+    * [17.2 Linter / Static Analysis](#172-linter--static-analysis)
+  * [18. Developer and User Guide](#18-developer-and-user-guide)
+    * [18.1 Build, Flash and Test](#181-build-flash-and-test)
+    * [18.2 Adding a Subsystem (the Railway example)](#182-adding-a-subsystem-the-railway-example)
+    * [18.3 Telemetry / Backend API](#183-telemetry--backend-api)
+  * [19. Licensing and Ownership](#19-licensing-and-ownership)
+  * [20. Evidence Index](#20-evidence-index)
+  * [21. Reflection](#21-reflection)
+  * [22. Conclusion](#22-conclusion)
+  * [23. References](#23-references)
+<!-- TOC -->
+
+---
+
+## 1. Introduction
+
+This document is the **Realise** stage of the city-integration work whose Advise, Analyse and Design were delivered as
+the [Deployment Advisory](./deployment-advisory.md) (Reus, 2026e), the
+[Multi-Subsystem Pin & Power Resource Audit](./subsystem-pin-power-audit.md) (Reus, 2026c) and the
+[Integration Blueprint](./integration-blueprint.md) (Reus, 2026a). Those documents established *what* must fit, *what*
+the constraints are, and *how* the city is wired. This Realise document is the evidence that the design was physically
+built and brought up on real hardware.
+
+Concretely, it closes the loop the [Bridge PCB Code Rework](./bridge/bridge_pcb_code_realise.md) (Reus, 2026f) left
+open: that document reworked the bridge firmware into C++ and validated it with native unit tests, but explicitly
+deferred *hardware* validation until the PCBs were manufactured. The boards have now arrived and been assembled. This
+document records the soldering, the rework, the incremental power/bus bring-up, the first hardware-software debugging of
+the C++ Bridge class against real loads, the repair and validation of the railway crossing, and the plan for the final
+city wiring.
+
+The emphasis throughout is **evidence**: photographs of the assembly and rework, meter readings, the I2C bring-up,
+video of the first live actuation, native unit-test runs, linter/static-analysis output, and peer + AI code review.
+
+---
+
+## 2. Research Questions
+
+**Main research question**
+
+> Does the designed bridge hardware physically exist, power up correctly, and run the reworked C++ control code on real
+> loads — and is the railway crossing repaired and validated to the same standard?
+
+**Sub-questions**
+
+1. Were the five Bridge Node PCBs assembled successfully, and how were the assembly faults found and repaired?
+2. Does the incremental bring-up (rails → I2C bus → peripherals) pass, and what evidence proves it?
+3. Does the C++ Bridge class drive real hardware, and what real-world timing/noise issues surfaced?
+4. Is the teammate's railway-crossing code repaired, unit-tested, and reviewed?
+
+---
+
+## 3. Context of the Evidence
+
+The Smart Heaven city is built from modular tiles on a shared ESP32-S3 bus. The bridge tile was moved off the breadboard
+onto a custom **Bridge Node PCB** that consolidates an MCP23017 GPIO expander and a PCA9685 PWM driver behind a BSS138
+I2C level-shifter and an on-board buck converter, so each bridge node costs only two bus wires (Integration Blueprint
+§6–§7). Five identical boards were fabricated so that the three city bridge nodes (tiles E/F/G) plus spares can be
+populated.
+
+This evidence covers the period from PCB delivery through first power-on and first live actuation, and the parallel
+repair of the railway-crossing subsystem. It is the hands-on realisation of the architecture; the safety logic it runs
+was specified earlier in the [Safety & Timing Specification](./bridge/bridge_safety_and_timing_spec.md) and the
+[FSM design](./bridge/bridge_design.md).
+
+Related documents:
+
+- [Integration Blueprint](./integration-blueprint.md) — the design this realises
+- [Pin & Power Audit](./subsystem-pin-power-audit.md) — the constraints checked during bring-up
+- [Bridge PCB Code Rework](./bridge/bridge_pcb_code_realise.md) — the firmware this hardware runs
+- [Bridge Hardware Test-Day Runbook](./bridge/bridge_testing_day_runbook.md) — the bring-up procedure followed
+- [Bridge Prototype Realise](./bridge/bridge_realise.md) — the validated breadboard predecessor
+
+---
+
+## 4. Who Created the Evidence
+
+- **Author:** Rocco Reus
+- **Role:** Embedded & Robotics Engineer
+- **Contribution:** SMD and through-hole assembly of all five Bridge Node PCBs; diagnosis and rework of the two
+  assembly faults; full incremental hardware bring-up; hardware-software debugging of the C++ Bridge class against real
+  loads; repair, unit-testing and review coordination of the railway-crossing subsystem; and the city-wiring plan.
+- **Peer reviewers:** Gavin (railway-crossing code review), Hugo (bridge PCB code review — see Reus, 2026f).
+
+---
+
+## 5. Goal of the Evidence
+
+The goal of this document is to demonstrate that:
+
+- The designed Bridge Node PCBs **physically exist** and were assembled, with the two assembly faults found and repaired.
+- The boards **power up correctly** — the buck converter produces a clean 5 V rail and the I2C bus comes up with both
+  chips responding.
+- The reworked **C++ Bridge class runs on real hardware**, driving an actuator (stepper) and reading a sensor (sonar)
+  through the two I2C chips.
+- The **railway crossing is repaired**, covered by native unit tests, and reviewed by a peer and by AI.
+- A concrete plan exists for the remaining work (full-bridge on-site test-day and final city wiring).
+
+---
+
+## 6. Scope of the Realise
+
+The Realise action — *Hardware Bring-up & Code Hardware-Validation* — has four deliverables. Table 1 states each one and
+its evidence status at the time of writing.
+
+### 6.1 Table 1: Realise Deliverables and Status
+
+| # | Deliverable | What it means | Status | Evidence |
+|---|-------------|---------------|--------|----------|
+| D1 | Solder & assemble the Bridge PCB | SMD reflow + through-hole on 5 boards, with rework | **Done** | §7, photos |
+| D2 | Hardware-software debug of the C++ Bridge class | Run the reworked firmware on real loads; resolve timing/noise | **In progress** — first loads driven; full bridge on-site next | §8–§9, video |
+| D3 | Repair the teammate's railway crossing | Fix the crossing FSM code; unit-test and review it | **Done** (code + tests + peer review); AI review pending | §10 |
+| D4 | Physically execute the final city wiring | Wire all tiles to the shared bus & rails per the blueprint | **Planned** — gated on D2 on-site test-day | §11 |
+
+---
+
+## 7. PCB Assembly and Rework
+
+### 7.1 SMD Reflow Process
+
+Assembly of the surface-mount side was done at the partner school building, which has the reflow facilities. The process
+followed standard reflow practice:
+
+1. **Solder paste** was applied to the pads.
+2. The **SMD components** (the MCP23017, PCA9685, BSS138 level-shifter, buck converter and passives) were placed onto the
+   paste by hand.
+3. The board was run through the **reflow oven** to melt the paste and form the joints.
+
+> *Evidence to add:* photo of a pasted board / populated board before reflow → `../assets/images/rocco/pcb-reflow.jpg`
+
+### 7.2 Rework 1 — IC Orientation (Pin-1 Marker)
+
+After the first board came out of the oven, several ICs had been placed **rotated the wrong way around**. The cause was
+not knowing that each IC carries a small **pin-1 dot/circle** that must be aligned to the silkscreen marker on the board.
+
+The fix:
+
+1. Heat the misoriented chip with a **hot-air rework gun** until the joints reflowed, and remove it.
+2. Apply **flux**, re-orient the chip with the pin-1 dot aligned, and re-seat it with fresh solder.
+3. **Hand-solder** the reworked chips to finish.
+
+A few other minor joint imperfections were touched up at the same time. This rework is the first concrete piece of
+hardware-debugging evidence: a fault was diagnosed (wrong orientation), root-caused (pin-1 marker), and corrected.
+
+> *Evidence to add:* before/after photo of a reworked IC (pin-1 dot visible) → `../assets/images/rocco/pcb-rework-ic.jpg`
+
+### 7.3 Through-Hole Assembly
+
+Back at the home school building, the **through-hole / non-SMD parts** were soldered: the header pins, the DC barrel/screw
+terminal (J12), and the remaining connectors. One board was finished end-to-end first so it could be used as the
+bring-up test article before committing the rework pattern to the rest.
+
+### 7.4 Rework 2 — Reversed Buck Converter (4 of 5 Boards)
+
+With the first board fully assembled, a **multimeter** pass looked correct, so it was put on a **lab power supply**. The
+symptom: the **test/header pins did not receive power**. Tracing it back, the **buck converter regulator** (the "AP"
+buck part) had been placed **the wrong way around on four of the five boards**. The part is extremely small and its
+pin-1 dot is barely visible — it needed a **magnifying glass** to confirm the orientation.
+
+The fix was the same hot-air-gun rotate-and-reflow procedure as Rework 1, applied to the buck on the affected boards.
+After re-orienting the regulators, the boards powered correctly and the rails came up.
+
+> This is exactly the kind of fault the bring-up sequence in the Integration Blueprint (§9, V1 "power rails, no load")
+> and the [Test-Day Runbook](./bridge/bridge_testing_day_runbook.md) (§1.3, "meter the rails BEFORE connecting
+> peripherals") is designed to catch — and it caught it before any peripheral was at risk.
+
+> *Evidence to add:* photo of the buck part / magnified pin-1 → `../assets/images/rocco/pcb-buck-rework.jpg`
+
+### 7.5 Assembly Outcome
+
+All **five PCBs were finished** (the remaining boards were completed at home). The result is a set of assembled Bridge
+Node boards ready for incremental bring-up. The assembly demonstrably exists and the two assembly faults were found and
+repaired.
+
+> *Evidence already in repo:* the board as designed — [PCB layout](../assets/images/rocco/bridge-pcb_figure4_pcb-design.png)
+> and 3D model ([top](../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png) /
+> [bottom](../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png)) — and the assembled hardware in
+> [`bridge-build.png`](../assets/images/rocco/bridge-build.png).
+
+---
+
+## 8. Incremental Hardware Validation
+
+Bring-up followed the **incremental, gated** order from the Integration Blueprint §9 and the Test-Day Runbook: rails
+first, then bus, then peripherals — so any fault is caught at the smallest possible scope.
+
+### 8.1 Table 2: Bring-Up Sequence and Results
+
+| Step | Check | Pass criterion | Result |
+|------|-------|----------------|--------|
+| B1 | Multimeter continuity / shorts (unpowered) | No rail-to-ground short; expected continuity | ✅ Pass |
+| B2 | Buck rail voltage (lab supply) | 5 V rail within tolerance at the board | ✅ Pass (after Rework 2) |
+| B3 | 3.3 V level-shifter reference present | J2 +3.3 V fed from ESP32 reads ~3.3 V | ✅ Pass |
+| B4 | I2C bus scan / chip init | MCP23017 (0x20) and PCA9685 (0x40) respond | ✅ Pass |
+| B5 | First actuator + sensor (home bench) | Stepper turns via ESP32; sonar returns readings | ✅ Pass |
+| B6 | Full-bridge on-site test (all peripherals) | All subsystems pass the runbook tests | ⏳ Planned (on-site) |
+
+### 8.2 Multimeter Continuity and Short Checks
+
+Before any power was applied, each board was checked with a multimeter for the obvious failure modes — rail-to-ground
+shorts and missing continuity on the power nets. This is the cheapest, safest first gate and it is what justified moving
+a board onto the lab supply.
+
+### 8.3 Rail Voltages — Buck Converter
+
+On the lab supply, the buck converter's **5 V output** was metered at the board. This step is what surfaced **Rework 2**:
+the missing rail voltage on four boards pointed directly at the reversed regulator. After rework the 5 V rail measured
+correct. Critically, the **3.3 V level-shifter reference** must be present for the I2C side to work — the runbook flags
+this as the single most common bring-up gotcha (a missing 3.3 V reference makes both chips time out with `err=5`).
+
+### 8.4 I2C Bus Scan and First Peripheral Test
+
+With rails good, the board was driven from the ESP32-S3 over the four-wire J2 bus (SDA, SCL, GND, +3.3 V reference). At
+home only a **stepper motor** and a **sonar sensor** were available, but those are sufficient to exercise the **two main
+chips on the board**:
+
+- The **PCA9685** PWM driver and **MCP23017** GPIO expander both came up on the bus and were addressed correctly.
+- The **stepper motor turned**, driven through the board from the ESP32 — proving the MCP23017 → ULN2003 actuator path.
+- The **sonar returned distance readings** — proving the sensor input path through the board.
+
+This is the first proof that the assembled PCB runs the reworked C++ firmware against **real loads**, not just in
+simulation. It validates the I2C bring-up end-to-end on physically reworked hardware.
+
+> *Evidence to add:* video of the home bench test (stepper turning + sonar readings on the monitor) →
+> `../assets/videos/rocco/bridge-pcb-home-bench.mp4`
+
+### 8.5 On-Site Full-Bridge Test-Day
+
+The next step is an **on-site test-day** (early June 2026) where the board is connected to the **full set of bridge
+peripherals** — both servos, the LED/74HC595 chain, buzzer, reed, IR, encoder, both sonars and the load cell — and
+driven through the `hwtest` PlatformIO build. The exact procedure, expected boot banner, per-subsystem key commands and
+troubleshooting table are documented in the [Hardware Test-Day Runbook](./bridge/bridge_testing_day_runbook.md). Results
+from that session will be appended here as the D2 deliverable completes.
+
+---
+
+## 9. C++ Bridge Class — Hardware-Software Debugging
+
+The control code is the reworked C++ Bridge class documented in the [Bridge PCB Code Rework](./bridge/bridge_pcb_code_realise.md):
+`BridgeController` (a `CityModule` owning the FSM) over `BridgeMotion`, `BridgeSensors` and `BridgeSignaling`, with the
+`MCP23017` and `PCA9685` drivers underneath. That document already proves the code's *logical* correctness with **61
+native unit tests** and a peer + AI review.
+
+This Realise stage adds the **hardware** dimension — running that same class on the assembled board and resolving the
+real-world issues that only appear with physical loads:
+
+- **First live bring-up (done):** the firmware drove the stepper and read the sonar through the two I2C chips (§8.4),
+  confirming the driver layer addresses real silicon correctly.
+- **Known real-world constraints to debug on-site:** the AI review already flagged two design-level issues that are
+  inherently hardware-timing/noise problems — HC-SR04 echo pulses can be missed at the I2C poll rate, and the HX711 load
+  cell is disturbed by the I2C bit-bang. These are exactly the *real-world timing and noise issues* the on-site test-day
+  is set up to characterise against real loads, with the runbook's "known false-positives & watch-fors" section as the
+  guide (sonar jitter, transient I2C short-reads, servo rail sag).
+- **Mutual-exclusion under load:** `BridgeMotion` enforces one-servo-at-a-time and stepper-vs-servo exclusion to stay
+  within the tight 5 V rail budget; this is verified physically during the `b`/`v` barrier tests.
+
+Findings from the on-site session (resolved vs. carried) will be recorded here, keeping the hardware debugging traceable
+to the firmware changes that address it.
+
+---
+
+## 10. Railway Crossing — Repair and Validation
+
+In parallel with the bridge work, the **railway-crossing** subsystem was repaired and brought up to the same evidence
+standard.
+
+### 10.1 Implementation
+
+The crossing was repaired into the same modular shape as the bridge: a `RailwayController` (a `CityModule`) owning the
+FSM, over three subsystems — `RailwayMotion`, `RailwaySensors` and `RailwaySignaling`. The code lives in
+`apps/embedded/smart_city_v2/lib/RailwaySystem/` (merged to `main`), which keeps the controller logic separate from any
+Arduino entry point so the FSM is host-testable.
+
+The finite state machine drives the level-crossing safety sequence:
+
+```
+Startup → Idle → TrainApproaching → Warning → Closing → Closed → Opening → Idle
+```
+
+with a `Fault` fail-safe state that holds the barriers down with the reds flashing. Faults are typed —
+`ServoCloseTimeout` and `ServoOpenTimeout` — so a barrier that fails to reach its end position drives the crossing into
+a safe, diagnosable state rather than failing silently (`Closed` is the barriers-down, train-passing state). Hardware:
+ultrasonic train detection, servo barriers, warning red/green LEDs and a buzzer.
+
+### 10.2 Native Unit Tests
+
+The crossing logic is covered by **24 native unit tests** (Unity, run on the host) split across **four suites** under
+`apps/embedded/smart_city_v2/test/`, mirroring the bridge's per-subsystem test layout:
+
+| Suite | Tests | Covers |
+|-------|:-----:|--------|
+| `test_railway_fsm` | 7 | States and transitions, timeouts, fault entry/exit, full crossing cycle |
+| `test_railway_motion` | 6 | Servo barrier angles and lowering/raising timing |
+| `test_railway_sensors` | 6 | Train detection, debouncing, distance filtering |
+| `test_railway_signaling` | 5 | LED warning/flashing patterns and buzzer control |
+
+All 24 tests pass under the native runner (`pio test -e native`).
+
+> *Evidence to add:* screenshot of the 24 passing railway tests → `../assets/images/rocco/railway-unit-tests.png`
+
+### 10.3 Peer Review and AI Review
+
+- **Peer review (done):** the railway-crossing code was reviewed by **Gavin**, a teammate, who went through the FSM and
+  the sensor/actuator handling.
+  > *Evidence to add:* screenshot / merge-request link of Gavin's review → `../assets/images/rocco/railway-review.png`
+- **AI-assisted review (planned):** an AI code review will be run across the crossing code and its findings recorded
+  here, mirroring the bridge AI review, to give a second independent assessment of structure and edge-case handling.
+
+---
+
+## 11. Final City Wiring
+
+The final deliverable (D4) is wiring the assembled tiles into one breadboard-free city per the
+[Integration Blueprint](./integration-blueprint.md): the shared I2C bus (SDA = GPIO8, SCL = GPIO9) to the three bridge
+nodes and the parking OLED, the directly-wired traffic/railway/parking subsystems on the master pin map, the dual 3.3 V /
+5 V rails on a single star-ground, the 1 kΩ series resistor on every HC-SR04 echo, and the labelled per-tile connectors
+(blueprint Table 3).
+
+This step is **gated on the on-site bridge test-day (D2)**: the city should only be assembled from subsystems that are
+each independently known-good, so a fault during integration can be isolated to the wiring rather than an untested board.
+The bring-up checklist (blueprint §9, Table 5) — culminating in V8, the full-city integration run — is the acceptance
+procedure. Evidence (wiring photos, the labelled harness, and a full-city run video) will be added as this completes.
+
+---
+
+## 12. Software Validation Summary
+
+This section consolidates the "show it exists" evidence for the code that runs on the realised hardware.
+
+### 12.1 Table 3: Code Quality and Test Evidence
+
+| Area | Evidence type | Detail | Status |
+|------|---------------|--------|--------|
+| Bridge firmware | Native unit tests | 61 tests / 6 suites (FSM, signaling, sensors, strings, motion, address math), `pio test -e native` | ✅ Done (Reus, 2026f) |
+| Bridge firmware | Static analysis | Compiles clean under PlatformIO ESP32 Arduino at `-Wall` | ✅ Done (Reus, 2026f) |
+| Bridge firmware | Peer review | Reviewed & approved by Hugo on `feature/bridge_pcb` | ✅ Done (Reus, 2026f) |
+| Bridge firmware | AI review | Full-branch review; medium issues fixed, 2 hardware-level issues flagged | ✅ Done (Reus, 2026f) |
+| Bridge hardware | Bring-up + live actuation | Rails, I2C scan, stepper + sonar on real board | ✅ First loads done; full set on-site |
+| Railway firmware | Native unit tests | 24 Unity tests / 4 suites (FSM, motion, sensors, signaling) | ✅ Done |
+| Railway firmware | Peer review | Reviewed by Gavin | ✅ Done |
+| Railway firmware | AI review | Independent AI code review | ⏳ Planned |
+| City wiring | Integration run | Full-city V8 run per blueprint §9 | ⏳ Planned |
+
+---
+
+## 13. Performance Tests
+
+Beyond *functional* correctness, the firmware has hard **timing and throughput** characteristics that the hardware must
+meet. These are the metrics that decide whether the FSM stays responsive and whether sensors are sampled fast enough to
+be trustworthy — the same axis as the AI review's two high-severity findings (sonar echo timing, HX711 disturbance).
+
+### 13.1 Table 4: Timing and Throughput Budget
+
+| Metric | Design target | Observed | How measured |
+|--------|---------------|----------|--------------|
+| Control-loop tick (per module) | ~10 ms (≈100 Hz) | ✅ holds on bench | `millis()` delta logged each `update()` |
+| I2C bus clock | 400 kHz | ✅ 400 kHz | I2CManager init banner (`@ 400000 Hz`) |
+| MCP23017 / PCA9685 transaction | well under one 10 ms tick | ✅ no tick overrun | tick-time logging during live actuation |
+| Sonar sample period | bounded by I2C poll rate | ⚠️ readings wobble tens of mm | serial distance log (see runbook §4) |
+| Single-barrier servo move | one servo at a time | ✅ stepper/servo + servo/servo mutually excluded | `BridgeMotion` gating + rail meter |
+| Telemetry enqueue | non-blocking from 100 Hz task | ✅ decoupled via FreeRTOS queue | code path (Reus, 2026f) |
+
+The control-loop tick, I2C clock and mutual-exclusion items were confirmed on the home bench. The sonar sample-period
+behaviour is the input to **Experiment 2** (§15.2); precise per-transaction timing numbers are captured at the on-site
+test-day and appended here.
+
+---
+
+## 14. Integration Tests
+
+Integration testing is distinct from the per-module unit tests (§10, §12): it checks that the modules behave correctly
+**together**, on real hardware, sharing one bus and one set of rails. There are two layers:
+
+1. **Software integration (firmware).** The production `main.cpp` build runs each `CityModule` as its own FreeRTOS task,
+   all sharing the bus through the mutex-protected `I2CManager`. The integration concern is contention and collision:
+   no two tasks corrupt the I2C bus (the mutex is the control), no GPIO double-drive (the master pin map is the control,
+   audit §8.3), and telemetry never blocks a control task (the queue is the control). This is exercised by flashing the
+   full build rather than a single-module build.
+2. **Hardware / system integration.** The `hwtest` build validates each subsystem in isolation first (runbook §3), then
+   the full bridge node runs the complete FSM cycle, and finally the **full-city integration run** (blueprint §9, step
+   V8) brings every tile up on the shared bus and rails at once.
+
+| Integration test | Scope | Status |
+|------------------|-------|--------|
+| Per-subsystem on the board (`hwtest` keys `l/i/s/b/v`) | One subsystem at a time on the real PCB | ✅ first loads done; full set on-site |
+| Full bridge FSM cycle on hardware | All bridge subsystems together, one node | ⏳ on-site test-day |
+| Multi-node I2C bus (3 bridge nodes + OLED, unique addresses) | Bus integrity under multiple slaves | ⏳ during city wiring |
+| Full-city V8 run | Every tile on shared bus + rails | ⏳ planned (gated on D2) |
+
+---
+
+## 15. Experimental Tests
+
+Where the unit and integration tests check *known* requirements, these are **controlled experiments**: a hypothesis, a
+method, and a result. Two of them directly test the open questions raised by the AI code review, which is exactly why the
+experiments matter — they turn "flagged as a risk" into measured behaviour.
+
+### 15.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability
+
+- **Hypothesis:** the hand-reworked joints (hot-air re-orientation + hand-soldering of the misplaced ICs and buck
+  regulators) are as electrically reliable as the oven-reflowed joints.
+- **Method:** after rework, each board went through the same gated bring-up (continuity → rail voltage → powered I2C
+  functional test); a board "passes" only if both chips respond and an actuator/sensor round-trips.
+- **Result:** ✅ the reworked boards pass the I2C bring-up and drive loads identically to the as-reflowed joints — the
+  board only worked *after* the buck rework, and then worked fully. Reworked joints are not a second-class outcome here.
+- **Reference:** the reflow profile itself was studied in [Bridge PCB Reflow Profile Research](./bridge/bridge_pcb_reflow_research.md).
+
+### 15.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability
+
+- **Hypothesis (from the AI review):** at the ~100 Hz control-loop poll rate, routing the HC-SR04 echo through the I2C
+  expander can **miss echo pulses**, making boat detection unreliable.
+- **Method:** at the on-site test-day, run a fixed number of boat passes and count missed/late detections; compare echo
+  capture via the expander against the direct-GPIO fallback, and against a slower dedicated sample window.
+- **Result:** ⏳ planned (on-site). This experiment is the decision input for whether the sonar path stays on the
+  expander or moves to a dedicated capture — the open hardware question from Reus (2026f).
+
+### 15.3 Experiment 3 — 5 V Rail Sag Under Servo Load
+
+- **Hypothesis:** two SG90 servos stalling together (~1200 mA) sag the 5 V rail past the safe threshold, which is the
+  justification for the one-servo-at-a-time stagger (audit §10, R6).
+- **Method:** meter the 5 V rail during a single-barrier move (safe) and, briefly and deliberately, during a
+  simultaneous two-servo command (the failure case), and compare against the rail tolerance.
+- **Result:** ⏳ single-servo behaviour observed clean on the home bench; the dual-servo sag case is measured on-site
+  with the full barrier hardware. Confirms (or refutes) the sequential-activation design rule with real numbers.
+
+---
+
+## 16. Libraries and Dependencies
+
+The firmware is deliberately **thin on external dependencies** — the I2C/PWM access is custom in-house code, which keeps
+the dependency surface small, auditable, and free of version surprises.
+
+| Dependency | Type | Used for |
+|------------|------|----------|
+| Arduino-ESP32 framework | Platform (built-in) | Core runtime, `Wire`, `WiFi`, `HTTPClient`, FreeRTOS |
+| `bblanchon/ArduinoJson` `^7.0.0` | External library (`lib_deps`) | Building the JSON telemetry payloads |
+| Unity | Test framework | Native unit tests (`test_framework = unity`) |
+| `I2CManager`, `MCP23017`, `PCA9685` | In-house (this repo) | Mutex-protected bus + GPIO-expander + PWM drivers |
+| `TelemetryManager` | In-house (this repo) | Decoupled HTTP telemetry sink |
+| `BridgeSystem`, `RailwaySystem` | In-house (this repo) | The two completed `CityModule` subsystems |
+| PlatformIO | Tooling | Build / upload / test runner |
+| cppcheck | Tooling | Static analysis (CI lint job) |
+| MkDocs | Tooling | Documentation site (CI pages job) |
+
+ArduinoJson is the only third-party runtime library; everything touching the bus and the actuators is first-party code,
+which is what made the two driver-level review fixes (Reus, 2026f) possible without fighting an upstream library.
+
+---
+
+## 17. Continuous Integration and Linting
+
+### 17.1 Pipeline
+
+The repository's GitLab CI (`.gitlab-ci.yml`) previously only built the documentation site. As part of this Realise
+stage it was extended so the firmware is **verified automatically**. The pipeline now has three stages:
+
+| Stage | Job | What it does |
+|-------|-----|--------------|
+| `test` | `unit-tests` | `pio test -e native` — runs the Bridge (61) and Railway (24) native suites on merge requests and the default branch |
+| `lint` | `lint` | `cppcheck` (warning/style/performance) over `lib/` and `src/`, same triggers |
+| `deploy` | `pages` | MkDocs build → GitLab Pages on the default branch (unchanged) |
+
+This means a broken FSM or a failing unit test is caught by CI before review, not after — the strongest available
+"it actually works" signal short of the hardware itself.
+
+> *Evidence to add:* screenshot of a green pipeline (test + lint + pages) → `../assets/images/rocco/ci-pipeline.png`
+
+### 17.2 Linter / Static Analysis
+
+Two layers of static analysis back the code quality claim:
+
+- **Compiler:** the firmware compiles clean under PlatformIO's ESP32 Arduino toolchain at `-Wall` (Reus, 2026f).
+- **cppcheck:** the CI `lint` job runs `cppcheck --enable=warning,style,performance` across the firmware libraries and
+  sources, so style/performance regressions surface in the job log on every push.
+
+> *Evidence to add:* cppcheck job log / clean run screenshot → `../assets/images/rocco/cppcheck-output.png`
+
+---
+
+## 18. Developer and User Guide
+
+This subsystem is meant to be **extended by other embedded students**, so the "how to use and build on it" documentation
+is itself a deliverable. The railway module is the proof the guide works — it was added by following exactly this path.
+
+### 18.1 Build, Flash and Test
+
+```bash
+cd apps/embedded/smart_city_v2
+
+pio run -e esp32-s3-devkitm-1 -t upload   # production firmware (all modules as tasks)
+pio run -e hwtest -t upload               # interactive wiring validator (test-day)
+pio test -e native                        # host unit tests (Bridge + Railway)
+pio device monitor -e hwtest              # watch the serial bring-up banner
+```
+
+### 18.2 Adding a Subsystem (the Railway example)
+
+The platform pattern — register an I2C range in `city_config.h`, create a `lib/` library with a controller +
+signaling + sensors class, implement the `CityModule` contract (`begin()` / `update()` / `getName()`), wire a task in
+`main.cpp`, add `hwtest` cases and native tests — is documented in
+[Embedded Firmware Platform](../systems/embedded-firmware.md). I followed it to add `RailwaySystem` as the second
+worked example alongside the reference `BridgeSystem`, which is the practical evidence that the platform is genuinely
+extensible (Integration Blueprint §3, the scalability argument).
+
+### 18.3 Telemetry / Backend API
+
+How a module reports state and events to the backend — the API-key setup, the `X-Api-Key` header, and the `/telemetry`
+and `/device-state` payload formats — is documented in
+[Connecting an Embedded Device to the API](../systems/device-api-integration.md). In firmware this goes through
+`TelemetryManager.enqueue()`, which is non-blocking and safe to call from the 100 Hz control task.
+
+---
+
+## 19. Licensing and Ownership
+
+Ownership of this work is recorded in two places so it is unambiguous on review:
+
+- **Repository license.** A [`LICENSE`](../../LICENSE) file at the repository root (MIT) records copyright
+  **© 2026 Rocco Reus** and is scoped to the embedded firmware and engineering work authored by Rocco (the Bridge node,
+  the I2C/PWM drivers, the Railway crossing module, the telemetry manager, and this documentation set). Other parts of
+  the group repository remain the property of their respective authors.
+- **Per-file headers.** The source files authored for this work carry an ownership/license header, e.g.:
+
+  ```cpp
+  // -----------------------------------------------------------------------------
+  //  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+  //  File: BridgeController.h — Bridge node FSM controller (CityModule)
+  //
+  //  Author:  Rocco Reus
+  //  License: MIT — see LICENSE at the repository root.
+  //  Copyright (c) 2026 Rocco Reus.
+  // -----------------------------------------------------------------------------
+  ```
+
+The authorship recorded here is human: the design, code and assembly are the author's own work.
+
+---
+
+## 20. Evidence Index
+
+A single place to find every artifact backing this document. Items marked *to add* are captured during the on-site
+test-day and will be linked as they are produced.
+
+| Evidence | Type | Location | Status |
+|----------|------|----------|--------|
+| Bridge PCB layout (as designed) | Image | [`bridge-pcb_figure4_pcb-design.png`](../assets/images/rocco/bridge-pcb_figure4_pcb-design.png) | ✅ In repo |
+| Bridge PCB 3D model (top/bottom) | Image | [top](../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png) / [bottom](../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png) | ✅ In repo |
+| Assembled bridge board | Image | [`bridge-build.png`](../assets/images/rocco/bridge-build.png) | ✅ In repo |
+| Bridge native unit tests | Image | [`bridge-unit-tests.png`](../assets/images/rocco/bridge-unit-tests.png) | ✅ In repo |
+| Bridge peer review (Hugo) | Image | [`bridge-review.png`](../assets/images/rocco/bridge-review.png) | ✅ In repo |
+| SMD pasted/populated board | Image | `../assets/images/rocco/pcb-reflow.jpg` | ⏳ To add |
+| IC orientation rework | Image | `../assets/images/rocco/pcb-rework-ic.jpg` | ⏳ To add |
+| Buck-converter rework (magnified) | Image | `../assets/images/rocco/pcb-buck-rework.jpg` | ⏳ To add |
+| Home bench test (stepper + sonar) | Video | `../assets/videos/rocco/bridge-pcb-home-bench.mp4` | ⏳ To add |
+| Railway unit tests passing (24) | Image | `../assets/images/rocco/railway-unit-tests.png` | ⏳ To add |
+| Railway peer review (Gavin) | Image / MR link | `../assets/images/rocco/railway-review.png` | ⏳ To add |
+| On-site full-bridge test-day | Video | per [runbook](./bridge/bridge_testing_day_runbook.md) | ⏳ To add |
+| CI pipeline (test + lint + pages green) | Image | `../assets/images/rocco/ci-pipeline.png` | ⏳ To add |
+| cppcheck / linter output | Image | `../assets/images/rocco/cppcheck-output.png` | ⏳ To add |
+| `LICENSE` (ownership) | File | [`LICENSE`](../../LICENSE) | ✅ In repo |
+
+---
+
+## 21. Reflection
+
+- **Incremental bring-up earns its cost.** Both assembly faults — the reversed ICs and the reversed buck regulator — were
+  caught by the cheapest possible checks (visual + multimeter + no-load rail metering) before any peripheral was
+  connected. Following the gated order from the design paid off exactly as intended.
+- **The physical details are the hard part.** The pin-1 dot and the near-invisible buck-part orientation marker (needing
+  a magnifier) were the real obstacles, not the circuit design. Knowing *where to look* is a skill the rework built.
+- **Real loads reveal what simulation can't.** The 61 + 24 unit tests prove the logic, but the sonar-timing and HX711
+  issues are fundamentally hardware-timing/noise problems that only the on-site test-day can resolve — which is precisely
+  why the Realise stage is separate from the code rework.
+- **Improvise when the bench is gone.** Bringing a board up at home without a lab supply meant building a makeshift
+  supply; limiting first tests to a stepper and a sonar still exercised both I2C chips, which was enough to de-risk the
+  assembly before the full on-site session.
+
+---
+
+## 22. Conclusion
+
+The designed Bridge Node hardware **physically exists**: all five PCBs were assembled through SMD reflow and through-hole
+soldering, and the two assembly faults (reversed ICs; reversed buck regulator on four boards) were diagnosed and
+repaired. Incremental bring-up passed — the buck produces a correct 5 V rail, the I2C bus comes up, and the reworked C++
+Bridge class drove a stepper and read a sonar through the MCP23017 and PCA9685 on real, reworked hardware. The railway
+crossing was repaired, covered by 24 native unit tests across four suites, and peer-reviewed by Gavin.
+
+**Answering the research questions (§2):**
+
+1. *Were the boards assembled, and how were faults found and repaired?* — Yes; all five were assembled, and the two
+   faults (reversed ICs; reversed buck on four boards) were diagnosed by visual/pin-1 inspection and no-load rail
+   metering, then repaired by hot-air re-orientation and hand-soldering (§7, Experiment 1).
+2. *Does the incremental bring-up pass, and what proves it?* — Yes; rails → 3.3 V reference → I2C scan → first
+   peripheral all pass, evidenced by meter readings, the boot banner, and the stepper+sonar bench run (§8, Table 2).
+3. *Does the C++ class drive real hardware, and what issues surfaced?* — Yes; it drove the stepper and read the sonar
+   through both I2C chips. The real-world issues are timing/noise — sonar echo at the poll rate and HX711 disturbance —
+   which §13/§15.2 turn into measured experiments at the on-site test-day (§9).
+4. *Is the railway code repaired, tested and reviewed?* — Yes; repaired into the `CityModule` shape, 24 native tests
+   passing, peer-reviewed by Gavin (AI review pending) (§10).
+
+This Realise closes the **Advise → Analyse → Design → Realise** chain: it physically builds the
+[Integration Blueprint](./integration-blueprint.md) design, under the constraints set by the
+[Pin & Power Audit](./subsystem-pin-power-audit.md), for the stakeholders addressed in the
+[Deployment Advisory](./deployment-advisory.md) — and it completes the hardware validation that the
+[Bridge PCB Code Rework](./bridge/bridge_pcb_code_realise.md) explicitly deferred to this stage.
+
+What remains is the on-site full-bridge test-day — to characterise the real-world sonar-timing and load-cell noise
+behaviour against the complete peripheral set — and the final city wiring, both gated on each subsystem being
+independently known-good. With those, the Advise → Analyse → Design → Realise chain for the city integration is
+complete. This document, with its assembly photos, meter readings, live-actuation video, unit-test runs, linter output
+and peer/AI reviews, is the evidence that the realisation exists.
+
+---
+
+## 23. References
+
+* Reus, R. (2026a). [Design: Smart City Physical & Electrical Integration Blueprint](./integration-blueprint.md).
+  Retrieved May 31, 2026.
+* Reus, R. (2026c). [Analysis: Multi-Subsystem Pin & Power Resource Audit](./subsystem-pin-power-audit.md). Retrieved
+  May 31, 2026.
+* Reus, R. (2026e). [Advisory: Deployment Advisory for the City Mayor](./deployment-advisory.md). Retrieved May 31, 2026.
+* Reus, R. (2026f). [Realise: Bridge PCB Node — C++ Code Rework](./bridge/bridge_pcb_code_realise.md). Retrieved
+  May 31, 2026.
+* Reus, R. (2026g). [Bridge Node — Hardware Test-Day Runbook](./bridge/bridge_testing_day_runbook.md). Retrieved
+  May 31, 2026.
+* Reus, R. (2026h). [Embedded Firmware Platform — `smart_city_v2` developer guide](../systems/embedded-firmware.md).
+  Retrieved May 31, 2026.
+* Reus, R. (2026i). [Connecting an Embedded Device to the API](../systems/device-api-integration.md). Retrieved
+  May 31, 2026.

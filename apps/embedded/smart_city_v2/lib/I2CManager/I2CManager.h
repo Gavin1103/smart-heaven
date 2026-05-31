@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: I2CManager.h — Mutex-protected shared I2C bus wrapper
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #pragma once
 
 #include <Arduino.h>

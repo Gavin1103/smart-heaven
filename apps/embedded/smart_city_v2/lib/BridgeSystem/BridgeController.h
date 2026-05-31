@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: BridgeController.h — Bridge node FSM controller (CityModule)
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #ifndef BRIDGE_CONTROLLER_H
 #define BRIDGE_CONTROLLER_H
 

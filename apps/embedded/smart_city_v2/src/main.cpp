@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: main.cpp — Production entry point; wires CityModules into FreeRTOS tasks
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #include <Arduino.h>
 #include <WiFi.h>
 #include "I2CManager.h"

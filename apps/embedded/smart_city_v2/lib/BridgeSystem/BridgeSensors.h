@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: BridgeSensors.h — Bridge sensor inputs (ultrasonic, reed, weight, encoder)
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #ifndef BRIDGE_SENSORS_H
 #define BRIDGE_SENSORS_H
 

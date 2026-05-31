@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: BridgeSignaling.h — Bridge LEDs (74HC595) + buzzer signaling
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #ifndef BRIDGE_SIGNALING_H
 #define BRIDGE_SIGNALING_H
 

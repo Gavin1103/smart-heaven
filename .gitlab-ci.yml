@@ -1,14 +1,67 @@
 image: python:3.9-slim
 
-before_script:
-  - time apt update
-  - time pip install -r requirements.txt
-  - time cd mdocotion && python setup.py install && cd ..
+stages:
+  - test
+  - lint
+  - deploy
 
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
+# =============================================================================
+# Embedded firmware — native unit tests (Bridge node + shared libraries)
+# Runs the PlatformIO `native` environment (Unity) on every push / MR.
+# =============================================================================
+unit-tests:
+  stage: test
+  image: python:3.11           # full image → ships g++/make for the native build
+  tags:
+    - hva
+  before_script:
+    - pip install --quiet platformio
+  script:
+    - cd apps/embedded/smart_city_v2
+    - pio test -e native
+  rules:
+    # Run on merge requests (gate merges) and on the default branch only —
+    # feature branches may not carry the full native build.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# =============================================================================
+# Embedded firmware — static analysis (linter)
+# cppcheck over the firmware libraries and sources. Non-blocking for now so
+# style findings surface in the job log without failing the pipeline.
+# =============================================================================
+lint:
+  stage: lint
+  image: python:3.11
+  tags:
+    - hva
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq cppcheck
+  script:
+    - cppcheck --enable=warning,style,performance --inline-suppr --std=c++17
+      --error-exitcode=1
+      apps/embedded/smart_city_v2/lib apps/embedded/smart_city_v2/src
+  allow_failure: true
+  rules:
+    # Run on merge requests (gate merges) and on the default branch only —
+    # feature branches may not carry the full native build.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# =============================================================================
+# Documentation site — MkDocs build, deployed to GitLab Pages on default branch
+# =============================================================================
 pages:
   stage: deploy
   tags:
     - hva
+  before_script:
+    - time apt update
+    - time pip install -r requirements.txt
+    - time cd mdocotion && python setup.py install && cd ..
   script:
     - time mkdocs build --site-dir public
   artifacts:
@@ -16,6 +69,3 @@ pages:
       - public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
-variables:
-  GIT_SUBMODULE_STRATEGY: recursive
