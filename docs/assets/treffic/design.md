@@ -129,3 +129,9 @@ To verify that the Smart Traffic Light System functions correctly in practice, a
 
 The tests focus on key functionalities such as vehicle detection, traffic light control, pedestrian priority, traffic sequencing, and sensor failure handling. By testing the complete system in realistic scenarios, it is possible to determine whether the implemented solution operates safely, reliably, and as intended.
 
+## 4.2 Why Do We Perform a System Test?
+
+A system test is performed to verify that the complete Smart Traffic Light System functions correctly as a whole. While individual components such as sensors, LEDs, and the microcontroller can be tested separately, a system test validates that all hardware and software components work together as intended.
+
+The purpose of the system test is to confirm that the traffic light system meets its functional requirements, correctly responds to vehicle detection, follows the programmed traffic light sequence, provides pedestrian priority when appropriate, and remains operational in failure scenarios. By testing the complete system in realistic situations, evidence is provided that the implemented solution is reliable, safe, and ready for practical use.
+
