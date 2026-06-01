@@ -60,7 +60,7 @@ void loop() {
 
    traffic1();
    traffic2();
-   pedestrianLight();
+  //  pedestrianLight();
    traffic3();
 
 }
