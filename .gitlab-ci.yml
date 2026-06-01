@@ -41,7 +41,11 @@ lint:
   before_script:
     - apt-get update -qq && apt-get install -y -qq cppcheck
   script:
+    # --check-level=exhaustive analyses every branch: cppcheck >= 2.14 otherwise
+    # emits an informational "normalCheckLevelMaxBranches" note that, on its own,
+    # trips --error-exitcode and fails the job even with zero real findings.
     - cppcheck --enable=warning,style,performance --inline-suppr --std=c++17
+      --check-level=exhaustive
       --error-exitcode=1
       apps/embedded/smart_city_v2/lib apps/embedded/smart_city_v2/src
   allow_failure: true
