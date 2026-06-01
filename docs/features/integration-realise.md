@@ -592,23 +592,23 @@ The authorship recorded here is human: the design, code and assembly are the aut
 A single place to find every artifact backing this document. Items marked *to add* are captured during the on-site
 test-day and will be linked as they are produced.
 
-| Evidence | Type | Location | Status |
-|----------|------|----------|--------|
-| Bridge PCB layout (as designed) | Image | [`bridge-pcb_figure4_pcb-design.png`](../assets/images/rocco/bridge-pcb_figure4_pcb-design.png) | ✅ In repo |
-| Bridge PCB 3D model (top/bottom) | Image | [top](../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png) / [bottom](../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png) | ✅ In repo |
-| Assembled bridge board | Image | [`bridge-build.png`](../assets/images/rocco/bridge-build.png) | ✅ In repo |
-| Bridge native unit tests | Image | [`bridge-unit-tests.png`](../assets/images/rocco/bridge-unit-tests.png) | ✅ In repo |
-| Bridge peer review (Hugo) | Image | [`bridge-review.png`](../assets/images/rocco/bridge-review.png) | ✅ In repo |
-| SMD pasted/populated board | Image | `../assets/images/rocco/pcb-reflow.jpg` | ⏳ To add |
-| IC orientation rework | Image | `../assets/images/rocco/pcb-rework-ic.jpg` | ⏳ To add |
-| Buck-converter rework (magnified) | Image | `../assets/images/rocco/pcb-buck-rework.jpg` | ⏳ To add |
-| Home bench test (stepper + sonar) | Video | `../assets/videos/rocco/bridge-pcb-home-bench.mp4` | ⏳ To add |
-| Railway unit tests passing (24) | Image | `../assets/images/rocco/railway-unit-tests.png` | ⏳ To add |
-| Railway peer review (Gavin) | Image / MR link | `../assets/images/rocco/railway-review.png` | ⏳ To add |
-| On-site full-bridge test-day | Video | per [runbook](./bridge/bridge_testing_day_runbook.md) | ⏳ To add |
-| CI pipeline (test + lint + pages green) | Image | `../assets/images/rocco/ci-pipeline.png` | ⏳ To add |
-| cppcheck / linter output | Image | `../assets/images/rocco/cppcheck-output.png` | ⏳ To add |
-| `LICENSE` (ownership) | File | [`LICENSE`](../../LICENSE) | ✅ In repo |
+| Evidence                                | Type            | Location                                                                                                                                    | Status    |
+|-----------------------------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| Bridge PCB layout (as designed)         | Image           | [`bridge-pcb_figure4_pcb-design.png`](../assets/images/rocco/bridge-pcb_figure4_pcb-design.png)                                             | ✅ In repo |
+| Bridge PCB 3D model (top/bottom)        | Image           | [top](../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png) / [bottom](../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png) | ✅ In repo |
+| Assembled bridge board                  | Image           | [`bridge-build.png`](../assets/images/rocco/bridge-build.png)                                                                               | ✅ In repo |
+| Bridge native unit tests                | Image           | [`bridge-unit-tests.png`](../assets/images/rocco/bridge-unit-tests.png)                                                                     | ✅ In repo |
+| Bridge peer review (Hugo)               | Image           | [`bridge-review.png`](../assets/images/rocco/bridge-review.png)                                                                             | ✅ In repo |
+| SMD pasted/populated board              | Image           | `../assets/images/rocco/pcb-reflow.jpg`                                                                                                     | ⏳ To add  |
+| IC orientation rework                   | Image           | `../assets/images/rocco/pcb-rework-ic.jpg`                                                                                                  | ⏳ To add  |
+| Buck-converter rework (magnified)       | Image           | `../assets/images/rocco/pcb-buck-rework.jpg`                                                                                                | ⏳ To add  |
+| Home bench test (stepper + sonar)       | Video           | `../assets/videos/rocco/bridge-pcb-home-bench.mp4`                                                                                          | ⏳ To add  |
+| Railway unit tests passing (24)         | Image           | `../assets/images/rocco/railway-unit-tests.png`                                                                                             | ✅ In repo |
+| Railway peer review (Gavin)             | Image / MR link | `../assets/images/rocco/railway-review.png`                                                                                                 | ✅ In repo |
+| On-site full-bridge test-day            | Video           | per [runbook](./bridge/bridge_testing_day_runbook.md)                                                                                       | ⏳ To add  |
+| CI pipeline (test + lint + pages green) | Image           | `../assets/images/rocco/ci-pipeline.png`                                                                                                    | ✅ In repo |
+| cppcheck / linter output                | Image           | `../assets/images/rocco/cppcheck-output.png`                                                                                                | ✅ In repo |
+| `LICENSE` (ownership)                   | File            | [`LICENSE`](../../LICENSE)                                                                                                                  | ✅ In repo |
 
 ---
 
