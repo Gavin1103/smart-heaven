@@ -59,11 +59,18 @@ Several sensor technologies are available for vehicle detection. However, not ev
 
 Therefore, it is important to determine which sensor technology is the most suitable choice for the Smart Traffic Light System and which option should be recommended for future implementation within the city.
 ---
+# 2. Main- and Sub-Questions
+## 2.1 Main Question
 
-# 2. Main- and sub-Question
+Which sensor should be recommended for the future implementation of the Smart Traffic Light System in the city?
 
-**Which sensor should be used for the Smart Traffic Light System?**
+## 2.2 Sub-Questions
 
+1. What are the advantages and disadvantages of inductive loop sensors, ultrasonic sensors, and camera detection systems?
+
+2. Which sensor best meets the requirements of the Smart Traffic Light System?
+
+3. Which sensor should be recommended for future implementation in the city?
 ---
 
 
