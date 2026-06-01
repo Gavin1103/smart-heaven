@@ -1,3 +1,7 @@
+// Native-test mock for the PCA9685 driver. The real driver lives in its own
+// library (lib/PCA9685) which `lib_ignore` excludes from the native build, so
+// the bridge code's quoted #include "PCA9685.h" resolves to this stub via
+// `-I test/stubs`. Tests inspect the mock_pca namespace to observe driver I/O.
 #pragma once
 #include <stdint.h>
 #include "I2CManager.h"

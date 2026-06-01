@@ -4,6 +4,7 @@
 
 #include <unity.h>
 #include "stubs/Arduino.h"
+#include "city_config.h"  // PCA_CH_BUZZER and other channel macros (not pulled in by BridgeSignaling.h)
 #include "BridgeSignaling.h"
 
 uint32_t custom_mock_millis = 0;
