@@ -19,14 +19,17 @@
   * [3. Target Audience](#3-target-audience)
   * [4. Problem Statement](#4-problem-statement)
   * [5. Scalability and Infrastructure Benefits](#5-scalability-and-infrastructure-benefits)
-    * [Analysis](#analysis)
-    * [Sub-conclusion](#sub-conclusion)
+    * [5.1 What a city-wide rollout demands](#51-what-a-city-wide-rollout-demands)
+    * [5.2 How the shared bus scales](#52-how-the-shared-bus-scales)
+    * [5.3 Finding: scalable at low marginal cost](#53-finding-scalable-at-low-marginal-cost)
   * [6. Electrical Safety Compliance](#6-electrical-safety-compliance)
-    * [Analysis](#analysis-1)
-    * [Sub-conclusion](#sub-conclusion-1)
+    * [6.1 The risk of mixing power and logic](#61-the-risk-of-mixing-power-and-logic)
+    * [6.2 How the hazards are engineered out](#62-how-the-hazards-are-engineered-out)
+    * [6.3 Finding: a defensible safety standard](#63-finding-a-defensible-safety-standard)
   * [7. Maintenance Footprint](#7-maintenance-footprint)
-    * [Analysis](#analysis-2)
-    * [Sub-conclusion](#sub-conclusion-2)
+    * [7.1 What field maintenance requires](#71-what-field-maintenance-requires)
+    * [7.2 How the design stays maintainable](#72-how-the-design-stays-maintainable)
+    * [7.3 Finding: low and uniform footprint](#73-finding-low-and-uniform-footprint)
   * [8. Main Conclusion](#8-main-conclusion)
   * [9. Recommendation and Go/No-Go Request](#9-recommendation-and-gono-go-request)
   * [10. References](#10-references)
@@ -116,7 +119,14 @@ The following three sections (§5–§7) assess how the integrated platform addr
 
 ## 5. Scalability and Infrastructure Benefits
 
-### Analysis
+### 5.1 What a city-wide rollout demands
+
+A city is not a single installation but many districts added over time. The question that decides rollout cost is
+whether each new district can reuse the existing design, or whether it forces a fresh controller layout and bespoke
+wiring every time — the difference between predictable, incremental cost and cost that climbs with every district
+added. This section assesses how the platform's communication architecture keeps that marginal cost low.
+
+### 5.2 How the shared bus scales
 
 The platform implements a **staged hybrid architecture** designed to balance immediate ease-of-prototype with
 long-term infrastructure scaling. High-complexity modular expansion units (the bridge nodes, Tiles E/F/G) are fully
@@ -143,7 +153,7 @@ This matters financially and infrastructurally for three reasons:
   scheme (Reus, 2026d — Design, §3, §7), so the engineering is validated once and reused, reducing both design cost and
   the risk of per-district mistakes.
 
-### Sub-conclusion
+### 5.3 Finding: scalable at low marginal cost
 
 The shared bus topology makes the platform **scalable at low marginal cost**: districts are added by connecting to a
 standardized bus rather than by redesigning the controller, and the design has been shown to fit the current city
@@ -153,7 +163,15 @@ efficiently. From an infrastructure and budget standpoint, the platform is suita
 
 ## 6. Electrical Safety Compliance
 
-### Analysis
+### 6.1 The risk of mixing power and logic
+
+At a public crossing, the electronics that decide when a barrier moves sit next to the motors that move it, and those
+motors draw large, abrupt currents. If that current is allowed to reach the control electronics, it can sag the supply
+enough to reset the controller or stall a barrier mid-movement — at a railway crossing, a safety hazard rather than a
+glitch. A second hazard is quieter: the city's distance sensors return a 5 V signal into a controller rated for 3.3 V.
+This section sets out both hazards and how the design removes them.
+
+### 6.2 How the hazards are engineered out
 
 Two electrical hazards were identified and engineered out during integration.
 
@@ -181,7 +199,7 @@ no load, ground continuity is checked, the communication bus is scanned for addr
 driven under real load — one at a time — after the supporting checks pass. This means safety is verified incrementally
 before any high-current load is energised.
 
-### Sub-conclusion
+### 6.3 Finding: a defensible safety standard
 
 The platform **isolates high actuator currents from the control electronics** through rail separation, sequential
 actuation, and a common ground, and **protects the controller from 5 V sensor signals** through series-resistor
@@ -192,7 +210,14 @@ electrical-safety standard for deployment, conditional on completing that checkl
 
 ## 7. Maintenance Footprint
 
-### Analysis
+### 7.1 What field maintenance requires
+
+Once handed over, the system must be kept running by a municipal team that did not build it and cannot re-engineer a
+district every time something fails. That requires three things: a fault that can be traced to a specific component, a
+component that can be replaced without disturbing its neighbours, and documentation that stays true to the hardware
+over the system's life. This section assesses how the build meets those requirements.
+
+### 7.2 How the design stays maintainable
 
 The platform is explicitly designed to be **breadboard-free and maintainable in the field** (Reus, 2026d — Design, §8):
 
@@ -209,7 +234,7 @@ Because every district uses the same standardized harness and the same documente
 system once and applies that knowledge to every district — the maintenance burden does not grow more complex as the
 city expands.
 
-### Sub-conclusion
+### 7.3 Finding: low and uniform footprint
 
 The maintenance footprint is **low and uniform across districts**: swappable connectorised tiles, consistent labelled
 cabling, and a single source of truth between software and wiring mean faults are isolated and components replaced
