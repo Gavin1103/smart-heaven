@@ -479,12 +479,6 @@ void BridgeController::raiseBarriers() {
   _motion.setBarriers(true);
 }
 
-void BridgeController::stopBarriers() {
-  // BridgeMotion manages its own barrier completion sequence.
-  // LowerBarriers / RaiseBarriers states now check isBarrierMoving() directly,
-  // so this explicit stop is no longer needed and is intentionally a no-op.
-}
-
 // =============================================================================
 // ACTUATORS — SIGNALING
 // =============================================================================

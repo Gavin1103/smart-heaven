@@ -139,7 +139,6 @@ private:
   void stopMotor();
   void lowerBarriers();
   void raiseBarriers();
-  void stopBarriers();
   void setTrafficLightsIdle();
   void setTrafficLightsWarning(bool flashOn);
   void setTrafficLightsStop();
