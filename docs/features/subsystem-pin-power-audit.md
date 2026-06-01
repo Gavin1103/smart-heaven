@@ -170,12 +170,12 @@ block of dedicated GPIO (Reus, 2026a).
 
 ### 5.1 Table 1: Subsystem GPIO and Power Catalog
 
-| Subsystem               | Built by | Direct GPIO | Bus/Interface  | Primary loads                                       |
-|-------------------------|----------|-------------|----------------|-----------------------------------------------------|
-| Parking lot             | Bram     | 6           | + I2C (shared) | 2× HC-SR04, 2× RGB LED via 74HC595, I2C LCD/OLED    |
-| Railway crossing        | Gavin¹   | 9           | Direct GPIO²   | 2× SG90 servo, 2× HC-SR04, 2× signal head (4 LEDs)  |
-| Traffic-light crossing  | Hugo     | 11          | Direct GPIO    | 3× HC-SR04, 74HC595 + LEDs, buzzer, RYG signal      |
-| Bridge ×3 nodes         | Rocco    | 0 (nodes)   | I2C (2 lines)³ | 3× (MCP23017 + PCA9685); servos/stepper/sensors via node |
+| Subsystem              | Built by | Direct GPIO | Bus/Interface  | Primary loads                                            |
+|------------------------|----------|-------------|----------------|----------------------------------------------------------|
+| Parking lot            | Bram     | 6           | + I2C (shared) | 2× HC-SR04, 2× RGB LED via 74HC595, I2C LCD/OLED         |
+| Railway crossing       | Gavin¹   | 9           | Direct GPIO²   | 2× SG90 servo, 2× HC-SR04, 2× signal head (4 LEDs)       |
+| Traffic-light crossing | Hugo     | 11          | Direct GPIO    | 3× HC-SR04, 74HC595 + LEDs, buzzer, RYG signal           |
+| Bridge ×3 nodes        | Rocco    | 0 (nodes)   | I2C (2 lines)³ | 3× (MCP23017 + PCA9685); servos/stepper/sensors via node |
 
 ¹ The railway crossing is the **broken subsystem under repair**: built by Gavin, now being debugged and fixed by the
 embedded team (Rocco, Bram, Hugo). It is the primary root-cause target of this audit (see §8.1). Reference build:
@@ -231,13 +231,13 @@ and GPIO37 are reserved for internal flash/PSRAM communication and must not be u
 
 ### 6.1 Table 2: Reserved / Special-Function Pins on the DevKitC-1 (WROOM-1, octal PSRAM)
 
-| Function                          | Pins                          | Usable for peripherals?                          |
-|-----------------------------------|-------------------------------|--------------------------------------------------|
-| SPI flash + unbonded pins         | GPIO26–GPIO34                 | No (not broken out to the DevKitC-1 headers)     |
-| **Octal flash/PSRAM (reserved)**  | **GPIO35–GPIO37**             | **No — broken out but reserved; do not use**     |
-| Native USB (USB-Serial-JTAG)   | GPIO19 (D-), GPIO20 (D+)      | Only if native USB is unused                     |
-| Default UART0 (debug log)      | GPIO43 (TX), GPIO44 (RX)      | Only if serial logging is sacrificed             |
-| Strapping (boot)               | GPIO0, GPIO3, GPIO45, GPIO46  | With care; avoid for outputs that float at boot  |
+| Function                         | Pins                         | Usable for peripherals?                         |
+|----------------------------------|------------------------------|-------------------------------------------------|
+| SPI flash + unbonded pins        | GPIO26–GPIO34                | No (not broken out to the DevKitC-1 headers)    |
+| **Octal flash/PSRAM (reserved)** | **GPIO35–GPIO37**            | **No — broken out but reserved; do not use**    |
+| Native USB (USB-Serial-JTAG)     | GPIO19 (D-), GPIO20 (D+)     | Only if native USB is unused                    |
+| Default UART0 (debug log)        | GPIO43 (TX), GPIO44 (RX)     | Only if serial logging is sacrificed            |
+| Strapping (boot)                 | GPIO0, GPIO3, GPIO45, GPIO46 | With care; avoid for outputs that float at boot |
 
 Excluding flash and octal-PSRAM pins, the cleanly-usable set is:
 **GPIO 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 38, 39, 40, 41, 42, 47, 48 = 25 pins.**
@@ -289,19 +289,19 @@ const int greenTraffic  = 16;
 
 ### 7.1 Table 3: Declared Pin Map vs ESP32-S3 Viability
 
-| Signal           | GPIO | Direction | ESP32-S3 status                | Notes                                          |
-|------------------|------|-----------|--------------------------------|------------------------------------------------|
-| triggerPin       | 10   | Output    | ✅ Valid                       | ADC1 channel; fine as digital output           |
-| echoPinT1        | 13   | Input     | ⚠️ Valid pin, **5 V hazard**   | HC-SR04 echo is 5 V — needs level shift         |
-| echoPinT2        | 11   | Input     | ⚠️ Valid pin, **5 V hazard**   | Same as above                                  |
-| echoPinT3        | 12   | Input     | ⚠️ Valid pin, **5 V hazard**   | Same as above                                  |
-| dataPin (DS)     | 5    | Output    | ✅ Valid                       | —                                              |
-| latchPin (ST_CP) | 6    | Output    | ✅ Valid                       | —                                              |
-| clockPin (SH_CP) | 7    | Output    | ✅ Valid                       | —                                              |
-| tonePin (buzzer) | 15   | Output    | ✅ Valid                       | Strapping pin on classic ESP32; **free on S3** |
-| redTraffic       | 18   | Output    | ✅ Valid                       | —                                              |
-| orangeTraffic    | 17   | Output    | ✅ Valid                       | Used for PSRAM on classic ESP32-WROVER; free on S3 |
-| greenTraffic     | 16   | Output    | ✅ Valid                       | Used for PSRAM on classic ESP32-WROVER; free on S3 |
+| Signal           | GPIO | Direction | ESP32-S3 status              | Notes                                              |
+|------------------|------|-----------|------------------------------|----------------------------------------------------|
+| triggerPin       | 10   | Output    | ✅ Valid                      | ADC1 channel; fine as digital output               |
+| echoPinT1        | 13   | Input     | ⚠️ Valid pin, **5 V hazard** | HC-SR04 echo is 5 V — needs level shift            |
+| echoPinT2        | 11   | Input     | ⚠️ Valid pin, **5 V hazard** | Same as above                                      |
+| echoPinT3        | 12   | Input     | ⚠️ Valid pin, **5 V hazard** | Same as above                                      |
+| dataPin (DS)     | 5    | Output    | ✅ Valid                      | —                                                  |
+| latchPin (ST_CP) | 6    | Output    | ✅ Valid                      | —                                                  |
+| clockPin (SH_CP) | 7    | Output    | ✅ Valid                      | —                                                  |
+| tonePin (buzzer) | 15   | Output    | ✅ Valid                      | Strapping pin on classic ESP32; **free on S3**     |
+| redTraffic       | 18   | Output    | ✅ Valid                      | —                                                  |
+| orangeTraffic    | 17   | Output    | ✅ Valid                      | Used for PSRAM on classic ESP32-WROVER; free on S3 |
+| greenTraffic     | 16   | Output    | ✅ Valid                      | Used for PSRAM on classic ESP32-WROVER; free on S3 |
 
 All 11 pins are individually valid GPIOs on the ESP32-S3: none collide with flash (26–37), native USB (19/20), UART0
 (43/44), or strapping (0/3/45/46) pins, and none are input-only. **At the pin-assignment level the layout works.**

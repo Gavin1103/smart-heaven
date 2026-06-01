@@ -12,26 +12,24 @@
 ## Table of Contents
 
 <!-- TOC -->
-
 * [Deployment Advisory: City-Wide Rollout of the Integrated Smart Heaven Platform](#deployment-advisory-city-wide-rollout-of-the-integrated-smart-heaven-platform)
-    * [Table of Contents](#table-of-contents)
-    * [1. Executive Summary](#1-executive-summary)
-    * [2. Decision Context](#2-decision-context)
-    * [3. Target Audience](#3-target-audience)
-    * [4. Problem Statement](#4-problem-statement)
-    * [5. Scalability and Infrastructure Benefits](#5-scalability-and-infrastructure-benefits)
-        * [Analysis](#analysis)
-        * [Sub-conclusion](#sub-conclusion)
-    * [6. Electrical Safety Compliance](#6-electrical-safety-compliance)
-        * [Analysis](#analysis-1)
-        * [Sub-conclusion](#sub-conclusion-1)
-    * [7. Maintenance Footprint](#7-maintenance-footprint)
-        * [Analysis](#analysis-2)
-        * [Sub-conclusion](#sub-conclusion-2)
-    * [8. Main Conclusion](#8-main-conclusion)
-    * [9. Recommendation and Go/No-Go Request](#9-recommendation-and-gono-go-request)
-    * [10. References](#10-references)
-
+  * [Table of Contents](#table-of-contents)
+  * [1. Executive Summary](#1-executive-summary)
+  * [2. Decision Context](#2-decision-context)
+  * [3. Target Audience](#3-target-audience)
+  * [4. Problem Statement](#4-problem-statement)
+  * [5. Scalability and Infrastructure Benefits](#5-scalability-and-infrastructure-benefits)
+    * [Analysis](#analysis)
+    * [Sub-conclusion](#sub-conclusion)
+  * [6. Electrical Safety Compliance](#6-electrical-safety-compliance)
+    * [Analysis](#analysis-1)
+    * [Sub-conclusion](#sub-conclusion-1)
+  * [7. Maintenance Footprint](#7-maintenance-footprint)
+    * [Analysis](#analysis-2)
+    * [Sub-conclusion](#sub-conclusion-2)
+  * [8. Main Conclusion](#8-main-conclusion)
+  * [9. Recommendation and Go/No-Go Request](#9-recommendation-and-gono-go-request)
+  * [10. References](#10-references)
 <!-- TOC -->
 
 ---
@@ -50,9 +48,12 @@ three questions a city sponsor must answer before approving a public rollout:
 2. **Is it electrically safe**, in particular where high-current actuators sit next to sensitive control electronics?
 3. **What is the maintenance burden** once the system is in the field and must be kept running by a city team?
 
-The engineering evidence answers all three favourably. The platform standardises every district onto a **shared
-4-wire bus topology** (two communication lines, SDA and SCL, plus the 5 V and 3.3 V power rails over a common ground),
-which keeps the cost and wiring of each additional district low. It **isolates high actuator currents** — most notably
+The engineering evidence answers all three favourably. The platform is built on a **staged hybrid architecture**: the
+high-complexity modular bridge nodes (Tiles E/F/G) are already fully integrated over a standardized **4-wire I²C bus**
+(two communication lines, SDA and SCL, plus the 5 V and 3.3 V power rails over a common ground) that adds a district
+without consuming a single controller pin, while the legacy traffic and railway districts currently run on an optimised
+direct-GPIO map. The long-term roadmap migrates those direct-wired districts onto the same proven I²C bus, so each
+additional district is added at low marginal cost and wiring. It **isolates high actuator currents** — most notably
 the railway barrier servos, which can draw roughly 1200 mA against a 500 mA supply — onto a separate power rail, away
 from the control logic. And it reduces the long-term maintenance footprint through **connectorised, individually
 swappable tiles** with a single labelled harness per district.
@@ -117,16 +118,22 @@ The following three sections (§5–§7) assess how the integrated platform addr
 
 ### Analysis
 
-The platform standardises every district onto one **shared bus topology** rather than wiring each device individually
-to the controller. Communication runs over a two-wire I²C bus (SDA and SCL) with built-in addressing, so many devices
-share the same two lines instead of each consuming a dedicated controller pin (NXP Semiconductors, 2021). Combined with
-the two shared power rails (5 V and 3.3 V) over a common ground, each district connects through the same compact
-**4-wire-class bus** — control plus power — instead of a custom harness.
+The platform implements a **staged hybrid architecture** designed to balance immediate ease-of-prototype with
+long-term infrastructure scaling. High-complexity modular expansion units (the bridge nodes, Tiles E/F/G) are fully
+integrated via a standardized **4-wire I²C data and power bus** (SDA and SCL with built-in addressing, plus the 5 V and
+3.3 V rails over a common ground), requiring **zero dedicated GPIO pins** from the central hub to expand
+(NXP Semiconductors, 2021).
+
+Localized legacy districts (Traffic and Railway) are currently handled via an optimized direct-GPIO mapping framework
+that fits on a single master controller by consolidating all ultrasonic triggers onto a single line (GPIO4). The city's
+long-term infrastructure roadmap dictates migrating these direct-wire tiles to the exact same I²C expander architecture
+proven by the bridge nodes, allowing modular scaling at low marginal cost.
 
 This matters financially and infrastructurally for three reasons:
 
-- **Low marginal cost per district.** Because every district presents the same standardized bus interface, adding a
-  district is a matter of connecting it to the existing bus, not redesigning the controller. The audit demonstrated that
+- **Low marginal cost per district.** Because the target bus architecture presents the same standardized interface to
+  every district, adding a district is a matter of connecting it to the existing bus, not redesigning the controller.
+  The audit demonstrated that
   the whole current city — four subsystems — fits on a single controller's resources after one consolidation step
   (Reus, 2026c, §9), proving the topology is efficient rather than wasteful of infrastructure.
 - **No pin exhaustion as the city grows.** Direct point-to-point wiring runs out of controller connections quickly; the

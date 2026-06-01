@@ -30,7 +30,7 @@
     * [Figure 4 – Physical Mounting and Cable Routing](#figure-4--physical-mounting-and-cable-routing)
     * [6.1 Table 3: Per-Tile Connector and Harness Plan](#61-table-3-per-tile-connector-and-harness-plan)
   * [7. Bus Integrity and Collision Avoidance](#7-bus-integrity-and-collision-avoidance)
-    * [7.1 Table 4: I2C Address Map](#71-table-4-i2c-address-map)
+    * [7.1 Table 4: I²C Address Map](#71-table-4-ic-address-map)
   * [8. Maintenance and Swappability](#8-maintenance-and-swappability)
   * [9. Verification Plan](#9-verification-plan)
     * [9.1 Table 5: Hardware Bring-Up Checklist](#91-table-5-hardware-bring-up-checklist)
@@ -69,19 +69,19 @@ acceptance criteria the final wiring is checked against.
 
 ### 2.1 Table 1: Requirements
 
-| #  | Requirement                          | Source / rationale                                                        |
-|----|--------------------------------------|---------------------------------------------------------------------------|
-| R1 | Collision-free single pin map        | Merged firmware must be valid as if all modules share one ESP32-S3 (audit §2) |
-| R2 | Fit the ~25-pin clean GPIO budget    | DevKitC-1 octal-PSRAM reserves GPIO35–37; native USB preserved (audit §6)  |
-| R3 | Single shared sonar trigger (GPIO4)  | Frees the pins that let the map fit on direct GPIO (audit §11)             |
-| R4 | 5 V HC-SR04 echoes protected         | 1 kΩ series resistor on every echo line into the 3.3 V MCU (audit §7.2)    |
-| R5 | Dual-rail power, separated            | 3.3 V logic vs 5 V actuators; common star ground (audit §10; Reus, 2026b)  |
-| R6 | Stay within the 5 V / 500 mA rail    | Sequential servo activation; no simultaneous ~1200 mA servo inrush (audit §10) |
-| R7 | No data-bus collisions               | Unique I²C addresses; correct pull-ups; bus capacitance in spec (§7)       |
-| R8 | Breadboard-free, swappable tiles     | Connectorised harness; consistent per-tile cabling (tile-map standard)     |
-| R9 | Maintainable / labelled              | Every cable and connector labelled for fault isolation (§8)               |
-| R10| Per-tile independent power           | Each tile self-powers in deployment; USB-C 5 V primary, 9 V battery fallback (§5) |
-| R11| Three Bridge I²C nodes, unique addrs | Tiles E/F/G each carry an MCP23017 + PCA9685; chip addresses must be unique (§7) |
+| #   | Requirement                          | Source / rationale                                                                |
+|-----|--------------------------------------|-----------------------------------------------------------------------------------|
+| R1  | Collision-free single pin map        | Merged firmware must be valid as if all modules share one ESP32-S3 (audit §2)     |
+| R2  | Fit the ~25-pin clean GPIO budget    | DevKitC-1 octal-PSRAM reserves GPIO35–37; native USB preserved (audit §6)         |
+| R3  | Single shared sonar trigger (GPIO4)  | Frees the pins that let the map fit on direct GPIO (audit §11)                    |
+| R4  | 5 V HC-SR04 echoes protected         | 1 kΩ series resistor on every echo line into the 3.3 V MCU (audit §7.2)           |
+| R5  | Dual-rail power, separated           | 3.3 V logic vs 5 V actuators; common star ground (audit §10; Reus, 2026b)         |
+| R6  | Stay within the 5 V / 500 mA rail    | Sequential servo activation; no simultaneous ~1200 mA servo inrush (audit §10)    |
+| R7  | No data-bus collisions               | Unique I²C addresses; correct pull-ups; bus capacitance in spec (§7)              |
+| R8  | Breadboard-free, swappable tiles     | Connectorised harness; consistent per-tile cabling (tile-map standard)            |
+| R9  | Maintainable / labelled              | Every cable and connector labelled for fault isolation (§8)                       |
+| R10 | Per-tile independent power           | Each tile self-powers in deployment; USB-C 5 V primary, 9 V battery fallback (§5) |
+| R11 | Three Bridge I²C nodes, unique addrs | Tiles E/F/G each carry an MCP23017 + PCA9685; chip addresses must be unique (§7)  |
 
 ---
 
@@ -91,7 +91,7 @@ Figure 1 is the system at a glance: how power enters and splits into the two rai
 rides the shared I²C bus, and which subsystems are wired directly to GPIO. It deliberately keeps **power paths and data
 paths visually separate** so the rail separation (R5) is obvious.
 
-### Figure 1 – System Integration Topology
+### 3.1 Figure 1 – System Integration Topology
 
 <p align="center">
   <img src="../assets/images/rocco/integration_figure1_topology.png" width="600"/>
@@ -114,7 +114,7 @@ all on the same two-wire bus. A single shared sonar trigger line fans out to all
 Figure 2 is the pin-level schematic — the safety-critical artifact that proves there are no short circuits and no
 double-driven pins. Every signal in §4.1 appears here with its protection and ground.
 
-### Figure 2 – Electrical Wiring Schematic
+### 4.1 Figure 2 – Electrical Wiring Schematic
 
 <p align="center">
   <img src="../assets/images/rocco/integration_figure2_schematic.png" width="700"/>
@@ -129,7 +129,7 @@ registers fan out the LEDs; the servos take PWM on GPIO1/2; all grounds tie to a
 > 595 daisy-chained off it; railway servos on GPIO1/2 with their PWM source; LED current-limit resistors; the I²C bus
 > with pull-ups; and the single common ground. Label every net.
 
-### 4.1 Master Pin Map
+### 4.2 Master Pin Map
 
 Authoritative pin assignment for the merged firmware, carried over from audit §8.3. Reserved/untouched: GPIO 26–37
 (flash + octal PSRAM), 43/44 (UART0 debug), 19/20 (native USB — **preserved**), 46/3/0 (strapping). Exactly one
@@ -151,11 +151,17 @@ strapping pin (GPIO45) is used; it disappears if the parking 595 is daisy-chaine
 | 13   | Traffic crossing echo T1         | 45 † | Parking 595 clock (strapping)       |
 | 14   | Railway sonar echo 1             | 15   | Traffic crossing buzzer             |
 
+> ⚠️ **Design Note on GPIO45.** The parking lot's shift-register clock is mapped to GPIO45, which is an ESP32-S3
+> bootstrapping pin controlling internal flash voltage. While functional in simulation, to ensure absolute electrical
+> stability during a real unified master boot, the recommended production path is to execute the optional 595 chain
+> optimization (§4.3) — daisy-chaining Tile D's shift register directly off Tile A's shift register — to free this pin
+> completely.
+
 > **Firmware reconciliation (action).** The railway firmware's current `apps/embedded/smart_city_v2/include/city_config.h`
 > declares separate per-sonar triggers and pins that overlap the traffic crossing. It must be updated to match this map
 > and the shared GPIO4 trigger before integration (audit §8.1.1).
 
-### 4.2 5 V Echo Protection and the Shared Trigger
+### 4.3 5 V Echo Protection and the Shared Trigger
 
 - **Echo protection (R4).** The HC-SR04 echo is a 5 V signal driven into a non-5 V-tolerant pin. Each of the seven echo
   lines carries a **1 kΩ series resistor**, limiting clamp-diode current to ~1–2 mA (audit §7.2). The schematic must
@@ -174,7 +180,7 @@ Figure 3 details how the single USB-C 5 V input is conditioned into the two rail
 governing fact (audit §10) is that the railway's two SG90 servos can pull **~1200 mA combined inrush** against a **500 mA
 rail** — so rail separation and sequential actuation are not optional.
 
-### Figure 3 – Power Distribution and Grounding
+### 5.1 Figure 3 – Power Distribution and Grounding
 
 <p align="center">
   <img src="../assets/images/rocco/integration_figure3_power.png" width="600"/>
@@ -188,13 +194,13 @@ control.
 > clearly separated; the **star-ground** point common to MCU and peripherals; current-budget annotations per rail; and
 > the servo branch flagged for sequential (one-at-a-time) activation.
 
-### 5.1 Table 2: Rail Current Budget
+### 5.2 Table 2: Rail Current Budget
 
-| Rail            | Major loads                                              | Peak estimate | Limit / note                          |
-|-----------------|----------------------------------------------------------|---------------|---------------------------------------|
-| 5 V actuator    | 2× SG90 servo (railway), 7× HC-SR04                      | ~1200 mA (servo inrush dominates) | **500 mA rail** → sequence servos (R6) |
-| 3.3 V logic     | ESP32-S3 (Wi-Fi), 595s + all LEDs, buzzer, OLED          | ~315 mA + ~240–350 mA MCU         | Keep within regulator rating           |
-| Ground          | Single star-ground common to all of the above            | —             | Mandatory shared reference (R5)        |
+| Rail         | Major loads                                     | Peak estimate                     | Limit / note                           |
+|--------------|-------------------------------------------------|-----------------------------------|----------------------------------------|
+| 5 V actuator | 2× SG90 servo (railway), 7× HC-SR04             | ~1200 mA (servo inrush dominates) | **500 mA rail** → sequence servos (R6) |
+| 3.3 V logic  | ESP32-S3 (Wi-Fi), 595s + all LEDs, buzzer, OLED | ~315 mA + ~240–350 mA MCU         | Keep within regulator rating           |
+| Ground       | Single star-ground common to all of the above   | —                                 | Mandatory shared reference (R5)        |
 
 *Figures carried from audit §10; see Reus (2026b) for the servo inrush basis.*
 
@@ -212,7 +218,7 @@ control.
 Figure 4 places the design on the physical model: the 5-tile line (`docs/layout/tile-map.md`), where each subsystem
 sits, where the central ESP32-S3 board and power entry mount, and how cabling runs between swappable tiles (R8).
 
-### Figure 4 – Physical Mounting and Cable Routing
+### 6.1 Figure 4 – Physical Mounting and Cable Routing
 
 <p align="center">
   <img src="../assets/images/rocco/integration_figure4_layout.png" width="700"/>
@@ -226,17 +232,17 @@ marked so tiles remain individually removable.
 > railway / bridge / parking; the mounting location of the central ESP32-S3 board and power entry; the cable-routing
 > channels between tiles; and labelled connector points at each tile boundary for swappability.
 
-### 6.1 Table 3: Per-Tile Connector and Harness Plan
+### 6.2 Table 3: Per-Tile Connector and Harness Plan
 
-| Tile | Subsystem            | Signals to central board                          | Power rail(s)     | Connector  |
-|------|----------------------|---------------------------------------------------|-------------------|------------|
-| A    | Traffic crossing     | TRIG (shared), 3× echo, 595 + R/Y/G, buzzer       | 5 V + 3.3 V + GND | J-TRAF     |
-| B    | Railway crossing     | TRIG (shared), 2× echo, 2× servo, 4× LED          | 5 V + 3.3 V + GND | J-RAIL     |
-| C    | Central control      | ESP32-S3 master + power entry (the hub itself)    | source + both rails | Power + MCU hub |
-| D    | Parking lot          | TRIG (shared), 2× echo, 595 + 2× RGB, I²C OLED    | 5 V + 3.3 V + GND | J-PARK     |
-| E    | Bridge node #1       | I²C (SDA/SCL) only — MCP23017 0x20 + PCA9685 0x40  | 5 V + 3.3 V + GND | J-BRDG-1   |
-| F    | Bridge node #2       | I²C (SDA/SCL) only — MCP23017 0x21 + PCA9685 0x41  | 5 V + 3.3 V + GND | J-BRDG-2   |
-| G    | Bridge node #3       | I²C (SDA/SCL) only — MCP23017 0x22 + PCA9685 0x42  | 5 V + 3.3 V + GND | J-BRDG-3   |
+| Tile | Subsystem        | Signals to central board                          | Power rail(s)       | Connector       |
+|------|------------------|---------------------------------------------------|---------------------|-----------------|
+| A    | Traffic crossing | TRIG (shared), 3× echo, 595 + R/Y/G, buzzer       | 5 V + 3.3 V + GND   | J-TRAF          |
+| B    | Railway crossing | TRIG (shared), 2× echo, 2× servo, 4× LED          | 5 V + 3.3 V + GND   | J-RAIL          |
+| C    | Central control  | ESP32-S3 master + power entry (the hub itself)    | source + both rails | Power + MCU hub |
+| D    | Parking lot      | TRIG (shared), 2× echo, 595 + 2× RGB, I²C OLED    | 5 V + 3.3 V + GND   | J-PARK          |
+| E    | Bridge node #1   | I²C (SDA/SCL) only — MCP23017 0x20 + PCA9685 0x40 | 5 V + 3.3 V + GND   | J-BRDG-1        |
+| F    | Bridge node #2   | I²C (SDA/SCL) only — MCP23017 0x21 + PCA9685 0x41 | 5 V + 3.3 V + GND   | J-BRDG-2        |
+| G    | Bridge node #3   | I²C (SDA/SCL) only — MCP23017 0x22 + PCA9685 0x42 | 5 V + 3.3 V + GND   | J-BRDG-3        |
 
 Tile IDs and connectors are taken from the physical layout (Figure 4). The seven-tile line is A–G; the central hub
 (Tile C) is the single point where power enters and the ESP32-S3 sits. The three Bridge nodes (E/F/G) take **no direct
@@ -301,16 +307,16 @@ smallest possible scope before loads are connected.
 
 ### 9.1 Table 5: Hardware Bring-Up Checklist
 
-| Step | Check                                              | Pass criterion                                  | Ref       |
-|------|----------------------------------------------------|-------------------------------------------------|-----------|
-| V1   | Power rails, no load                               | 3.3 V and 5 V rails within tolerance at the board | §5        |
-| V2   | Common ground continuity                           | Single star-ground; no ground loops             | §5        |
-| V3   | I²C bus scan                                       | All 7 addresses (3× MCP, 3× PCA, OLED) appear once | §7     |
-| V4   | Shift-register validation                          | 595 outputs follow shifted pattern              | §4        |
-| V5   | Echo-line protection audit                         | 1 kΩ series resistor present on all 7 echoes    | §4.2      |
-| V6   | Shared-trigger ping test                           | All 7 sonars respond to GPIO4 trigger; echoes gate cleanly | §4.2 |
-| V7   | Servo motion under real load (one at a time)       | No brownout; rail stays in spec                 | §5, R6    |
-| V8   | Full-city integration run                          | All subsystems operate; no bus/GPIO conflicts   | §4, §7    |
+| Step | Check                                        | Pass criterion                                             | Ref    |
+|------|----------------------------------------------|------------------------------------------------------------|--------|
+| V1   | Power rails, no load                         | 3.3 V and 5 V rails within tolerance at the board          | §5     |
+| V2   | Common ground continuity                     | Single star-ground; no ground loops                        | §5     |
+| V3   | I²C bus scan                                 | All 7 addresses (3× MCP, 3× PCA, OLED) appear once         | §7     |
+| V4   | Shift-register validation                    | 595 outputs follow shifted pattern                         | §4     |
+| V5   | Echo-line protection audit                   | 1 kΩ series resistor present on all 7 echoes               | §4.2   |
+| V6   | Shared-trigger ping test                     | All 7 sonars respond to GPIO4 trigger; echoes gate cleanly | §4.2   |
+| V7   | Servo motion under real load (one at a time) | No brownout; rail stays in spec                            | §5, R6 |
+| V8   | Full-city integration run                    | All subsystems operate; no bus/GPIO conflicts              | §4, §7 |
 
 ---
 
