@@ -16,32 +16,26 @@
    1.1 [Problem Analysis](#11-problem-analysis)  
    1.2 [Main and Sub Questions](#12-main-and-sub-questions)  
 
-2. [Vehicle Detection Technologies](#2-vehicle-detection-technologies)  
+2. [Advantages and disadvantages](#2-vehicle-detection-technologies)  
    2.1 [Introduction](#21-introduction)  
    2.2 [Inductive Loop Sensors](#22-inductive-loop-sensors)  
    2.3 [Ultrasonic Sensors](#23-ultrasonic-sensors)  
    2.4 [Camera Detection Systems](#24-camera-detection-systems)  
    2.5 [Partial Conclusion](#25-partial-conclusion)  
 
-3. [Traffic Light Control](#3-traffic-light-control)  
+3. [Which sensor best meets the requirements of the Smart Traffic Light System?](#3-traffic-light-control)  
    3.1 [Introduction](#31-introduction)  
    3.2 [Direct GPIO Control](#32-direct-gpio-control)  
    3.3 [Shift Register Control](#33-shift-register-control)  
    3.4 [Partial Conclusion](#34-partial-conclusion)  
 
-4. [Hardware Reliability](#4-hardware-reliability)  
+4. [Conclusion](#4-hardware-reliability)  
    4.1 [Introduction](#41-introduction)  
    4.2 [Breadboard](#42-breadboard)  
    4.3 [Perfboard](#43-perfboard)  
    4.4 [Printed Circuit Board PCB](#44-printed-circuit-board-pcb)  
    4.5 [Partial Conclusion](#45-partial-conclusion)  
 
-5. [Scalability and Future Development](#5-scalability-and-future-development)  
-   5.1 [Introduction](#51-introduction)  
-   5.2 [ESP32-S3](#52-esp32-s3)  
-   5.3 [Expansion Possibilities](#53-expansion-possibilities)  
-   5.4 [Partial Conclusion](#54-partial-conclusion)  
----
 
 # 1. Introduction
 
@@ -71,6 +65,11 @@ Which sensor should be recommended for the future implementation of the Smart Tr
 2. Which sensor best meets the requirements of the Smart Traffic Light System?
 
 3. Which sensor should be recommended for future implementation in the city?
+
+# 3. Advantages and disadvantages.
+As discussed in the Traffic Light Analysis Report, three sensor technologies were identified as potential solutions for vehicle detection within the Smart Traffic Light System: inductive loop sensors, ultrasonic sensors, and camera detection systems. Each of these technologies offers different advantages and disadvantages regarding reliability, installation complexity, maintenance, scalability, and cost.
+
+To determine which sensor should be recommended for future implementation of the Smart Traffic Light System, the three sensor technologies will be evaluated and compared in more detail.
 ---
 
 
