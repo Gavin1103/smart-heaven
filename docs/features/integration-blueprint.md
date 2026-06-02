@@ -64,10 +64,25 @@ The Deployment Advisory (Reus, 2026e, *in preparation*) translates this blueprin
 
 ## 2. Design Requirements and Constraints
 
-The blueprint must satisfy the hard constraints surfaced by the audit and the project's build standards. These are the
-acceptance criteria the final wiring is checked against.
+The Smart Heaven city is subject to requirements originating from the project assignment, sprint objectives, and city-wide integration decisions. These high-level requirements are translated into concrete engineering requirements that guide the physical and electrical integration design.
 
-### 2.1 Table 1: Requirements
+### 2.1 Requirement Traceability
+
+| Source Requirement                                  | City Requirement                                                           | Derived Design Requirement                    |
+|-----------------------------------------------------|----------------------------------------------------------------------------|-----------------------------------------------|
+| Different challenges should integrate into one city | All subsystems must operate simultaneously within one city architecture    | R1 Collision-free single pin map              |
+| Design a power grid for the full city (Sprint 1)    | The city requires a unified and safe power architecture                    | R5 Dual-rail power architecture               |
+| Everything must be scalable (Sprint 2)              | Additional bridge modules must be added without redesigning the controller | R7 Unique I²C addressing and bus architecture |
+| No breadboards (Sprint 3)                           | Permanent deployment wiring is required                                    | R8 Breadboard-free connectorised harness      |
+| City must be maintainable                           | Faults must be isolated quickly and tiles must be replaceable              | R9 Maintainable and labelled wiring           |
+| City must be fully integrated                       | All sensors and actuators must fit within ESP32-S3 resource limits         | R2 GPIO budget compliance                     |
+| Project requires communication documentation        | Communication architecture must be documented and verifiable               | R7 Bus integrity and address management       |
+| City consists of multiple student-owned tiles       | Every tile must operate independently while remaining part of the city     | R10 Per-tile independent power architecture   |
+| Scalability requirement (Sprint 2)                  | Additional bridge sections must be possible                                | R11 Three bridge nodes with unique addresses  |
+
+### 2.2 Derived Design Requirements
+
+The translated engineering requirements form the acceptance criteria for the integration blueprint.
 
 | #   | Requirement                          | Source / rationale                                                                |
 |-----|--------------------------------------|-----------------------------------------------------------------------------------|
@@ -300,12 +315,26 @@ This maintenance footprint is summarised for stakeholders in the Deployment Advi
 
 ---
 
-## 9. Verification Plan
+## 9. Design Validation
+
+Before implementation, the complete integration blueprint was reviewed with the Smart Heaven embedded team (Rocco Reus, Bram and Hugo). The review focused on:
+
+* GPIO allocation and collision avoidance
+* Power distribution and rail separation
+* I²C bus architecture and address allocation
+* Physical tile integration
+* Maintainability and scalability
+
+The review confirmed that the proposed architecture satisfies the city-wide requirements for integration, scalability and maintainability. No blocking design issues were identified. Any implementation risks identified during the review are mitigated through the verification plan described in Section 10.
+
+---
+
+## 10. Verification Plan
 
 The blueprint is validated incrementally during the Realise stage. Each step gates the next, so a fault is caught at the
 smallest possible scope before loads are connected.
 
-### 9.1 Table 5: Hardware Bring-Up Checklist
+### 10.1 Table 5: Hardware Bring-Up Checklist
 
 | Step | Check                                        | Pass criterion                                             | Ref    |
 |------|----------------------------------------------|------------------------------------------------------------|--------|
@@ -320,7 +349,7 @@ smallest possible scope before loads are connected.
 
 ---
 
-## 10. References
+## 11. References
 
 * Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 28, 2026, from
   https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
