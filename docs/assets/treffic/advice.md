@@ -141,6 +141,25 @@ Because a camera can monitor a larger area, a single camera system can often rep
 Camera detection systems provide the most advanced traffic monitoring capabilities of the three technologies analysed. However, the increased functionality comes at the cost of higher complexity, higher implementation costs, and greater maintenance requirements. As a result, camera systems are often used in large-scale traffic management projects rather than low-cost prototype systems.
 
 
+## 3.4 Sub Conclusion
+
+
+   
+The analysis of the three sensor technologies shows that each option has its own strengths and weaknesses.
+#### Inductive loop sensors 
+Inductive loop sensors provide highly reliable vehicle detection and are widely used in professional traffic management systems. However, they require road construction and have relatively high installation and maintenance costs. Although inductive loop sensors are well suited for large-scale traffic deployments, implementing them in the Smart Heaven miniature city is not practical because the roads would need to be modified to embed the sensors.
+
+#### Ultrasonic sensors 
+Ultrasonic sensors offer a low-cost and easy-to-install solution for vehicle detection. Although they are less accurate than inductive loop sensors and can be affected by environmental conditions, they provide sufficient functionality for prototype development and Smart City research projects.
+
+#### Camera detection systems
+Camera detection systems provide the most advanced traffic monitoring capabilities and can collect detailed traffic information. However, they require additional hardware and software, are more expensive to implement, and may be affected by weather and lighting conditions.
+
+### Summery 
+Based on this analysis, none of the sensors is perfect for every situation. Inductive loop sensors are better suited for permanent large-scale traffic installations, while ultrasonic sensors are more suitable for prototype development and experimentation. Camera detection systems provide advanced functionality but introduce additional complexity and costs.
+
+Therefore, a direct comparison is required to determine which sensor best meets the requirements of the Smart Traffic Light System and should be recommended for future implementation.
+
 
 
 
