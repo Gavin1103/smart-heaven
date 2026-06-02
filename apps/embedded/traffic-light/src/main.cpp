@@ -1,5 +1,8 @@
 #include <esp32-hal.h>
 #include <Arduino.h>
+#include <WiFi.h>
+#include "traffic_config.h"
+#include "TelemetryManager.h"
 
 // Shared trigger pin for all ultrasonic sensors
 const int triggerPin = 10;
@@ -39,6 +42,29 @@ void wachtMillis(unsigned long tijd);// Non-blocking style wait function using m
 bool detectVehicle;
 byte led = 0;
 
+// ── WiFi ──────────────────────────────────────────────────────────────────────
+static void connectWiFi() {
+    Serial.printf("[WiFi] Connecting to \"%s\"\n", TRAFFIC_WIFI_SSID);
+    WiFi.setAutoReconnect(true);
+    WiFi.begin(TRAFFIC_WIFI_SSID, TRAFFIC_WIFI_PASSWORD);
+
+    unsigned long start = millis();
+    while (WiFi.status() != WL_CONNECTED &&
+           millis() - start < TRAFFIC_WIFI_TIMEOUT_MS) {
+        vTaskDelay(pdMS_TO_TICKS(500));
+        Serial.print(".");
+    }
+    Serial.println();
+
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.printf("[WiFi] Connected — IP: %s\n",
+                      WiFi.localIP().toString().c_str());
+    } else {
+        Serial.println("[WiFi] WARN: connection failed — telemetry will be offline");
+    }
+}
+
+// ── Setup ─────────────────────────────────────────────────────────────────────
 void setup() {
   pinMode(dataPin, OUTPUT);
   pinMode(latchPin, OUTPUT);
@@ -56,6 +82,7 @@ void setup() {
 
 }// Configure all pins and initialise serial communication
 
+// ── Loop ──────────────────────────────────────────────────────────────────────
 void loop() {
 
    traffic1();
@@ -109,8 +136,34 @@ void traffic2() {
         digitalWrite(latchPin, LOW);
         shiftOut(dataPin, clockPin, MSBFIRST, led);
         digitalWrite(latchPin, HIGH);
-        if(i == 4){
-          wachtMillis(delayGreenToYellow);
+
+        for (int i = 1; i <= 3; i++) {
+            if (i == 1) {
+                digitalWrite(redTraffic, LOW);
+                digitalWrite(greenTraffic, HIGH);
+                gTelemetry.enqueue({
+                    traffic::Event::PhaseGreen, traffic::State::Green,
+                    traffic::Level::Info, "Traffic 3 — green phase", 3, 0
+                });
+                wachtMillis(delayGreenToYellow);
+            } else if (i == 2) {
+                digitalWrite(greenTraffic, LOW);
+                digitalWrite(orangeTraffic, HIGH);
+                gTelemetry.enqueue({
+                    traffic::Event::PhaseYellow, traffic::State::Yellow,
+                    traffic::Level::Info, "Traffic 3 — yellow phase", 3, 0
+                });
+                wachtMillis(delayYellowToRed);
+            } else if (i == 3) {
+                digitalWrite(orangeTraffic, LOW);
+                digitalWrite(redTraffic, HIGH);
+                gTelemetry.enqueue({
+                    traffic::Event::PhaseRed, traffic::State::Red,
+                    traffic::Level::Info, "Traffic 3 — red phase", 3, 0
+                });
+                wachtMillis(redCleantime);
+            }
+            Serial.println("red");
         }
         else if (i == 5){
           wachtMillis(delayYellowToRed);
@@ -166,56 +219,35 @@ void pedestrianCrossingTone(){
     wachtMillis(710);
     noTone(BuzzerPin);
     }
-  wachtMillis(10);
-  }
-  
 }
+
 void wachtMillis(unsigned long tijd) {
-    unsigned long start = millis();
-    while (millis() - start < tijd) {
-        // Wachten tot de tijd verstreken is
-    }
+    vTaskDelay(pdMS_TO_TICKS(tijd));
 }
 bool measure(int trafficNumber){ // Measures the distance for a given traffic direction using the corresponding ultrasonic sensor
    int echoPin;
 
-  // Kies de juiste echo pin op basis van het verkeersnummer
-  switch(trafficNumber) {
-    case 1:
-      echoPin = echoPinT1;
-      break;
-    case 2:
-      echoPin = echoPinT2;
-      break;
-    case 3:
-      echoPin = echoPinT3;
-      break;
-    default:
-      return false; // Ongeldig verkeersnummer
-  }
+bool measure(int trafficNumber) {
+    int echoPin;
+    switch (trafficNumber) {
+        case 1: echoPin = echoPinT1; break;
+        case 2: echoPin = echoPinT2; break;
+        case 3: echoPin = echoPinT3; break;
+        default: return false;
+    }
 
- // Zorg dat trig LOW is
-  digitalWrite(triggerPin, LOW);
-  delayMicroseconds(2);
+    digitalWrite(triggerPin, LOW);
+    delayMicroseconds(2);
+    digitalWrite(triggerPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(triggerPin, LOW);
 
-  // Stuur een pulse van 10 microseconden
-  digitalWrite(triggerPin, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(triggerPin, LOW);
+    int duration = pulseIn(echoPin, HIGH);
+    int distance = duration * 0.034 / 2;
+    lastDistance = distance;
 
-  // Meet tijd van echo
-   int duration = pulseIn(echoPin, HIGH);
+    wachtMillis(500);
+    Serial.printf("Distance T%d: %d cm\n", trafficNumber, distance);
 
-  // Bereken afstand (cm)
-   int distance = duration * 0.034 / 2;
-   wachtMillis(500);
-  Serial.print("Distance: ");
-  Serial.print(distance);
-  Serial.println(" cm");
-  if (distance < 5) { // Als er een object binnen 5 cm is
-    return true; // Er is een voertuig gedetecteerd
-  } else {
-    return false; // Geen voertuig gedetecteerd
-  }
-  
+    return distance > 0 && distance < 5;
 }
