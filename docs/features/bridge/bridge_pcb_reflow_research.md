@@ -19,15 +19,15 @@
   * [2.2 Common points of confusion](#22-common-points-of-confusion)
   * [2.3 Findings](#23-findings)
 * [3. Component-by-Component Audit](#3-component-by-component-audit)
-  * [3.1 Table 1: BOM Reflow Classification](#31-table-1-bom-reflow-classification)
+  * [3.1 BOM Reflow Classification](#31-bom-reflow-classification)
   * [3.2 Findings](#32-findings)
 * [4. The Selected Reflow Profile](#4-the-selected-reflow-profile)
-  * [4.1 Table 2: Lead-Free (SAC305) Profile Zones](#41-table-2-lead-free-sac305-profile-zones)
+  * [4.1 Lead-Free (SAC305) Profile Zones](#41-lead-free-sac305-profile-zones)
   * [4.2 The binding constraint: ceramic capacitors](#42-the-binding-constraint-ceramic-capacitors)
   * [4.3 Findings](#43-findings)
 * [5. Solder Paste Selection](#5-solder-paste-selection)
   * [5.1 The role of paste in the reflow profile](#51-the-role-of-paste-in-the-reflow-profile)
-  * [5.2 Table 3: Paste Options](#52-table-3-paste-options)
+  * [5.2 Paste Options](#52-paste-options)
   * [5.3 Findings](#53-findings)
 * [6. Assembly Workflow](#6-assembly-workflow)
   * [6.1 Purpose of the workflow](#61-purpose-of-the-workflow)
@@ -123,7 +123,7 @@ references to manufacturer packaging specifications, and absolute-maximum entrie
 — but all three converge on the same 260 °C lead-free ceiling. Because the two governing standards are functionally
 harmonised, any component that references either one is compatible with the other. The BOM can therefore be evaluated
 against a single thermal limit rather than a patchwork of manufacturer-specific profiles, which is the prerequisite for
-the component-by-component classification in §3.
+the component-by-component classification in §3 (see Table 1).
 
 ---
 
@@ -133,11 +133,13 @@ With the governing standards and common pitfalls established, every part on the 
 is to determine which components are oven-compatible, which must bypass the oven entirely, and whether the SMD parts
 share a single thermal limit or require separate oven passes.
 
-### 3.1 Table 1: BOM Reflow Classification
+### 3.1 BOM Reflow Classification
 
 Table 1 records each part's package type, the source that documents its reflow limit — an explicit datasheet graph, a
 manufacturer packaging specification, or a deferral to J-STD-020 or IEC 61760-1 — the maximum peak body temperature,
 and the process that applies.
+
+**Table 1:** BOM Reflow Classification
 
 | #  | Part number          | Function / package                    | Reflow source                            | Max peak   | Process          |
 |----|----------------------|---------------------------------------|------------------------------------------|------------|------------------|
@@ -158,9 +160,10 @@ and the process that applies.
 | 15 | EEU-FS1V102LB        | 1000 µF radial electrolytic (**THT**) | Liquid electrolyte — not reflowable      | —          | **Hand-solder**  |
 | 16 | 2-pin screw terminal | 5.08 mm connector block (**THT**)     | Plastic housing warps in oven            | —          | **Hand-solder**  |
 
-Fourteen of the sixteen entries share a 260 °C maximum peak body temperature under J-STD-020 or IEC 61760-1. The two
-exceptions — the radial electrolytic capacitor (row 15) and the screw terminal (row 16) — are through-hole parts whose
-construction materials cannot survive oven temperatures, and are the only parts marked "Hand-solder."
+As shown in Table 1, fourteen of the sixteen entries share a 260 °C maximum peak body temperature under J-STD-020 or
+IEC 61760-1. The two exceptions — the radial electrolytic capacitor (row 15) and the screw terminal (row 16) — are
+through-hole parts whose construction materials cannot survive oven temperatures, and are the only parts marked
+"Hand-solder."
 
 ### 3.2 Findings
 
@@ -178,10 +181,12 @@ Because all SMD parts tolerate 260 °C, the profile is dictated by the **solder 
 component. Standard lead-free SAC305 paste liquefies at **217 °C**; the profile must clear that point, peak comfortably
 below the 260 °C ceiling, and ramp gently enough to protect the ceramic capacitors.
 
-### 4.1 Table 2: Lead-Free (SAC305) Profile Zones
+### 4.1 Lead-Free (SAC305) Profile Zones
 
 Table 2 defines the four zones of the selected reflow profile, giving the target condition for each zone and the
 engineering rationale behind it.
+
+**Table 2:** Lead-Free (SAC305) Profile Zones
 
 | Zone    | Target                                                    | Rationale                                                       |
 |---------|-----------------------------------------------------------|-----------------------------------------------------------------|
@@ -222,19 +227,21 @@ selection and profile selection are therefore inseparable: changing the alloy ch
 profile re-tune. This section evaluates the two lead-free alloys available in a university or makerspace environment
 and identifies which matches the profile derived in §7.
 
-### 5.2 Table 3: Paste Options
+### 5.2 Paste Options
 
 Two lead-free alloys are in common use in educational reflow environments. Table 3 compares their key thermal and
 mechanical properties against the requirements of the Bridge PCB assembly.
+
+**Table 3:** Paste Options
 
 | Option            | Alloy        | Melting point | Peak profile | Trade-off                                 |
 |-------------------|--------------|---------------|--------------|-------------------------------------------|
 | **SAC305** (rec.) | Sn / Ag / Cu | 217 °C        | 240–245 °C   | Industry standard; strong, durable joints |
 | Sn42/Bi58 (alt.)  | Sn / Bi      | 138 °C        | ~165–170 °C  | Lower oven demand, but brittle joints     |
 
-SAC305 is the alloy around which the Table 2 profile was designed: its 217 °C liquidus places the peak zone at
+SAC305 is the alloy around which the profile in Table 2 was designed: its 217 °C liquidus places the peak zone at
 240–245 °C, comfortably above the liquidus and 15–20 °C below the 260 °C component ceiling. Sn42/Bi58 liquefies at
-138 °C, which would require re-specifying the oven to peak near 170 °C — outside the Table 2 specification — and
+138 °C, which would require re-specifying the oven to peak near 170 °C — outside the specification in Table 2 — and
 produces measurably more brittle joints under mechanical stress.
 
 > **Practical note:** University/makerspace labs almost always stock lead-free **SAC305** (often refrigerated). Confirm
@@ -244,8 +251,8 @@ produces measurably more brittle joints under mechanical stress.
 
 ### 5.3 Findings
 
-SAC305, specified as "No-Clean", Type 3 or Type 4, is the correct paste for the Bridge PCB. It is the alloy the Table 2
-profile was derived for, its 217 °C liquidus and 240–245 °C peak remain inside every component's allowance, and it
+SAC305, specified as "No-Clean", Type 3 or Type 4, is the correct paste for the Bridge PCB. It is the alloy the
+profile in Table 2 was derived for, its 217 °C liquidus and 240–245 °C peak remain inside every component's allowance, and it
 produces stronger, more durable joints than the bismuth-based alternative. "No-Clean" leaves a non-corrosive flux
 residue that is safe to leave in place (optional IPA clean-up); Type 4 has finer solder spheres suited to fine-pitch IC
 leads. If the assembly environment stocks only Sn42/Bi58, the entire oven profile must be re-specified to a ~170 °C
@@ -267,7 +274,7 @@ iron from disturbing oven-formed joints.
 
 1. **Stencil & paste** — apply SAC305 to the SMD pads only.
 2. **Place** all 14 SMD parts (ICs, MOSFETs, diode, fuse, inductor, resistors, capacitors).
-3. **Reflow — single pass** — run the Table 2 profile (peak 240–245 °C, ramp ≤ 2 °C/s).
+3. **Reflow — single pass** — run the profile from Table 2 (peak 240–245 °C, ramp ≤ 2 °C/s).
 4. **Cool** the board naturally (≤ 4 °C/s).
 5. **Hand-solder the 2 through-hole parts** — the Panasonic radial electrolytic capacitor and the 2-pin screw terminal,
    using a soldering iron. Keep the iron tip off nearby ceramic capacitor bodies to avoid cracking them.
