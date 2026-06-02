@@ -287,6 +287,8 @@ decision should be accompanied by the specific concern to be resolved, so it can
 
 ## 7. References
 
+All references and citations in this report follow APA 7th edition.
+
 * Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 29, 2026, from
   https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
 * NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 29, 2026, from

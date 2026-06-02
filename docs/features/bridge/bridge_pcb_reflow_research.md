@@ -139,24 +139,24 @@ Table 1 records each part's package type, the source that documents its reflow l
 manufacturer packaging specification, or a deferral to J-STD-020 or IEC 61760-1 — the maximum peak body temperature,
 and the process that applies.
 
-| # | Part number            | Function / package                     | Reflow source                         | Max peak | Process       |
-|---|------------------------|----------------------------------------|---------------------------------------|----------|---------------|
-| 1 | MCP23017-E/SO          | I2C GPIO expander (SOIC-28)            | Microchip packaging spec → J-STD-020  | 260 °C   | Oven          |
-| 2 | PCA9685PW118           | 16-ch PWM driver (TSSOP-28)           | Explicit graph, datasheet §15         | 250/260 °C| Oven         |
-| 3 | SN74HC595DR            | 8-bit shift register (SOIC)           | Abs-max lead temp → J-STD-020         | 260 °C   | Oven          |
-| 4 | AP63200WU-7            | Buck regulator (TSOT-26)              | Abs-max lead temp → J-STD-020         | 260 °C   | Oven          |
-| 5 | BSS138BK215            | MOSFET / level-shifter (SOT-23)       | J-STD-020 (footprint ≠ profile)       | 260 °C   | Oven          |
-| 6 | S3A-E3-9AT             | Power rectifier diode (DO-214AB/SMC)  | MSL-1, J-STD-020                       | 260 °C   | Oven          |
-| 7 | 1206L200SLYR           | Resettable PTC fuse (1206)            | Explicit table, datasheet p.5         | 260 °C   | Oven          |
-| 8 | SRN6045TA-100M         | 10 µH power inductor                  | Explicit graph, datasheet p.2         | 245/260 °C| Oven         |
-| 9 | RCA120610K0FKEAHP      | 10 kΩ resistor (1206, automotive)     | IEC 61760-1                            | 260 °C   | Oven          |
-| 10| CRCW12067K68FKEA       | 7.68 kΩ resistor (1206)               | IEC 61760-1                            | 260 °C   | Oven          |
-| 11| CRCW120640K2FKEA       | 40.2 kΩ resistor (1206)               | IEC 61760-1                            | 260 °C   | Oven          |
-| 12| 12065C104J4Z2A         | 0.1 µF MLCC (1206, X7R)               | Kyocera-AVX AutoMLCC profile          | 260 °C   | Oven (slow ramp)|
-| 13| 1206YC226MAT2A         | 22 µF MLCC (1206, X7R)                | Kyocera-AVX AutoMLCC profile          | 260 °C   | Oven (slow ramp)|
-| 14| GXT31CR6YA106KE01L     | 10 µF MLCC (1206, AEC-Q200 GXT)       | Standard MLCC (PDF hidden in SimSurfing)| 260 °C | Oven (slow ramp)|
-| 15| EEU-FS1V102LB          | 1000 µF radial electrolytic (**THT**) | Liquid electrolyte — not reflowable   | —        | **Hand-solder** |
-| 16| 2-pin screw terminal   | 5.08 mm connector block (**THT**)     | Plastic housing warps in oven         | —        | **Hand-solder** |
+| #  | Part number          | Function / package                    | Reflow source                            | Max peak   | Process          |
+|----|----------------------|---------------------------------------|------------------------------------------|------------|------------------|
+| 1  | MCP23017-E/SO        | I2C GPIO expander (SOIC-28)           | Microchip packaging spec → J-STD-020     | 260 °C     | Oven             |
+| 2  | PCA9685PW118         | 16-ch PWM driver (TSSOP-28)           | Explicit graph, datasheet §15            | 250/260 °C | Oven             |
+| 3  | SN74HC595DR          | 8-bit shift register (SOIC)           | Abs-max lead temp → J-STD-020            | 260 °C     | Oven             |
+| 4  | AP63200WU-7          | Buck regulator (TSOT-26)              | Abs-max lead temp → J-STD-020            | 260 °C     | Oven             |
+| 5  | BSS138BK215          | MOSFET / level-shifter (SOT-23)       | J-STD-020 (footprint ≠ profile)          | 260 °C     | Oven             |
+| 6  | S3A-E3-9AT           | Power rectifier diode (DO-214AB/SMC)  | MSL-1, J-STD-020                         | 260 °C     | Oven             |
+| 7  | 1206L200SLYR         | Resettable PTC fuse (1206)            | Explicit table, datasheet p.5            | 260 °C     | Oven             |
+| 8  | SRN6045TA-100M       | 10 µH power inductor                  | Explicit graph, datasheet p.2            | 245/260 °C | Oven             |
+| 9  | RCA120610K0FKEAHP    | 10 kΩ resistor (1206, automotive)     | IEC 61760-1                              | 260 °C     | Oven             |
+| 10 | CRCW12067K68FKEA     | 7.68 kΩ resistor (1206)               | IEC 61760-1                              | 260 °C     | Oven             |
+| 11 | CRCW120640K2FKEA     | 40.2 kΩ resistor (1206)               | IEC 61760-1                              | 260 °C     | Oven             |
+| 12 | 12065C104J4Z2A       | 0.1 µF MLCC (1206, X7R)               | Kyocera-AVX AutoMLCC profile             | 260 °C     | Oven (slow ramp) |
+| 13 | 1206YC226MAT2A       | 22 µF MLCC (1206, X7R)                | Kyocera-AVX AutoMLCC profile             | 260 °C     | Oven (slow ramp) |
+| 14 | GXT31CR6YA106KE01L   | 10 µF MLCC (1206, AEC-Q200 GXT)       | Standard MLCC (PDF hidden in SimSurfing) | 260 °C     | Oven (slow ramp) |
+| 15 | EEU-FS1V102LB        | 1000 µF radial electrolytic (**THT**) | Liquid electrolyte — not reflowable      | —          | **Hand-solder**  |
+| 16 | 2-pin screw terminal | 5.08 mm connector block (**THT**)     | Plastic housing warps in oven            | —          | **Hand-solder**  |
 
 Fourteen of the sixteen entries share a 260 °C maximum peak body temperature under J-STD-020 or IEC 61760-1. The two
 exceptions — the radial electrolytic capacitor (row 15) and the screw terminal (row 16) — are through-hole parts whose
@@ -183,12 +183,12 @@ below the 260 °C ceiling, and ramp gently enough to protect the ceramic capacit
 Table 2 defines the four zones of the selected reflow profile, giving the target condition for each zone and the
 engineering rationale behind it.
 
-| Zone        | Target                          | Rationale                                                        |
-|-------------|---------------------------------|------------------------------------------------------------------|
-| Preheat     | Ramp 1–2 °C/s up to ~150 °C     | Slow ramp prevents thermal shock / cracked MLCCs                 |
-| Soak        | 150–200 °C for 60–120 s         | Equalises board temperature, activates flux                      |
-| Reflow      | Peak **240–245 °C**, 10–20 s at peak; ≥217 °C for 40–90 s | Melts and wets the solder; stays below 260 °C limit |
-| Cooling     | ≤ 4 °C/s (never exceed 6 °C/s)  | Forms strong joints without snapping them via rapid contraction |
+| Zone    | Target                                                    | Rationale                                                       |
+|---------|-----------------------------------------------------------|-----------------------------------------------------------------|
+| Preheat | Ramp 1–2 °C/s up to ~150 °C                               | Slow ramp prevents thermal shock / cracked MLCCs                |
+| Soak    | 150–200 °C for 60–120 s                                   | Equalises board temperature, activates flux                     |
+| Reflow  | Peak **240–245 °C**, 10–20 s at peak; ≥217 °C for 40–90 s | Melts and wets the solder; stays below 260 °C limit             |
+| Cooling | ≤ 4 °C/s (never exceed 6 °C/s)                            | Forms strong joints without snapping them via rapid contraction |
 
 The four zones form a continuous, controlled ramp: a slow rise to activate the flux and equalise board temperature, a
 dwell that completes flux activation, a brief peak above the solder liquidus to wet and form the joints, and a
@@ -227,10 +227,10 @@ and identifies which matches the profile derived in §7.
 Two lead-free alloys are in common use in educational reflow environments. Table 3 compares their key thermal and
 mechanical properties against the requirements of the Bridge PCB assembly.
 
-| Option            | Alloy            | Melting point | Peak profile | Trade-off                                  |
-|-------------------|------------------|---------------|--------------|--------------------------------------------|
-| **SAC305** (rec.) | Sn / Ag / Cu     | 217 °C        | 240–245 °C   | Industry standard; strong, durable joints  |
-| Sn42/Bi58 (alt.)  | Sn / Bi          | 138 °C        | ~165–170 °C  | Lower oven demand, but brittle joints       |
+| Option            | Alloy        | Melting point | Peak profile | Trade-off                                 |
+|-------------------|--------------|---------------|--------------|-------------------------------------------|
+| **SAC305** (rec.) | Sn / Ag / Cu | 217 °C        | 240–245 °C   | Industry standard; strong, durable joints |
+| Sn42/Bi58 (alt.)  | Sn / Bi      | 138 °C        | ~165–170 °C  | Lower oven demand, but brittle joints     |
 
 SAC305 is the alloy around which the Table 2 profile was designed: its 217 °C liquidus places the peak zone at
 240–245 °C, comfortably above the liquidus and 15–20 °C below the 260 °C component ceiling. Sn42/Bi58 liquefies at
