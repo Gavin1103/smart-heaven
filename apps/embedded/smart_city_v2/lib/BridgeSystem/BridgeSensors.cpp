@@ -29,12 +29,24 @@ void BridgeSensors::update() {
   _updateHx711();
 }
 
+// HX711 reset: hold PD_SCK HIGH > 60 us then bring it LOW (datasheet power-down
+// + wake). Forces the chip out of a latched power-down so it restarts cleanly —
+// same effect as physically power-cycling it.
+void BridgeSensors::_hx711Reset() {
+  _mcp.setBitA(MCP_A_HX_SCK, true);
+  delayMicroseconds(100);
+  _mcp.setBitA(MCP_A_HX_SCK, false);
+  delayMicroseconds(100);
+}
+
 void BridgeSensors::tareLoadCell() {
+  _hx711Reset(); // make sure the chip is awake before we sample its baseline
   _hx711.phase = Hx711Phase::Taring;
   _hx711.tareSamples = 0;
   _hx711.tareAccum = 0.0f;
   _hx711.baseline = 0.0f;
   _hx711.carCounter = 0;
+  _hx711.notReadyStreak = 0;
   _hx711.lastPollMs = millis();
 }
 
@@ -100,6 +112,17 @@ void BridgeSensors::_updateHx711() {
 
   uint8_t portA = _mcp.readPortA();
   if ((portA >> MCP_A_HX_DT) & 0x01) {
+    _hx711.notReadyCount++; // DT still HIGH → HX711 not ready (or disconnected)
+    // Watchdog: a long not-ready streak means the chip latched into power-down.
+    // Reset it and re-tare so it self-heals without a manual power-cycle. The
+    // threshold is far above a normal inter-conversion gap (~100 ms at 10 SPS).
+    if (++_hx711.notReadyStreak > HX711_STUCK_LIMIT) {
+      _hx711Reset();
+      _hx711.notReadyStreak = 0;
+      _hx711.phase = Hx711Phase::Taring;
+      _hx711.tareSamples = 0;
+      _hx711.tareAccum = 0.0f;
+    }
     if (now - _hx711.lastPollMs >= HX711_READY_TIMEOUT_MS)
       _hx711.lastPollMs = now;
     return;
@@ -109,6 +132,9 @@ void BridgeSensors::_updateHx711() {
   _hx711.lastPollMs = now;
   if (_isHx711Glitch(raw))
     return;
+  _hx711.lastRaw = raw;
+  _hx711.readCount++;
+  _hx711.notReadyStreak = 0; // got a good read → chip is alive
 
   switch (_hx711.phase) {
   case Hx711Phase::Taring:
@@ -126,6 +152,7 @@ void BridgeSensors::_updateHx711() {
     if (diff < 0.0f)
       diff = -diff;
     float grams = diff / HX711_SCALE;
+    _hx711.lastGrams = grams;
     if (grams > CAR_THRESHOLD_G) {
       if (_hx711.carCounter < HX711_CONFIRM_SAMPLES)
         _hx711.carCounter++;
@@ -139,23 +166,29 @@ void BridgeSensors::_updateHx711() {
   }
 }
 
-// Bit-bangs 24 bits from HX711 via MCP23017 Port A.
-// SCK HIGH per bit lasts ~200 us (one I2C write), exceeding the HX711 60 us
-// power-down threshold. See bridge_pcb_design.md sec 4.4 -- deliberate
-// trade-off.
+// Bit-bangs 24 bits from the HX711 via MCP23017 Port A.
+//
+// The HX711 powers down if its clock (PD_SCK) is held HIGH > 60 us. Driving the
+// clock through the I2C expander used to hold it HIGH across a full read txn
+// (~200 us), so the chip slept on every read (DT stuck high, see §2.2 review).
+//
+// Fix without touching hardware: bump the bus to 400 kHz and use MCP23017
+// byte-mode (SEQOP=1) so pulseBitA() flicks SCK HIGH-then-LOW inside ONE
+// transaction (~22 us HIGH, well under 60 us). DOUT is sampled AFTER each pulse
+// while SCK is LOW — the HX711 holds the shifted bit until the next clock — so
+// no read happens during the (short) HIGH window. Restore 100 kHz afterwards.
 int32_t BridgeSensors::_hx711ReadRaw() {
   int32_t value = 0;
+  _mcp.setBusClock(400000);
   for (uint8_t i = 0; i < 24; i++) {
-    _mcp.setBitA(MCP_A_HX_SCK, true);
-    uint8_t portA = _mcp.readPortA();
-    _mcp.setBitA(MCP_A_HX_SCK, false);
+    _mcp.pulseBitA(MCP_A_HX_SCK);     // SCK HIGH ~22 us then LOW (one I2C txn)
+    uint8_t portA = _mcp.readPortA(); // SCK LOW now; DOUT holds this bit
     value <<= 1;
     if ((portA >> MCP_A_HX_DT) & 0x01)
       value |= 1;
   }
-  // 25th pulse sets gain=128 for next conversion
-  _mcp.setBitA(MCP_A_HX_SCK, true);
-  _mcp.setBitA(MCP_A_HX_SCK, false);
+  _mcp.pulseBitA(MCP_A_HX_SCK); // 25th pulse selects gain=128 for next sample
+  _mcp.setBusClock(100000);     // back to the noise-tolerant default
 
   if (value & 0x800000)
     value |= static_cast<int32_t>(0xFF000000);

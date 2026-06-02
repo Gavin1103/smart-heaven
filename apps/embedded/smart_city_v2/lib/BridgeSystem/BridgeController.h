@@ -73,7 +73,7 @@ private:
   static constexpr unsigned long CLEARANCE_CHECK_MS = 2000UL;
   static constexpr unsigned long BRIDGE_WAIT_MS = 30000UL;
   static constexpr int HOMING_EXTRA_STEPS = 200;
-  static constexpr int FULL_ROTATION = 6400;
+  static constexpr int FULL_ROTATION = 7400; // measured on the assembled bridge (2026-06-02)
 
   // -------------------------------------------------------------------------
   // Fault reasons
@@ -144,7 +144,6 @@ private:
   void setTrafficLightsStop();
   void setWaterLightsRedGreen();
   void setWaterLightsGreen();
-  void setBuzzer(bool on);
 };
 
 } // namespace bridge

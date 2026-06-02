@@ -28,6 +28,15 @@ bool I2CManager::begin()
     return true;
 }
 
+void I2CManager::setBusClock(uint32_t hz)
+{
+    if (!takeMutex())
+        return;
+    Wire.setClock(hz);
+    freq_ = hz;
+    giveMutex();
+}
+
 std::vector<uint8_t> I2CManager::scan()
 {
     std::vector<uint8_t> found;
@@ -90,32 +99,35 @@ bool I2CManager::readBytes(uint8_t addr, uint8_t reg,
         return false;
     }
 
-    // Point the device at the register
-    Wire.beginTransmission(addr);
-    Wire.write(reg);
-    uint8_t err = Wire.endTransmission(false);   // repeated-start
+    // Retry the whole transaction on a transient bus error (addressing failure
+    // or short read). Switching noise from the stepper/servos occasionally
+    // glitches a read; a quick retry recovers it without dropping the sample.
+    bool ok = false;
+    for (uint8_t attempt = 0; attempt < I2C_READ_RETRIES && !ok; ++attempt) {
+        // Point the device at the register (repeated-start, no stop).
+        Wire.beginTransmission(addr);
+        Wire.write(reg);
+        if (Wire.endTransmission(false) != 0) {
+            continue; // addressing glitched — retry
+        }
 
-    if (err != 0) {
-        giveMutex();
-        Serial.printf("[I2CManager] readBytes: addressing failed addr=0x%02X reg=0x%02X err=%d\n",
-                      addr, reg, err);
-        return false;
-    }
-
-    size_t received = Wire.requestFrom(static_cast<uint8_t>(addr),
-                                       static_cast<uint8_t>(len));
-
-    bool ok = (received == len);
-    for (size_t i = 0; i < received; ++i) {
-        buf[i] = Wire.read();
+        size_t received = Wire.requestFrom(static_cast<uint8_t>(addr),
+                                           static_cast<uint8_t>(len));
+        if (received == len) {
+            for (size_t i = 0; i < len; ++i) {
+                buf[i] = Wire.read();
+            }
+            ok = true;
+        } else {
+            while (Wire.available()) Wire.read(); // drain any partial read
+        }
     }
 
     giveMutex();
 
     if (!ok) {
-        Serial.printf("[I2CManager] readBytes: short read addr=0x%02X reg=0x%02X"
-                      " requested=%u received=%u\n",
-                      addr, reg, (unsigned)len, (unsigned)received);
+        Serial.printf("[I2CManager] readBytes: failed after %u tries addr=0x%02X reg=0x%02X\n",
+                      (unsigned)I2C_READ_RETRIES, addr, reg);
     }
     return ok;
 }

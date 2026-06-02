@@ -616,10 +616,10 @@ This audit is the **Analyse** stage; it feeds directly into the remaining integr
   May 27, 2026, from https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf
 * NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 27, 2026,
   from https://www.nxp.com/docs/en/user-guide/UM10204.pdf
+* Reus, R. (2026a). [Analysis: Integrated I2C bridge node & power autonomy strategy](./bridge/bridge_node_architecture_analysis.md).
+  Retrieved May 27, 2026.
+* Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 27, 2026.
 * SparkFun Electronics. (n.d.). *Voltage dividers* [Tutorial]. Retrieved May 27, 2026,
   from https://learn.sparkfun.com/tutorials/voltage-dividers/all
 * Texas Instruments. (2024). *PCF8574 remote 8-bit I/O expander for I2C bus* (Original July 2001, revised September
   2024). Retrieved May 27, 2026, from https://www.ti.com/lit/ds/symlink/pcf8574.pdf
-* Reus, R. (2026a). [Analysis: Integrated I2C bridge node & power autonomy strategy](./bridge/bridge_node_architecture_analysis.md).
-  Retrieved May 27, 2026.
-* Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 27, 2026.

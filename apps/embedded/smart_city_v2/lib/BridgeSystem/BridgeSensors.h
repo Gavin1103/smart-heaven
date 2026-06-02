@@ -72,6 +72,13 @@ public:
     return _hx711.carCounter >= HX711_CONFIRM_SAMPLES;
   }
 
+  // Diagnostics for the hwtest load-cell bring-up (not used in production).
+  int32_t  debugHxRaw() const      { return _hx711.lastRaw; }
+  float    debugHxGrams() const    { return _hx711.lastGrams; }
+  float    debugHxBaseline() const { return _hx711.baseline; }
+  uint16_t debugHxReads() const    { return _hx711.readCount; }
+  uint16_t debugHxNotReady() const { return _hx711.notReadyCount; }
+
   // -----------------------------------------------------------------------
   // KY-040 Rotary Encoder — position feedback and stall detection
   // -----------------------------------------------------------------------
@@ -99,6 +106,9 @@ private:
   static constexpr unsigned long HX711_POLL_MS = 150UL;
   static constexpr unsigned long HX711_READY_TIMEOUT_MS = 100UL;
   static constexpr uint8_t HX711_TARE_SAMPLES = 30;
+  // Consecutive not-ready polls before assuming the chip latched into power-down
+  // and forcing a reset. Well above a normal ~100 ms inter-conversion gap.
+  static constexpr uint16_t HX711_STUCK_LIMIT = 800;
 
   // HX711 raw-value sentinels that indicate corrupt readings (from
   // load_cell.rs).
@@ -138,6 +148,12 @@ private:
     uint8_t tareSamples = 0;
     float tareAccum = 0.0f;
     uint8_t carCounter = 0;
+    // --- diagnostics (read by hwtest) ---
+    int32_t  lastRaw = 0;       // last accepted raw 24-bit sample
+    float    lastGrams = 0.0f;  // last computed grams above baseline
+    uint16_t readCount = 0;     // accepted (non-glitch) reads
+    uint16_t notReadyCount = 0; // polls where DT stayed HIGH (not ready)
+    uint16_t notReadyStreak = 0;// consecutive not-ready polls (power-down watchdog)
   };
 
   Hx711SM _hx711;
@@ -164,6 +180,7 @@ private:
   void _updateIrReed(uint8_t portBByte);
   void _updateEncoder(uint8_t portBByte);
   void _updateHx711();
+  void _hx711Reset();
   int32_t _hx711ReadRaw();
 
   static bool _isHx711Glitch(int32_t v) {

@@ -65,7 +65,7 @@ pio device monitor -e hwtest
 **Expected boot banner — this is the gate for everything else:**
 
 ```
-[I2CManager] Ready on SDA=8 SCL=9 @ 400000 Hz
+[I2CManager] Ready on SDA=8 SCL=9 @ 100000 Hz
 [HW VALIDATION] I2C bus init:
   I2CManager      : OK
   MCP23017 (0x20) : OK
@@ -99,7 +99,7 @@ Send the single-key command over the serial monitor. Only one test runs at a tim
 - **Stepper `PASS` with no encoder:** if J7 isn't wired, `enc` stays 0 and the test prints `PASS` trivially (net offset 0≈0) plus a `WARN: encoder still 0`. **Real verification is visual** — did the shaft physically move? Wire J7 to make it a true closed-loop check.
 - **Servo 5V-rail limit:** two stalled SG90s ≈ 1200mA, but the rail budget is tight. The `b`/`v` tests deliberately drive **one servo at a time** — keep it that way. Don't manually command both servos together.
 - **Stepper vs servo mutual exclusion:** firmware (`BridgeMotion`) enforces this in production; during hwtest just don't run motion subsystems simultaneously.
-- **Transient I2C short-read:** an occasional `Wire ... Error 263 / short read addr=0x20` that self-recovers is tolerable. **Frequent** occurrences = suspect bus noise, marginal pull-ups, or a flaky J2 connection.
+- **Transient I2C glitch:** the bus runs at **100 kHz** and `I2CManager::readBytes` **retries 3×** on a transient timeout, so dropped samples self-heal silently. An occasional core `[E][Wire.cpp:499] ... Error 263` (ESP_ERR_TIMEOUT) line is just the first attempt being logged before a retry recovers it — harmless. A `[I2CManager] readBytes: failed after 3 tries` line is the real red flag = sustained bus noise, marginal pull-ups, or a flaky J2 connection.
 - **Sonar jitter:** distance is sampled at the I2C poll rate, so readings wobble (tens of mm). Fine for boat-present (<500mm) detection; not precise ranging.
 
 ---

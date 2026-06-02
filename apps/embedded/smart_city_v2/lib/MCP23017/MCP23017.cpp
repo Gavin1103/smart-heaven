@@ -18,6 +18,13 @@ bool MCP23017::begin(uint8_t iodirA, uint8_t iodirB, uint8_t gppuA,
     return false;
   if (!_bus.writeBytes(_addr, REG_OLATB, &_latchB, 1))
     return false;
+  // SEQOP=1: byte mode (address pointer does NOT auto-increment), so a 2-byte
+  // write to OLATA lands BOTH bytes on OLATA — used by pulseBitA() to flick the
+  // HX711 clock high-then-low inside one transaction. Every other op here is
+  // single-byte, so this is otherwise harmless.
+  uint8_t iocon = 0x20;
+  if (!_bus.writeBytes(_addr, REG_IOCON, &iocon, 1))
+    return false;
   return true;
 }
 
@@ -55,3 +62,15 @@ void MCP23017::setBitB(uint8_t bit, bool on) {
     _latchB &= ~static_cast<uint8_t>(1u << bit);
   _bus.writeBytes(_addr, REG_OLATB, &_latchB, 1);
 }
+
+void MCP23017::pulseBitA(uint8_t bit) {
+  uint8_t hi = _latchA | static_cast<uint8_t>(1u << bit);
+  uint8_t lo = _latchA & ~static_cast<uint8_t>(1u << bit);
+  // With SEQOP=1, both bytes write OLATA: the pin goes HIGH for ~one byte time
+  // (~22 us at 400 kHz) then LOW, all inside one I2C transaction.
+  uint8_t buf[2] = {hi, lo};
+  _bus.writeBytes(_addr, REG_OLATA, buf, 2);
+  _latchA = lo; // pin ends LOW; keep the cached latch consistent
+}
+
+void MCP23017::setBusClock(uint32_t hz) { _bus.setBusClock(hz); }

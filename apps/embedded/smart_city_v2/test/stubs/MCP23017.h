@@ -66,4 +66,11 @@ public:
         if (on) mock_mcp::latchB |=  (1u << bit);
         else    mock_mcp::latchB &= ~(1u << bit);
     }
+
+    void pulseBitA(uint8_t bit) {       // HIGH then LOW; ends low
+        mock_mcp::latchA |=  (1u << bit);
+        mock_mcp::latchA &= ~(1u << bit);
+    }
+
+    void setBusClock(uint32_t) {}
 };

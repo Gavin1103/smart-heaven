@@ -16,7 +16,7 @@
 #include "RailwayController.h"
 
 // Single shared I2C manager
-static I2CManager i2c(I2C_SDA_PIN, I2C_SCL_PIN, 400000);
+static I2CManager i2c(I2C_SDA_PIN, I2C_SCL_PIN, 100000);
 
 // Remote telemetry — POST JSON events to the backend over WiFi
 static telemetry::TelemetryManager gTelemetry(TELEMETRY_ENDPOINT, TELEMETRY_DEVICE_ID);

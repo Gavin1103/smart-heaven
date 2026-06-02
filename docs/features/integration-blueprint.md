@@ -322,13 +322,13 @@ smallest possible scope before loads are connected.
 
 ## 10. References
 
+* Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 28, 2026, from
+  https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
+* NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 28, 2026, from
+  https://www.nxp.com/docs/en/user-guide/UM10204.pdf
 * Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 28, 2026.
 * Reus, R. (2026c). [Analysis: Multi-Subsystem Pin & Power Resource Audit](./subsystem-pin-power-audit.md). Retrieved
   May 28, 2026.
 * Reus, R. (2026d). [Design: City Hub Bus & Integration Architecture](./city-hub/city-hub-design.md). Retrieved
   May 28, 2026.
 * Reus, R. (2026e). *Deployment Advisory Document for the City Mayor* (in preparation).
-* Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 28, 2026, from
-  https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
-* NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 28, 2026, from
-  https://www.nxp.com/docs/en/user-guide/UM10204.pdf

@@ -48,11 +48,12 @@ public:
   bool isStepperMoving() const { return _stepperRemaining > 0; }
   bool isBarrierMoving() const { return _barrierPhase != BarrierPhase::Idle; }
 
-  // Calibration constants -- same values as before; exposed for hwtest
-  static constexpr uint8_t L_SERVO_OPEN = 180;
-  static constexpr uint8_t L_SERVO_CLOSED = 90;
-  static constexpr uint8_t R_SERVO_OPEN = 90;
-  static constexpr uint8_t R_SERVO_CLOSED = 180;
+  // Calibration constants -- measured on the assembled bridge (2026-06-02).
+  // Exposed for hwtest. open/closed = physical barrier-arm positions.
+  static constexpr uint8_t L_SERVO_OPEN = 85;
+  static constexpr uint8_t L_SERVO_CLOSED = 95;
+  static constexpr uint8_t R_SERVO_OPEN = 5;
+  static constexpr uint8_t R_SERVO_CLOSED = 90;
 
   static constexpr unsigned long BARRIER_MOVE_MS = 1200UL;
   static constexpr unsigned long BARRIER_STAGGER_MS = 200UL;

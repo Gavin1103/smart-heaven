@@ -290,16 +290,16 @@ decision should be accompanied by the specific concern to be resolved, so it can
 
 ## 10. References
 
+* Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 29, 2026, from
+  https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
+* NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 29, 2026, from
+  https://www.nxp.com/docs/en/user-guide/UM10204.pdf
+* Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 29, 2026.
 * Reus, R. (2026c). [Analysis: Multi-Subsystem Pin & Power Resource Audit](./subsystem-pin-power-audit.md) (Analyse).
   Retrieved May 29, 2026.
 * Reus, R. (2026d). [Design: Smart City Physical & Electrical Integration Blueprint](./integration-blueprint.md)
   (Design). Retrieved May 29, 2026.
 * Reus, R. (2026e). *Deployment Advisory: City-Wide Rollout of the Integrated Smart Heaven Platform* (Advice — this
   document). Smart Heaven B.V.
-* Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 29, 2026.
-* NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 29, 2026, from
-  https://www.nxp.com/docs/en/user-guide/UM10204.pdf
 * SparkFun Electronics. (n.d.). *Voltage dividers* [Tutorial]. Retrieved May 29, 2026, from
   https://learn.sparkfun.com/tutorials/voltage-dividers/all
-* Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 29, 2026, from
-  https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html

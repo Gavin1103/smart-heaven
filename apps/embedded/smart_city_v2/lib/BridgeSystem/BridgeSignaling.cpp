@@ -7,25 +7,15 @@ BridgeSignaling::BridgeSignaling(MCP23017 &mcp, PCA9685 &pca)
     : _mcp(mcp), _pca(pca) {}
 
 bool BridgeSignaling::begin() {
-  // Silence buzzer output on PCA9685 CH2
-  _pca.setFullOff(PCA_CH_BUZZER);
-
   // Clear all LEDs via the shift register
   _outputByte = 0x00;
   _writeByte(_outputByte);
   return true;
 }
 
-void BridgeSignaling::update() {
-  if (!_alarmActive)
-    return;
-  unsigned long now = millis();
-  if (now - _alarmLastToggle >= ALARM_TOGGLE_MS) {
-    _alarmLastToggle = now;
-    _alarmBuzzerOn = !_alarmBuzzerOn;
-    _setBuzzerPwm(_alarmBuzzerOn);
-  }
-}
+// No-op: kept so callers can tick signaling uniformly. The board has no buzzer,
+// so there is no alarm pattern to drive here.
+void BridgeSignaling::update() {}
 
 void BridgeSignaling::setRoadTraffic(Color c) {
   _outputByte &= ~(BIT_ROAD_RED | BIT_ROAD_GREEN | BIT_ROAD_YELLOW);
@@ -78,26 +68,9 @@ void BridgeSignaling::setFault(bool on) {
   _flushOutputs();
 }
 
-void BridgeSignaling::setBuzzer(bool on) {
-  _alarmActive = false;
-  _setBuzzerPwm(on);
-}
-
-void BridgeSignaling::triggerAlarm() {
-  _alarmActive = true;
-  _alarmBuzzerOn = true;
-  _alarmLastToggle = millis();
-  _setBuzzerPwm(true);
-}
-
-void BridgeSignaling::stopAlarm() {
-  _alarmActive = false;
-  _setBuzzerPwm(false);
-}
-
 // Shift 8 bits MSB-first into the 74HC595 via MCP23017, then latch.
 // Each bit requires 3 MCP23017 I2C writes (set DATA, pulse CLK high, CLK low).
-// Total for 8 bits: ~24 I2C writes (~4.8 ms at 400 kHz).
+// Total for 8 bits: ~24 I2C writes (~19 ms at the 100 kHz bus clock).
 // This is acceptable for LED state changes (not time-critical).
 //
 // MCP23017 Port A latch is preserved: only SR_DATA (GPA6) and SR_CLK (GPA7)
@@ -115,17 +88,5 @@ void BridgeSignaling::_writeByte(uint8_t data) {
 }
 
 void BridgeSignaling::_flushOutputs() { _writeByte(_outputByte); }
-
-// Enable or disable the PCA9685 buzzer channel.
-// Full-on (50% duty at 50 Hz = 10 ms HIGH per cycle) drives an active buzzer;
-// full-off silences it. The 500 ms alarm pattern is handled in update().
-void BridgeSignaling::_setBuzzerPwm(bool on) {
-  if (on) {
-    // 50% duty cycle: ON=0, OFF=2048 (half of 4096 counts at 50 Hz)
-    _pca.setChannel(PCA_CH_BUZZER, 0, 2048);
-  } else {
-    _pca.setFullOff(PCA_CH_BUZZER);
-  }
-}
 
 } // namespace bridge
