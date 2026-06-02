@@ -1,3 +1,5 @@
+
+# Smart Traffic Light System – Sensor Recommendation Report
 | Information | Details |
 |---|---|
 | Made by | junior developer embedded and robotics engineer |
@@ -7,34 +9,41 @@
 | Client | Mayor of the City |
 | Company | Smart Heaven |
 
-
-# Smart Traffic Light System – Sensor Recommendation Report
-
 ## Table of Contents
 
 1. [Introduction](#1-introduction)  
    1.1 [Problem Analysis](#11-problem-analysis)  
-   1.2 [Main and Sub Questions](#12-main-and-sub-questions)  
 
-2. [Advantages and disadvantages](#2-vehicle-detection-technologies)  
-   2.1 [Introduction](#21-introduction)  
-   2.2 [Inductive Loop Sensors](#22-inductive-loop-sensors)  
-   2.3 [Ultrasonic Sensors](#23-ultrasonic-sensors)  
-   2.4 [Camera Detection Systems](#24-camera-detection-systems)  
-   2.5 [Partial Conclusion](#25-partial-conclusion)  
+2. [Main- and Sub-Questions](#2-main--and-sub-questions)  
+   2.1 [Main Question](#21-main-question)  
+   2.2 [Sub-Questions](#22-sub-questions)  
 
-3. [Which sensor best meets the requirements of the Smart Traffic Light System?](#3-traffic-light-control)  
-   3.1 [Introduction](#31-introduction)  
-   3.2 [Direct GPIO Control](#32-direct-gpio-control)  
-   3.3 [Shift Register Control](#33-shift-register-control)  
-   3.4 [Partial Conclusion](#34-partial-conclusion)  
+3. [Advantages and disadvantages](#3-advantages-and-disadvantages)  
+   3.1 [Inductive Loop Sensors](#31-inductive-loop-sensors)  
+   3.2 [Ultrasonic Sensors](#32-ultrasonic-sensors)  
+   3.3 [Camera Detection Systems](#33-camera-detection-systems)  
+   3.4 [Sub Conclusion](#34-sub-conclusion)  
 
-4. [Conclusion](#4-hardware-reliability)  
-   4.1 [Introduction](#41-introduction)  
-   4.2 [Breadboard](#42-breadboard)  
-   4.3 [Perfboard](#43-perfboard)  
-   4.4 [Printed Circuit Board PCB](#44-printed-circuit-board-pcb)  
-   4.5 [Partial Conclusion](#45-partial-conclusion)  
+4. [Which sensor best meets the requirements of the Smart Traffic Light System?](#4-which-sensor-best-meets-the-requirements-of-the-smart-traffic-light-system)  
+   4.1 [Comparison Table](#41-comparison-table)  
+   4.2 [Cost Analysis](#42-cost-analysis)  
+   4.3 [Reliability Analysis](#43-reliability-analysis)  
+   4.4 [Installation and Maintenance Analysis](#44-installation-and-maintenance-analysis)  
+   4.5 [Sub Conclusion](#45-sub-conclusion)  
+
+5. [Which sensor should be recommended for future implementation in the city?](#5-which-sensor-should-be-recommended-for-future-implementation-in-the-city)  
+   5.1 [Recommendation for the Prototype](#51-recommendation-for-the-prototype)  
+   5.2 [Recommendation for a Pilot Project](#52-recommendation-for-a-pilot-project)  
+   5.3 [Recommendation for City-Wide Deployment](#53-recommendation-for-city-wide-deployment)  
+   5.4 [Sub Conclusion](#54-sub-conclusion)  
+
+6. [Conclusion](#6-conclusion)  
+   6.1 [Answer to Sub-Question 1](#61-answer-to-sub-question-1)  
+   6.2 [Answer to Sub-Question 2](#62-answer-to-sub-question-2)  
+   6.3 [Answer to Sub-Question 3](#63-answer-to-sub-question-3)  
+   6.4 [Main Conclusion](#64-main-conclusion)  
+
+7. [References](#7-references)
 
 
 # 1. Introduction
@@ -160,9 +169,47 @@ Based on this analysis, none of the sensors is perfect for every situation. Indu
 
 Therefore, a direct comparison is required to determine which sensor best meets the requirements of the Smart Traffic Light System and should be recommended for future implementation.
 
+# 4. Which sensor best meets the requirements of the Smart Traffic Light System?
+
+As discussed in Chapter 3, inductive loop sensors, ultrasonic sensors, and camera detection systems all have different advantages and disadvantages. However, selecting the most suitable sensor requires more than simply listing their characteristics.
+
+To determine which sensor best meets the requirements of the Smart Traffic Light System, the three technologies will be compared based on the most important criteria for this project. These criteria include cost, reliability, installation complexity, maintenance requirements, and suitability for prototype development.
+
+By comparing the sensors using the same criteria, it becomes possible to identify which technology provides the best balance between functionality, practicality, and future scalability.
+
+## 4.1 Comparison Table
+
+To determine which sensor best meets the requirements of the Smart Traffic Light System, the three sensor technologies were compared using several important criteria. These criteria were selected because they directly influence the feasibility, reliability, and future scalability of the system.
 
 
+To determine which sensor best meets the requirements of the Smart Traffic Light System, the three sensor technologies were compared using several important criteria. These criteria were selected because they directly influence the feasibility, reliability, and future scalability of the system.
 
+The ratings shown in the table are relative comparisons between the three sensor technologies. They do not represent exact measurements or costs but indicate how each sensor performs compared to the other options within the context of this project.
+
+| Requirement | Inductive Loop | Ultrasonic Sensor | Camera Detection |
+|---|---|---|---|
+| Cost | Medium | Low | High |
+| Installation Complexity | High | Low | Medium |
+| Reliability | High | Medium | Medium |
+| Maintenance | Difficult | Easy | Medium |
+| Prototype Suitability | Low | High | Low |
+| Scalability | High | Medium | High |
+| Traffic Information | Low | Medium | High |
+| Road Modification Required | Yes | No | No |
+
+The comparison shows that each sensor technology performs differently depending on the selected criterion. Inductive loop sensors provide the highest reliability but require modifications to the road infrastructure. Camera detection systems offer the most advanced traffic monitoring capabilities but are the most expensive and complex solution. Ultrasonic sensors provide a balance between functionality, simplicity, and cost, making them a strong candidate for the Smart Traffic Light System.
+
+## 4.2 Cost Analysis
+
+Cost is an important factor when selecting a sensor technology for the Smart Traffic Light System. The purchase price of the sensor is only one part of the total cost. Installation, maintenance, and future expansion must also be considered.
+
+Inductive loop sensors have relatively high implementation costs because the sensors must be installed underneath the road surface. This requires road construction work, specialised equipment, and traffic disruption during installation and maintenance. As a result, the total cost of ownership is relatively high.
+
+Ultrasonic sensors have the lowest implementation costs of the three technologies. The sensors are inexpensive, easy to install, and can be replaced without modifying the road infrastructure. This makes ultrasonic sensors particularly attractive for prototype development and pilot projects.
+
+Camera detection systems have the highest overall costs. In addition to the camera itself, the system requires image processing hardware, software, networking infrastructure, and ongoing maintenance. Although camera systems provide advanced functionality, these benefits come at a significantly higher cost.
+
+From a cost perspective, ultrasonic sensors provide the most affordable solution. Inductive loop sensors require a larger investment due to installation costs, while camera systems require the highest investment because of their hardware and software requirements.
 
 
 Eberle Design Inc. (2004). Inductive Loop Detector Basics. Geraadpleegd op 2 juni 2026, van https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
