@@ -11,30 +11,30 @@
 
 <!-- TOC -->
 * [1. Introduction](#1-introduction)
-* [2. Problem Statement](#2-problem-statement)
-* [3. Research Questions](#3-research-questions)
-* [4. Method](#4-method)
-* [5. Where Reflow Data Lives (and Where It Hides)](#5-where-reflow-data-lives-and-where-it-hides)
-  * [5.1 The governing standards](#51-the-governing-standards)
-  * [5.2 Common points of confusion](#52-common-points-of-confusion)
+  * [1.1 Problem Statement](#11-problem-statement)
+  * [1.2 Research Questions](#12-research-questions)
+  * [1.3 Method](#13-method)
+* [2. Where Reflow Data Lives (and Where It Hides)](#2-where-reflow-data-lives-and-where-it-hides)
+  * [2.1 The governing standards](#21-the-governing-standards)
+  * [2.2 Common points of confusion](#22-common-points-of-confusion)
+  * [2.3 Findings](#23-findings)
+* [3. Component-by-Component Audit](#3-component-by-component-audit)
+  * [3.1 Table 1: BOM Reflow Classification](#31-table-1-bom-reflow-classification)
+  * [3.2 Findings](#32-findings)
+* [4. The Selected Reflow Profile](#4-the-selected-reflow-profile)
+  * [4.1 Table 2: Lead-Free (SAC305) Profile Zones](#41-table-2-lead-free-sac305-profile-zones)
+  * [4.2 The binding constraint: ceramic capacitors](#42-the-binding-constraint-ceramic-capacitors)
+  * [4.3 Findings](#43-findings)
+* [5. Solder Paste Selection](#5-solder-paste-selection)
+  * [5.1 The role of paste in the reflow profile](#51-the-role-of-paste-in-the-reflow-profile)
+  * [5.2 Table 3: Paste Options](#52-table-3-paste-options)
   * [5.3 Findings](#53-findings)
-* [6. Component-by-Component Audit](#6-component-by-component-audit)
-  * [6.1 Table 1: BOM Reflow Classification](#61-table-1-bom-reflow-classification)
-  * [6.2 Findings](#62-findings)
-* [7. The Selected Reflow Profile](#7-the-selected-reflow-profile)
-  * [7.1 Table 2: Lead-Free (SAC305) Profile Zones](#71-table-2-lead-free-sac305-profile-zones)
-  * [7.2 The binding constraint: ceramic capacitors](#72-the-binding-constraint-ceramic-capacitors)
-  * [7.3 Findings](#73-findings)
-* [8. Solder Paste Selection](#8-solder-paste-selection)
-  * [8.1 The role of paste in the reflow profile](#81-the-role-of-paste-in-the-reflow-profile)
-  * [8.2 Table 3: Paste Options](#82-table-3-paste-options)
-  * [8.3 Findings](#83-findings)
-* [9. Assembly Workflow](#9-assembly-workflow)
-  * [9.1 Purpose of the workflow](#91-purpose-of-the-workflow)
-  * [9.2 Step-by-step procedure](#92-step-by-step-procedure)
-  * [9.3 Findings](#93-findings)
-* [10. Synthesis](#10-synthesis)
-* [11. References](#11-references)
+* [6. Assembly Workflow](#6-assembly-workflow)
+  * [6.1 Purpose of the workflow](#61-purpose-of-the-workflow)
+  * [6.2 Step-by-step procedure](#62-step-by-step-procedure)
+  * [6.3 Findings](#63-findings)
+* [7. Synthesis](#7-synthesis)
+* [8. References](#8-references)
 <!-- TOC -->
 
 ---
@@ -51,9 +51,7 @@ build, the assembler must confirm that one curve can safely solder *every* part 
 different treatment. This research establishes where reflow specifications are documented, audits all 16 components on
 the bill of materials (BOM), and derives a single profile that satisfies the entire board.
 
----
-
-## 2. Problem Statement
+### 1.1 Problem Statement
 
 The initial concern was whether the BOM contains components with **conflicting thermal profiles**, which would force
 multiple oven passes. Multiple reflow cycles are undesirable: each pass adds thermal stress, promotes intermetallic
@@ -64,9 +62,7 @@ profile graph, others reference an external packaging specification, and others 
 to an industry standard. Distinguishing a true thermal limit from an *operating* temperature rating, and a reflow
 *profile* from a reflow *footprint*, is a common source of error for first-time PCB builders.
 
----
-
-## 3. Research Questions
+### 1.2 Research Questions
 
 **Main Research Question**  
 Can the entire bridge PCB BOM be soldered in a single reflow oven pass, and what profile should that pass use?
@@ -77,19 +73,17 @@ Can the entire bridge PCB BOM be soldered in a single reflow oven pass, and what
 2. Which BOM items are reflow-compatible SMD, and which must be excluded from the oven?
 3. What single thermal profile (and matching solder paste) satisfies every reflow-compatible part?
 
----
-
-## 4. Method
+### 1.3 Method
 
 Each of the 16 BOM line items was traced to its manufacturer datasheet. Datasheets were searched for the keywords
 *"reflow"*, *"soldering"*, *"profile"*, *"IPC/JEDEC"*, and *"J-STD-020"*. For each part the following were recorded: the
 package type, whether an explicit profile is printed or a standard is referenced, the maximum peak body temperature, and
 whether the part is surface-mount (oven) or through-hole (hand-soldered). Findings were cross-checked against the two
-governing industry standards (§5.1).
+governing industry standards (§2.1).
 
 ---
 
-## 5. Where Reflow Data Lives (and Where It Hides)
+## 2. Where Reflow Data Lives (and Where It Hides)
 
 Manufacturers document reflow limits in one of three ways:
 
@@ -100,7 +94,7 @@ Manufacturers document reflow limits in one of three ways:
 3. **Only an Absolute-Maximum line, deferring to a standard** — e.g. Texas Instruments (SN74HC595) and Diodes Inc.
    (AP63200) list `Lead Temperature (soldering, 10 s): +260 °C` and rely on IPC/JEDEC J-STD-020.
 
-### 5.1 The governing standards
+### 2.1 The governing standards
 
 Two standards cover the entire BOM, and they harmonise:
 
@@ -112,7 +106,7 @@ Two standards cover the entire BOM, and they harmonise:
 Both define functionally identical lead-free reflow boundaries with a peak ceiling of **260 °C**, so a profile that
 satisfies one satisfies the other.
 
-### 5.2 Common points of confusion
+### 2.2 Common points of confusion
 
 - **Operating temperature ≠ soldering temperature.** A line such as `−40 °C to +125 °C` is the *operating ambient*
   range (chip powered, in the field). It does not constrain reflow. The relevant figures are *Storage Temperature*
@@ -122,24 +116,24 @@ satisfies one satisfies the other.
   *copper-pad geometry* used in PCB layout — not an oven curve. Modern EDA tools (KiCad, EasyEDA, Altium) supply the
   standard SOT-23 footprint automatically.
 
-### 5.3 Findings
+### 2.3 Findings
 
 Reflow thermal data across the Bridge PCB BOM is documented through three different routes — explicit profile graphs,
 references to manufacturer packaging specifications, and absolute-maximum entries that defer to J-STD-020 or IEC 61760-1
 — but all three converge on the same 260 °C lead-free ceiling. Because the two governing standards are functionally
 harmonised, any component that references either one is compatible with the other. The BOM can therefore be evaluated
 against a single thermal limit rather than a patchwork of manufacturer-specific profiles, which is the prerequisite for
-the component-by-component classification in §6.
+the component-by-component classification in §3.
 
 ---
 
-## 6. Component-by-Component Audit
+## 3. Component-by-Component Audit
 
 With the governing standards and common pitfalls established, every part on the 16-part BOM can be classified. The goal
 is to determine which components are oven-compatible, which must bypass the oven entirely, and whether the SMD parts
 share a single thermal limit or require separate oven passes.
 
-### 6.1 Table 1: BOM Reflow Classification
+### 3.1 Table 1: BOM Reflow Classification
 
 Table 1 records each part's package type, the source that documents its reflow limit — an explicit datasheet graph, a
 manufacturer packaging specification, or a deferral to J-STD-020 or IEC 61760-1 — the maximum peak body temperature,
@@ -168,7 +162,7 @@ Fourteen of the sixteen entries share a 260 °C maximum peak body temperature un
 exceptions — the radial electrolytic capacitor (row 15) and the screw terminal (row 16) — are through-hole parts whose
 construction materials cannot survive oven temperatures, and are the only parts marked "Hand-solder."
 
-### 6.2 Findings
+### 3.2 Findings
 
 Of the 16 components, **14 are surface-mount and share a 260 °C maximum peak body temperature** under either J-STD-020
 or IEC 61760-1 — there is **no thermal conflict** between them. The only two exceptions are **through-hole**: the
@@ -178,13 +172,13 @@ reflow pass is sufficient**.
 
 ---
 
-## 7. The Selected Reflow Profile
+## 4. The Selected Reflow Profile
 
 Because all SMD parts tolerate 260 °C, the profile is dictated by the **solder paste** rather than by any single
 component. Standard lead-free SAC305 paste liquefies at **217 °C**; the profile must clear that point, peak comfortably
 below the 260 °C ceiling, and ramp gently enough to protect the ceramic capacitors.
 
-### 7.1 Table 2: Lead-Free (SAC305) Profile Zones
+### 4.1 Table 2: Lead-Free (SAC305) Profile Zones
 
 Table 2 defines the four zones of the selected reflow profile, giving the target condition for each zone and the
 engineering rationale behind it.
@@ -200,7 +194,7 @@ The four zones form a continuous, controlled ramp: a slow rise to activate the f
 dwell that completes flux activation, a brief peak above the solder liquidus to wet and form the joints, and a
 controlled cool-down that solidifies them without mechanical stress on the solder or the component bodies.
 
-### 7.2 The binding constraint: ceramic capacitors
+### 4.2 The binding constraint: ceramic capacitors
 
 The strictest single requirement on the board comes from the MLCC capacitors (Kyocera-AVX and Murata). Ceramic is
 glass-like and cracks under thermal shock, so the manufacturers mandate a preheat ramp of **≤ 3 °C/s** and a controlled
@@ -208,7 +202,7 @@ cool-down. Targeting **≤ 2 °C/s** on the ramp and ≤ 4 °C/s on cool-down ke
 remaining within every other component's allowance — making the ceramic-capacitor limit, not the ICs, the binding
 constraint on the profile.
 
-### 7.3 Findings
+### 4.3 Findings
 
 A standard lead-free SAC305 profile — preheat at 1–2 °C/s to ~150 °C, soak at 150–200 °C for 60–120 s, peak at
 240–245 °C for 10–20 s with ≥ 217 °C for 40–90 s, and cool at ≤ 4 °C/s — satisfies every SMD component on the board
@@ -218,17 +212,17 @@ their glass-like bodies crack under thermal shock, so the ramp rate is held to �
 
 ---
 
-## 8. Solder Paste Selection
+## 5. Solder Paste Selection
 
-### 8.1 The role of paste in the reflow profile
+### 5.1 The role of paste in the reflow profile
 
-The reflow profile in §7 was designed around the solder paste's thermal characteristics — the oven must clear the
+The reflow profile in §4 was designed around the solder paste's thermal characteristics — the oven must clear the
 paste's liquidus to form the joints, stay below the component ceiling, and ramp gently enough for the ceramics. Paste
 selection and profile selection are therefore inseparable: changing the alloy changes the liquidus and forces a
 profile re-tune. This section evaluates the two lead-free alloys available in a university or makerspace environment
 and identifies which matches the profile derived in §7.
 
-### 8.2 Table 3: Paste Options
+### 5.2 Table 3: Paste Options
 
 Two lead-free alloys are in common use in educational reflow environments. Table 3 compares their key thermal and
 mechanical properties against the requirements of the Bridge PCB assembly.
@@ -248,7 +242,7 @@ produces measurably more brittle joints under mechanical stress.
 > temperature ~30–60 min before stencilling to avoid condensation-induced splatter. If only Sn42/Bi58 is available, the
 > oven profile must be re-tuned to peak ~170 °C.
 
-### 8.3 Findings
+### 5.3 Findings
 
 SAC305, specified as "No-Clean", Type 3 or Type 4, is the correct paste for the Bridge PCB. It is the alloy the Table 2
 profile was derived for, its 217 °C liquidus and 240–245 °C peak remain inside every component's allowance, and it
@@ -259,9 +253,9 @@ peak, making paste selection the first decision in the workflow rather than an a
 
 ---
 
-## 9. Assembly Workflow
+## 6. Assembly Workflow
 
-### 9.1 Purpose of the workflow
+### 6.1 Purpose of the workflow
 
 The procedure is designed to assemble the Bridge PCB in a single, uninterrupted oven pass for all SMD parts, with the
 two through-hole components deferred to hand-soldering afterward. This order ensures the oven step is not repeated —
@@ -269,7 +263,7 @@ which would add cumulative thermal stress to already-soldered joints — and tha
 survive oven temperatures, are never exposed to them. Completing the SMD reflow before hand-soldering also prevents the
 iron from disturbing oven-formed joints.
 
-### 9.2 Step-by-step procedure
+### 6.2 Step-by-step procedure
 
 1. **Stencil & paste** — apply SAC305 to the SMD pads only.
 2. **Place** all 14 SMD parts (ICs, MOSFETs, diode, fuse, inductor, resistors, capacitors).
@@ -278,10 +272,10 @@ iron from disturbing oven-formed joints.
 5. **Hand-solder the 2 through-hole parts** — the Panasonic radial electrolytic capacitor and the 2-pin screw terminal,
    using a soldering iron. Keep the iron tip off nearby ceramic capacitor bodies to avoid cracking them.
 
-### 9.3 Findings
+### 6.3 Findings
 
 The five-step procedure consolidates all 14 SMD components into a single oven pass, reducing cumulative thermal stress
-to the minimum possible while keeping the process consistent with the profile specified in §7. The two through-hole
+to the minimum possible while keeping the process consistent with the profile specified in §4. The two through-hole
 parts — the radial electrolytic capacitor and the screw terminal — are deliberately deferred to hand-soldering, so they
 are never exposed to the oven. The critical risk in step 5 is heat transfer to nearby MLCC bodies: a localised
 iron-tip overshoot at that stage could crack a capacitor whose oven-formed joint is already good, so the iron must
@@ -289,7 +283,7 @@ be kept clear of ceramic component bodies throughout the through-hole work.
 
 ---
 
-## 10. Synthesis
+## 7. Synthesis
 
 The audit confirms the BOM is **thermally homogeneous for reflow**: every surface-mount part — whether its datasheet
 prints a full graph (NXP, Bourns, Littelfuse, Kyocera), references a master packaging spec (Microchip), or merely lists
@@ -307,7 +301,7 @@ or damaged parts.
 
 ---
 
-## 11. References
+## 8. References
 
 * Bourns. (n.d.). *SRN6045TA semi-shielded power inductors datasheet (Soldering Profile, p.2)*. Retrieved May 27, 2026,
   from https://nl.mouser.com/datasheet/3/40/1/srn6045ta.pdf
