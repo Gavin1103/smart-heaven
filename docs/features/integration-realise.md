@@ -36,7 +36,7 @@
   * [10. Railway Crossing — Repair and Validation](#10-railway-crossing--repair-and-validation)
     * [10.1 Implementation](#101-implementation)
     * [10.2 Native Unit Tests](#102-native-unit-tests)
-    * [10.3 Peer Review and AI Review](#103-peer-review-and-ai-review)
+    * [10.3 Peer Review](#103-peer-review)
   * [11. Final City Wiring](#11-final-city-wiring)
   * [12. Software Validation Summary](#12-software-validation-summary)
     * [12.1 Table 3: Code Quality and Test Evidence](#121-table-3-code-quality-and-test-evidence)
@@ -80,7 +80,7 @@ the C++ Bridge class against real loads, the repair and validation of the railwa
 city wiring.
 
 The emphasis throughout is **evidence**: photographs of the assembly and rework, meter readings, the I2C bring-up,
-video of the first live actuation, native unit-test runs, linter/static-analysis output, and peer + AI code review.
+video of the first live actuation, native unit-test runs, linter/static-analysis output, and peer code review.
 
 ---
 
@@ -143,7 +143,7 @@ The goal of this document is to demonstrate that:
   chips responding.
 - The reworked **C++ Bridge class runs on real hardware**, driving an actuator (stepper) and reading a sensor (sonar)
   through the two I2C chips.
-- The **railway crossing is repaired**, covered by native unit tests, and reviewed by a peer and by AI.
+- The **railway crossing is repaired**, covered by native unit tests, and reviewed by a peer.
 - A concrete plan exists for the remaining work (full-bridge on-site test-day and final city wiring).
 
 ---
@@ -159,7 +159,7 @@ its evidence status at the time of writing.
 |---|-------------|---------------|--------|----------|
 | D1 | Solder & assemble the Bridge PCB | SMD reflow + through-hole on 5 boards, with rework | **Done** | §7, photos |
 | D2 | Hardware-software debug of the C++ Bridge class | Run the reworked firmware on real loads; resolve timing/noise | **In progress** — first loads driven; full bridge on-site next | §8–§9, video |
-| D3 | Repair the teammate's railway crossing | Fix the crossing FSM code; unit-test and review it | **Done** (code + tests + peer review); AI review pending | §10 |
+| D3 | Repair the teammate's railway crossing | Fix the crossing FSM code; unit-test and review it | **Done** (code + tests + peer review) | §10 |
 | D4 | Physically execute the final city wiring | Wire all tiles to the shared bus & rails per the blueprint | **Planned** — gated on D2 on-site test-day | §11 |
 
 ---
@@ -289,18 +289,18 @@ from that session will be appended here as the D2 deliverable completes.
 The control code is the reworked C++ Bridge class documented in the [Bridge PCB Code Rework](./bridge/bridge_pcb_code_realise.md):
 `BridgeController` (a `CityModule` owning the FSM) over `BridgeMotion`, `BridgeSensors` and `BridgeSignaling`, with the
 `MCP23017` and `PCA9685` drivers underneath. That document already proves the code's *logical* correctness with **61
-native unit tests** and a peer + AI review.
+native unit tests** and a peer review.
 
 This Realise stage adds the **hardware** dimension — running that same class on the assembled board and resolving the
 real-world issues that only appear with physical loads:
 
 - **First live bring-up (done):** the firmware drove the stepper and read the sonar through the two I2C chips (§8.4),
   confirming the driver layer addresses real silicon correctly.
-- **Known real-world constraints to debug on-site:** the AI review already flagged two design-level issues that are
-  inherently hardware-timing/noise problems — HC-SR04 echo pulses can be missed at the I2C poll rate, and the HX711 load
-  cell is disturbed by the I2C bit-bang. These are exactly the *real-world timing and noise issues* the on-site test-day
-  is set up to characterise against real loads, with the runbook's "known false-positives & watch-fors" section as the
-  guide (sonar jitter, transient I2C short-reads, servo rail sag).
+- **Known real-world constraints to debug on-site:** two design-level issues are inherently hardware-timing/noise
+  problems — HC-SR04 echo pulses can be missed at the I2C poll rate, and the HX711 load cell is disturbed by the I2C
+  bit-bang. These are exactly the *real-world timing and noise issues* the on-site test-day is set up to characterise
+  against real loads, with the runbook's "known false-positives & watch-fors" section as the guide (sonar jitter,
+  transient I2C short-reads, servo rail sag).
 - **Mutual-exclusion under load:** `BridgeMotion` enforces one-servo-at-a-time and stepper-vs-servo exclusion to stay
   within the tight 5 V rail budget; this is verified physically during the `b`/`v` barrier tests.
 
@@ -348,12 +348,10 @@ All 24 tests pass under the native runner (`pio test -e native`).
 
 ![Railway native unit tests passing (24 tests / 4 suites)](../assets/images/rocco/railway-unit-tests.png)
 
-### 10.3 Peer Review and AI Review
+### 10.3 Peer Review
 
-- **Peer review (done):** the railway-crossing code was reviewed by **Gavin**, a teammate, who went through the FSM and
-  the sensor/actuator handling.
-- **AI-assisted review (planned):** an AI code review will be run across the crossing code and its findings recorded
-  here, mirroring the bridge AI review, to give a second independent assessment of structure and edge-case handling.
+The railway-crossing code was reviewed by **Gavin**, a teammate, who went through the FSM and the sensor/actuator
+handling.
 
 ![Peer review of the railway crossing by Gavin](../assets/images/rocco/railway-review.png)
 
@@ -385,11 +383,9 @@ This section consolidates the "show it exists" evidence for the code that runs o
 | Bridge firmware | Native unit tests | 61 tests / 6 suites (FSM, signaling, sensors, strings, motion, address math), `pio test -e native` | ✅ Done (Reus, 2026f) |
 | Bridge firmware | Static analysis | Compiles clean under PlatformIO ESP32 Arduino at `-Wall` | ✅ Done (Reus, 2026f) |
 | Bridge firmware | Peer review | Reviewed & approved by Hugo on `feature/bridge_pcb` | ✅ Done (Reus, 2026f) |
-| Bridge firmware | AI review | Full-branch review; medium issues fixed, 2 hardware-level issues flagged | ✅ Done (Reus, 2026f) |
 | Bridge hardware | Bring-up + live actuation | Rails, I2C scan, stepper + sonar on real board | ✅ First loads done; full set on-site |
 | Railway firmware | Native unit tests | 24 Unity tests / 4 suites (FSM, motion, sensors, signaling) | ✅ Done |
 | Railway firmware | Peer review | Reviewed by Gavin | ✅ Done |
-| Railway firmware | AI review | Independent AI code review | ⏳ Planned |
 | City wiring | Integration run | Full-city V8 run per blueprint §9 | ⏳ Planned |
 
 ---
@@ -398,7 +394,7 @@ This section consolidates the "show it exists" evidence for the code that runs o
 
 Beyond *functional* correctness, the firmware has hard **timing and throughput** characteristics that the hardware must
 meet. These are the metrics that decide whether the FSM stays responsive and whether sensors are sampled fast enough to
-be trustworthy — the same axis as the AI review's two high-severity findings (sonar echo timing, HX711 disturbance).
+be trustworthy — the same axis as the two known hardware-timing concerns (sonar echo timing, HX711 disturbance).
 
 ### 13.1 Table 4: Timing and Throughput Budget
 
@@ -420,8 +416,8 @@ test-day and appended here.
 ## 14. Experimental Tests
 
 Where the unit tests check *known* requirements, these are **controlled experiments**: a hypothesis, a method, and a
-result. Two of them directly test the open questions raised by the AI code review, which is exactly why the experiments
-matter — they turn "flagged as a risk" into measured behaviour.
+result. Two of them directly test the open hardware questions carried into this stage, which is exactly why the
+experiments matter — they turn "flagged as a risk" into measured behaviour.
 
 ### 14.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability
 
@@ -435,8 +431,8 @@ matter — they turn "flagged as a risk" into measured behaviour.
 
 ### 14.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability
 
-- **Hypothesis (from the AI review):** at the ~100 Hz control-loop poll rate, routing the HC-SR04 echo through the I2C
-  expander can **miss echo pulses**, making boat detection unreliable.
+- **Hypothesis:** at the ~100 Hz control-loop poll rate, routing the HC-SR04 echo through the I2C expander can **miss
+  echo pulses**, making boat detection unreliable.
 - **Method:** at the on-site test-day, run a fixed number of boat passes and count missed/late detections; compare echo
   capture via the expander against the direct-GPIO fallback, and against a slower dedicated sample window.
 - **Result:** ⏳ planned (on-site). This experiment is the decision input for whether the sonar path stays on the
@@ -622,7 +618,7 @@ crossing was repaired, covered by 24 native unit tests across four suites, and p
    through both I2C chips. The real-world issues are timing/noise — sonar echo at the poll rate and HX711 disturbance —
    which §13/§14.2 turn into measured experiments at the on-site test-day (§9).
 4. *Is the railway code repaired, tested and reviewed?* — Yes; repaired into the `CityModule` shape, 24 native tests
-   passing, peer-reviewed by Gavin (AI review pending) (§10).
+   passing, peer-reviewed by Gavin (§10).
 
 This Realise closes the **Advise → Analyse → Design → Realise** chain: it physically builds the
 [Integration Blueprint](./integration-blueprint.md) design, under the constraints set by the
@@ -634,7 +630,7 @@ What remains is the on-site full-bridge test-day — to characterise the real-wo
 behaviour against the complete peripheral set — and the final city wiring, both gated on each subsystem being
 independently known-good. With those, the Advise → Analyse → Design → Realise chain for the city integration is
 complete. This document, with its assembly photos, meter readings, live-actuation video, unit-test runs, linter output
-and peer/AI reviews, is the evidence that the realisation exists.
+and peer reviews, is the evidence that the realisation exists.
 
 ---
 
