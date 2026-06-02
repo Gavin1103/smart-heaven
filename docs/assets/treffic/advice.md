@@ -170,6 +170,7 @@ Therefore, a direct comparison is required to determine which sensor best meets 
 
 # 4. Which sensor best meets the requirements of the Smart Traffic Light System?
 
+
 As discussed in Chapter 3, inductive loop sensors, ultrasonic sensors, and camera detection systems all have different advantages and disadvantages. However, selecting the most suitable sensor requires more than simply listing their characteristics.
 
 To determine which sensor best meets the requirements of the Smart Traffic Light System, the three technologies will be compared based on the most important criteria for this project. These criteria include cost, reliability, installation complexity, maintenance requirements, and suitability for prototype development.
@@ -195,7 +196,9 @@ The ratings shown in the table are relative comparisons between the three sensor
 | Scalability | High | Medium | High |
 | Traffic Information | Low | Medium | High |
 | Road Modification Required | Yes | No | No |
+(Chen, 2026)(MaxBotix Inc., z.d.)(Eberle Design Inc., 2004)
 
+#### Summery
 The comparison shows that each sensor technology performs differently depending on the selected criterion. Inductive loop sensors provide the highest reliability but require modifications to the road infrastructure. Camera detection systems offer the most advanced traffic monitoring capabilities but are the most expensive and complex solution. Ultrasonic sensors provide a balance between functionality, simplicity, and cost, making them a strong candidate for the Smart Traffic Light System.
 
 ## 4.2 Cost Analysis
@@ -203,12 +206,15 @@ The comparison shows that each sensor technology performs differently depending 
 
 Cost is an important factor when selecting a sensor technology for the Smart Traffic Light System. The purchase price of the sensor is only one part of the total cost. Installation, maintenance, and future expansion must also be considered.
 
-Inductive loop sensors have relatively high implementation costs because the sensors must be installed underneath the road surface. This requires road construction work, specialised equipment, and traffic disruption during installation and maintenance. As a result, the total cost of ownership is relatively high.
+#### Inductive loop sensors
+Inductive loop sensors have relatively high implementation costs because the sensors must be installed underneath the road surface. This requires road construction work, specialised equipment, and traffic disruption during installation and maintenance. As a result, the total cost of ownership is relatively high. (Eberle Design Inc., 2004)
 
-Ultrasonic sensors have the lowest implementation costs of the three technologies. The sensors are inexpensive, easy to install, and can be replaced without modifying the road infrastructure. This makes ultrasonic sensors particularly attractive for prototype development and pilot projects.
+#### Ultrasonic sensors
+Ultrasonic sensors have the lowest implementation costs of the three technologies. The sensors are inexpensive, easy to install, and can be replaced without modifying the road infrastructure. This makes ultrasonic sensors particularly attractive for prototype development and pilot projects.(MaxBotix Inc., z.d.)
 
-Camera detection systems have the highest overall costs. In addition to the camera itself, the system requires image processing hardware, software, networking infrastructure, and ongoing maintenance. Although camera systems provide advanced functionality, these benefits come at a significantly higher cost.
-
+#### Camera detection
+Camera detection systems have the highest overall costs. In addition to the camera itself, the system requires image processing hardware, software, networking infrastructure, and ongoing maintenance. Although camera systems provide advanced functionality, these benefits come at a significantly higher cost.(Chen, 2026)
+#### Summery 
 From a cost perspective, ultrasonic sensors provide the most affordable solution. Inductive loop sensors require a larger investment due to installation costs, while camera systems require the highest investment because of their hardware and software requirements.
 
 
@@ -216,37 +222,61 @@ From a cost perspective, ultrasonic sensors provide the most affordable solution
 
 Reliability is one of the most important requirements for a Smart Traffic Light System. The sensor must be able to consistently detect vehicles and provide accurate information to the traffic controller. Unreliable detection may result in incorrect traffic light decisions, reduced traffic flow, or unsafe situations.
 
-Inductive loop sensors are generally considered the most reliable of the three technologies. Because the sensors are installed underneath the road surface, they are less affected by weather conditions and environmental influences. This makes them a popular choice for professional traffic management systems.
+#### Inductive loop sensors
+Inductive loop sensors are generally considered the most reliable of the three technologies. Because the sensors are installed underneath the road surface, they are less affected by weather conditions and environmental influences. This makes them a popular choice for professional traffic management systems.(Eberle Design Inc., 2004)
 
-Ultrasonic sensors provide reliable vehicle detection in controlled environments and prototype applications. However, their performance can be affected by environmental factors such as temperature, moisture, and the position of the detected object. Despite these limitations, ultrasonic sensors provide sufficient reliability for the Smart Heaven prototype and small-scale Smart City projects.
+#### Ultrasonic sensors
+Ultrasonic sensors provide reliable vehicle detection in controlled environments and prototype applications. However, their performance can be affected by environmental factors such as temperature, moisture, and the position of the detected object. Despite these limitations, ultrasonic sensors provide sufficient reliability for the Smart Heaven prototype and small-scale Smart City projects.(MaxBotix Inc., z.d.)
 
-Camera detection systems can provide accurate vehicle detection and detailed traffic information. However, their reliability depends heavily on environmental conditions. Factors such as rain, fog, snow, shadows, and poor lighting can reduce detection accuracy. In addition, camera systems rely on image processing software, which introduces additional complexity and potential points of failure.
 
+#### Camera detection
+Camera detection systems can provide accurate vehicle detection and detailed traffic information. However, their reliability depends heavily on environmental conditions. Factors such as rain, fog, snow, shadows, and poor lighting can reduce detection accuracy. In addition, camera systems rely on image processing software, which introduces additional complexity and potential points of failure.(Chen, 2026)
+
+#### Summery
 From a reliability perspective, inductive loop sensors perform best because they are less affected by external conditions. Ultrasonic sensors provide acceptable reliability for prototype development, while camera systems offer advanced functionality but are more sensitive to environmental influences.
 
 ## 4.4 Installation and Maintenance Analysis
 
 Installation and maintenance are important factors when selecting a sensor technology for a Smart Traffic Light System. A sensor that is difficult to install or maintain may increase operational costs and reduce the practicality of the system.
 
-Inductive loop sensors require the most complex installation process. The sensors must be embedded underneath the road surface, which requires road construction and specialised equipment. Maintenance can also be difficult because repairs often require the road to be reopened.
+#### Inductive loop sensors
+Inductive loop sensors require the most complex installation process. The sensors must be embedded underneath the road surface, which requires road construction and specialised equipment. Maintenance can also be difficult because repairs often require the road to be reopened. (Eberle Design Inc., 2004)
 
-Ultrasonic sensors are the easiest sensors to install and maintain. They can be mounted above, beside, or underneath the road without major modifications to the infrastructure. If a sensor fails, it can be replaced quickly with minimal disruption to traffic operations.
 
-Camera detection systems are easier to install than inductive loop sensors because they do not require modifications to the road surface. However, they require mounting structures, power connections, networking infrastructure, and software configuration. Maintenance may also involve cleaning the camera, updating software, and troubleshooting image processing systems.
+#### Ultrasonic sensors
+Ultrasonic sensors are the easiest sensors to install and maintain. They can be mounted above, beside, or underneath the road without major modifications to the infrastructure. If a sensor fails, it can be replaced quickly with minimal disruption to traffic operations.(MaxBotix Inc., z.d.)
 
+
+#### Camera detection
+Camera detection systems are easier to install than inductive loop sensors because they do not require modifications to the road surface. However, they require mounting structures, power connections, networking infrastructure, and software configuration. Maintenance may also involve cleaning the camera, updating software, and troubleshooting image processing systems.(Chen, 2026)
+
+#### Summery
 From an installation and maintenance perspective, ultrasonic sensors provide the most practical solution. They require the least amount of infrastructure changes, are easy to replace, and have low maintenance requirements. Inductive loop sensors are the most difficult to install and maintain, while camera systems fall between the two alternatives.
 
 ## 4.5 Sub Conclusion
 
 The comparison of the three sensor technologies shows that each option performs differently depending on the selected criteria.
 
-Inductive loop sensors provide the highest level of reliability and are widely used in professional traffic management systems. However, their installation and maintenance requirements make them less suitable for prototype development and small-scale Smart City projects.
+#### Inductive loop sensors
 
-Camera detection systems offer advanced traffic monitoring capabilities and provide detailed traffic information. However, they require additional hardware, software, and maintenance, resulting in higher implementation costs and increased system complexity.
+Inductive loop sensors provide the highest level of reliability and are widely used in professional traffic management systems. However, they require road construction, specialised installation, and ongoing maintenance. Although they are highly suitable for permanent large-scale traffic deployments, they are less practical for prototype development and small-scale Smart City projects.
 
-Ultrasonic sensors provide the best balance between cost, reliability, installation complexity, and maintenance requirements. While they are not as reliable as inductive loop sensors and do not provide as much information as camera systems, they meet the requirements of the Smart Traffic Light System while remaining affordable and easy to implement.
+#### Ultrasonic sensors
 
-Based on the comparison performed in this chapter, ultrasonic sensors are the most suitable sensor technology for the Smart Traffic Light System. Therefore, they will be further considered in the recommendation for future implementation.
+Ultrasonic sensors provide a good balance between cost, reliability, installation complexity, and maintenance requirements. They are affordable, easy to install, and simple to replace when needed. Although they are not as reliable as inductive loop sensors, they provide sufficient performance for the Smart Traffic Light System and are well suited for prototype development and Smart City research projects.
+
+#### Camera detection systems
+
+Camera detection systems provide advanced traffic monitoring capabilities and can collect detailed traffic information. However, they require additional hardware and software, have higher implementation costs, and require more maintenance. Their performance can also be affected by weather and lighting conditions.
+
+### Summary
+
+Based on the comparison, ultrasonic sensors provide the best balance between functionality, cost, reliability, and ease of implementation. Inductive loop sensors are better suited for permanent large-scale traffic installations, while camera detection systems are more suitable for advanced traffic monitoring applications where additional traffic data is required.
+
+Therefore, ultrasonic sensors best meet the requirements of the Smart Traffic Light System and will be further considered in the recommendation for future implementation.
+
+
+
 
 Eberle Design Inc. (2004). Inductive Loop Detector Basics. Geraadpleegd op 2 juni 2026, van https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
 
