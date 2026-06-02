@@ -177,7 +177,7 @@ followed standard reflow practice:
    paste by hand.
 3. The board was run through the **reflow oven** to melt the paste and form the joints.
 
-> *Evidence to add:* photo of a pasted board / populated board before reflow → `../assets/images/rocco/pcb-reflow.jpg`
+![Populated PCB before / during reflow](../assets/images/rocco/pcb-reflow.jpg)
 
 ### 7.2 Rework 1 — IC Orientation (Pin-1 Marker)
 
@@ -192,8 +192,6 @@ The fix:
 
 A few other minor joint imperfections were touched up at the same time. This rework is the first concrete piece of
 hardware-debugging evidence: a fault was diagnosed (wrong orientation), root-caused (pin-1 marker), and corrected.
-
-> *Evidence to add:* before/after photo of a reworked IC (pin-1 dot visible) → `../assets/images/rocco/pcb-rework-ic.jpg`
 
 ### 7.3 Through-Hole Assembly
 
@@ -214,8 +212,6 @@ After re-orienting the regulators, the boards powered correctly and the rails ca
 > This is exactly the kind of fault the bring-up sequence in the Integration Blueprint (§9, V1 "power rails, no load")
 > and the [Test-Day Runbook](./bridge/bridge_testing_day_runbook.md) (§1.3, "meter the rails BEFORE connecting
 > peripherals") is designed to catch — and it caught it before any peripheral was at risk.
-
-> *Evidence to add:* photo of the buck part / magnified pin-1 → `../assets/images/rocco/pcb-buck-rework.jpg`
 
 ### 7.5 Assembly Outcome
 
@@ -272,8 +268,12 @@ chips on the board**:
 This is the first proof that the assembled PCB runs the reworked C++ firmware against **real loads**, not just in
 simulation. It validates the I2C bring-up end-to-end on physically reworked hardware.
 
-> *Evidence to add:* video of the home bench test (stepper turning + sonar readings on the monitor) →
-> `../assets/videos/rocco/bridge-pcb-home-bench.mp4`
+<video controls width="70%">
+  <source src="../assets/videos/bridge-pcb-home-bench.mp4" type="video/mp4">
+</video>
+
+*Home-bench test: stepper driven via the MCP23017 → ULN2003 path and sonar readings via the PCA9685/MCP23017 path, both
+through the assembled Bridge Node PCB.*
 
 ### 8.5 On-Site Full-Bridge Test-Day
 
@@ -347,15 +347,16 @@ The crossing logic is covered by **24 native unit tests** (Unity, run on the hos
 
 All 24 tests pass under the native runner (`pio test -e native`).
 
-> *Evidence to add:* screenshot of the 24 passing railway tests → `../assets/images/rocco/railway-unit-tests.png`
+![Railway native unit tests passing (24 tests / 4 suites)](../assets/images/rocco/railway-unit-tests.png)
 
 ### 10.3 Peer Review and AI Review
 
 - **Peer review (done):** the railway-crossing code was reviewed by **Gavin**, a teammate, who went through the FSM and
   the sensor/actuator handling.
-  > *Evidence to add:* screenshot / merge-request link of Gavin's review → `../assets/images/rocco/railway-review.png`
 - **AI-assisted review (planned):** an AI code review will be run across the crossing code and its findings recorded
   here, mirroring the bridge AI review, to give a second independent assessment of structure and edge-case handling.
+
+![Peer review of the railway crossing by Gavin](../assets/images/rocco/railway-review.png)
 
 ---
 
@@ -514,7 +515,7 @@ stage it was extended so the firmware is **verified automatically**. The pipelin
 This means a broken FSM or a failing unit test is caught by CI before review, not after — the strongest available
 "it actually works" signal short of the hardware itself.
 
-> *Evidence to add:* screenshot of a green pipeline (test + lint + pages) → `../assets/images/rocco/ci-pipeline.png`
+![GitLab CI pipeline — test, lint and pages stages all green](../assets/images/rocco/ci-pipeline.png)
 
 ### 17.2 Linter / Static Analysis
 
@@ -524,7 +525,7 @@ Two layers of static analysis back the code quality claim:
 - **cppcheck:** the CI `lint` job runs `cppcheck --enable=warning,style,performance` across the firmware libraries and
   sources, so style/performance regressions surface in the job log on every push.
 
-> *Evidence to add:* cppcheck job log / clean run screenshot → `../assets/images/rocco/cppcheck-output.png`
+![cppcheck CI job output — clean static-analysis run](../assets/images/rocco/cppcheck-output.png)
 
 ---
 
@@ -599,10 +600,8 @@ test-day and will be linked as they are produced.
 | Assembled bridge board                  | Image           | [`bridge-build.png`](../assets/images/rocco/bridge-build.png)                                                                               | ✅ In repo |
 | Bridge native unit tests                | Image           | [`bridge-unit-tests.png`](../assets/images/rocco/bridge-unit-tests.png)                                                                     | ✅ In repo |
 | Bridge peer review (Hugo)               | Image           | [`bridge-review.png`](../assets/images/rocco/bridge-review.png)                                                                             | ✅ In repo |
-| SMD pasted/populated board              | Image           | `../assets/images/rocco/pcb-reflow.jpg`                                                                                                     | ⏳ To add  |
-| IC orientation rework                   | Image           | `../assets/images/rocco/pcb-rework-ic.jpg`                                                                                                  | ⏳ To add  |
-| Buck-converter rework (magnified)       | Image           | `../assets/images/rocco/pcb-buck-rework.jpg`                                                                                                | ⏳ To add  |
-| Home bench test (stepper + sonar)       | Video           | `../assets/videos/rocco/bridge-pcb-home-bench.mp4`                                                                                          | ⏳ To add  |
+| SMD pasted/populated board              | Image           | [`pcb-reflow.jpg`](../assets/images/rocco/pcb-reflow.jpg)                                                                                   | ✅ In repo |
+| Home bench test (stepper + sonar)       | Video           | [`bridge-pcb-home-bench.mp4`](../assets/videos/bridge-pcb-home-bench.mp4)                                                                   | ✅ In repo |
 | Railway unit tests passing (24)         | Image           | `../assets/images/rocco/railway-unit-tests.png`                                                                                             | ✅ In repo |
 | Railway peer review (Gavin)             | Image / MR link | `../assets/images/rocco/railway-review.png`                                                                                                 | ✅ In repo |
 | On-site full-bridge test-day            | Video           | per [runbook](./bridge/bridge_testing_day_runbook.md)                                                                                       | ⏳ To add  |
