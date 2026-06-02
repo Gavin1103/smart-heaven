@@ -2,69 +2,47 @@
 
 | Information | Details |
 |---|---|
-| Made by | juniar developer enbaded and robitcs engeneer |
+| Made by | junior developer embedded and robotics engineer |
 | Date | 07-05-2026 |
-| Version | 0.2 |
+| Version | 0.4 |
 | Classification | Public |
 | Client | Mayor of the City |
 | Company | Smart Heaven |
 
 # Table of Contents
 
-# Table of Contents
-
 1. [Introduction](#1-introduction)  
    1.1 [Problem Analysis](#11-problem-analysis)  
-   1.2 [Main- and Sub-Questions](#12-main--and-sub-questions)
+   1.2 [Main- and Sub-Questions](#12-main--and-sub-questions)  
 
-2. [ESP32-S3 Microcontroller](#2-esp32-s3-microcontroller)  
-   2.1 [Introduction](#21-introduction)  
-   2.2 [Content](#22-content)  
-   2.3 [Sub Conclusion](#23-sub-conclusion)
+2. [System Validation in Practice](#2-system-validation-in-practice)  
+   2.1 [Content of the Video](#21-content-of-the-video)  
+   2.2 [Purpose of the Video](#22-purpose-of-the-video)  
+   2.3 [Demonstration Video](#23-demonstration-video)  
+   2.4 [Sub-conclusion](#24-sub-conclusion)  
 
-3. [Ultrasonic Sensor](#3-ultrasonic-sensor)  
+3. [Coding Quality Standards](#3-coding-quality-standards)  
    3.1 [Introduction](#31-introduction)  
-   3.2 [Content](#32-content)  
-   3.3 [Sub Conclusion](#33-sub-conclusion)
+   3.2 [The Linter Log](#32-the-linter-log)  
+   3.3 [Summary of the Linter](#33-summary-of-the-linter)  
+   3.4 [Sub Conclusion](#34-sub-conclusion)  
 
-4. [Shift Register](#4-shift-register)  
+4. [Functional Testing](#4-functional-testing)  
    4.1 [Introduction](#41-introduction)  
-   4.2 [Content](#42-content)  
-   4.3 [Sub Conclusion](#43-sub-conclusion)
+   4.2 [Why Do We Perform a System Test?](#42-why-do-we-perform-a-system-test)  
+   4.3 [System Test](#43-system-test)  
+   4.4 [Test Results](#44-test-results)  
+   4.5 [Sub Conclusion](#45-sub-conclusion)  
 
-5. [Transistor](#5-transistor)  
-   5.1 [Introduction](#51-introduction)  
-   5.2 [Content](#52-content)  
-   5.3 [Sub Conclusion](#53-sub-conclusion)
+5. [Conclusion](#5-conclusion)  
+   5.1 [Video Validation](#51-video-validation)  
+   5.2 [Coding Quality Standards](#52-coding-quality-standards)  
+   5.3 [System Validation Tests](#53-system-validation-tests)  
+   5.4 [Main Conclusion](#54-main-conclusion)  
 
-6. [Passive Buzzer](#6-passive-buzzer)  
-   6.1 [Introduction](#61-introduction)  
-   6.2 [Content](#62-content)  
-   6.3 [Sub Conclusion](#63-sub-conclusion)
+6. [Recommendation](#6-recommendation)  
 
-7. [LEDs](#7-leds)  
-   7.1 [Introduction](#71-introduction)  
-   7.2 [Content](#72-content)  
-   7.3 [Sub Conclusion](#73-sub-conclusion)
-
-8. [Smart Traffic Light System Design](#8-smart-traffic-light-system-design)  
-   8.1 [Schematic of Traffic Light System](#81-schematic-of-traffic-light-system)  
-   8.2 [Bill of Materials](#82-bill-of-materials)
-
-9. [Conclusion](#9-conclusion)  
-   9.1 [ESP32-S3 Microcontroller](#91-esp32-s3-microcontroller)  
-   9.2 [Ultrasonic Sensors](#92-ultrasonic-sensors)  
-   9.3 [Shift Register](#93-shift-register)  
-   9.4 [Transistors](#94-transistors)  
-   9.5 [Passive Buzzer](#95-passive-buzzer)  
-   9.6 [LED 5MM](#96-led-5mm)  
-   9.7 [Smart Traffic Light System Design](#97-smart-traffic-light-system-design)  
-   9.8 [Final Conclusion](#98-final-conclusion)
-
-10. [Recommendation](#10-recommendation)
-
-11. [References](#11-references)
-
+7. [References](#7-references)
 
 ## 1. Introduction
 
@@ -258,23 +236,20 @@ By combining these components into a single hardware design created in KiCad, th
 
 
 ---
-
-### 8.2 Bill of Materials
-| Ref      | Component                  | Description | Qty | Unit Price | Sub Total | Datasheet | Purchase Link |
-|----------|----------------------------|-------------|-----|------------|------------|------------|----------------|
-| R1–R9    | 220Ω Resistor              | A resistor is an electrical component used to limit the flow of current within a circuit. | 9   | €0.11      | €0.99 | [PDF](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy](https://www.amazon.nl/Innfeeltech-Tolerantie-Metaalfilmweerstand-Project-Experimenten/dp/B0CL6NHTB2/ref=pd_sbs_d_sccl_2_7/261-6222117-5147347?pd_rd_w=BVvsF&content-id=amzn1.sym.6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_p=6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_r=BH62YHYJSEK2ZNAHCSYM&pd_rd_wg=cUXNO&pd_rd_r=cadf9251-5676-43a4-9e66-3abeeb7325e3&pd_rd_i=B0CL6MKWVF&th=1) |
-| R10–R11  | 1kΩ Resistor               | A resistor is an electrical component used to control and reduce electrical current in a circuit. | 2   | €0.11      | €0.22 | [PDF](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy](https://www.amazon.nl/Innfeeltech-Tolerantie-Metaalfilmweerstand-Project-Experimenten/dp/B0CL6NHTB2/ref=pd_sbs_d_sccl_2_7/261-6222117-5147347?pd_rd_w=BVvsF&content-id=amzn1.sym.6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_p=6daa5e17-8bfe-4c78-bcdc-d2cf42b4d704&pf_rd_r=BH62YHYJSEK2ZNAHCSYM&pd_rd_wg=cUXNO&pd_rd_r=cadf9251-5676-43a4-9e66-3abeeb7325e3&pd_rd_i=B0CL6MKWVF&th=1) |
-| BZ1      | Passive Buzzer             | A passive buzzer is an audio component capable of generating tones and sound signals when driven by a frequency signal. | 1   | €1.20      | €1.20 | [PDF](https://product.tdk.com/en/system/files/dam/doc/product/sw_piezo/sw_piezo/piezo-buzzer/catalog/piezoelectronic_buzzer_ps_en.pdf) | [Buy](https://www.kiwi-electronics.com/nl/passieve-buzzer-12-x-8-5mm-3v-5v-3664?country=NL&utm_term=3664&gad_source=1&gad_campaignid=19763718639&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO6pTaCs_hm8gw9hcs3vjiC0sOXuYoqNp8e4VY67xWa4hItVOP2A5SBoCW9MQAvD_BwE) |
-| PS1      | Breadboard Power Module    | A breadboard power module supplies regulated voltage to breadboard-based prototype circuits. | 1   | €2.17      | €2.17 | [PDF](https://components101.com/sites/default/files/component_datasheet/MB102-Datasheet.pdf) | [Buy](https://www.kiwi-electronics.com/nl/breadboard-stroomvoorziening-3v3-5v-2946?country=NL&utm_term=2946&gad_source=1&gad_campaignid=19763718639&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO1Yir38K__EworKRbpgNPcgtY6SDBCpUtySVAxfp_rQ0C0FeJJkOHxoCS_kQAvD_BwE) |
-| U1–U3    | HC-SR04 Ultrasonic Sensor  | An ultrasonic sensor measures distance by sending ultrasonic sound waves and detecting their reflection. | 3   | €2.89      | €8.67 | [PDF](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf) | [Buy](https://www.otronic.nl/nl/hc-sr04-ultrasonische-afstandssensor.html?source=googlebase&gad_source=1&gad_campaignid=19639985996&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO18Vn6LtVzYYUSxXeFs5Hg1MFOU5I6QZgN7gANrGiM5ainMV74euzhoCs3kQAvD_BwE) |
-| ESP1     | ESP32-S3-DevKitC-1         | The ESP32-S3 is a dual-core microcontroller with integrated Wi-Fi and Bluetooth designed for embedded and IoT applications. | 1   | €10.00     | €10.00 | [PDF](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | [Buy](https://www.amazon.nl/WROOM-1-N16R8-ESP32-S3-DevKitC-1-ontwikkelingsboards-Bluetooth-compatibel/dp/B0FYFF8CB2/ref=asc_df_B0FYFF8CB2?mcid=79e46edd31f033aebcc12ebe05dcad1f&tag=nlshogostdde-21&linkCode=df0&hvadid=798637274048&hvpos=&hvnetw=g&hvrand=18188809871131463031&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9065189&hvtargid=pla-2456655857519&psc=1&hvocijid=18188809871131463031-B0FYFF8CB2-&hvexpln=0&gad_source=1) |
-| LEDG1–7  | Green LED 5mm              | A green LED is a semiconductor light source used for visual status and signal indication. | 7   | €0.27      | €1.89 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113GD.pdf) | [Buy](https://www.123-3d.nl/123-3D-Led-5-mm-groen-i356.html) |
-| LEDR1–7  | Red LED 5mm                | A red LED is an electronic light component commonly used for warning and status indication. | 7   | €0.27      | €1.89 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf) | [Buy](https://www.123-3d.nl/123-3D-Led-5-mm-rood-i358.html?utm_source=google&utm_medium=cpc&utm_campaign=PPC-SEA-NL-Google-Shopping-B-All-Segments-Parts-CPA-02-00&gad_source=1&gad_campaignid=21210685374&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO7zSirPHyalr_oRJmrLDFSsg439KfcqdQutxTEgfg6V-6xWu1eIkMBoCdNsQAvD_BwE) |
-| LEDO1–3  | Orange LED 5mm             | An orange LED is a light-emitting diode used to visually represent transition or warning states. | 3   | €0.18      | €0.54 | [PDF](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113YD.pdf) | [Buy](https://www.reichelt.com/nl/nl/shop/product/led_5_mm_bedraad_oranje_250_mcd_25_-230912?PROVID=2809&gad_source=1&gad_campaignid=18142433251&gclid=CjwKCAjwrNrQBhBjEiwAoR4VO83R8YWvxZmQLSQjLH8osWUyHamyCX3DE81rNC9HDGkjVroQkf-4MxoCE9AQAvD_BwE) |
-| Q1–Q3    | 2N2222 NPN Transistor      | A transistor is a semiconductor component used for switching or amplifying electrical signals. | 3   | €0.25      | €0.75 | [PDF](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf) | [Buy](https://nl.mouser.com/ProductDetail/onsemi/PN2222ABU?qs=UMEuL5FsraBJOIjLOc%2FtCA%3D%3D&mgh=1&utm_id=20331598300&utm_source=google&utm_medium=cpc&utm_marketing_tactic=emeacorp&gad_source=1&gad_campaignid=20327123918&gclid=CjwKCAjwrNrQBhBjEiwAoR4VOxlW0PN-t4IRbZa5cIbYU5FuEAhf_nGriWvIMcznE4kNyBagsrgyZxoC-xIQAvD_BwE) |
-| S1       | SN74HC595N Shift Register  | A shift register is an integrated circuit used to expand digital outputs using serial communication. | 1   | €0.80      | €0.80 | [PDF](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf) | [Buy](https://www.otronic.nl/nl/74hc595-8-bit-shift-register-schuifregister-ic.html?source=googlebase&gad_source=1&gad_campaignid=19639985996&gclid=CjwKCAjwrNrQBhBjEiwAoR4VOxT4pcWujaCLz1kwNeI-xYpzodCLafgRFZ8uBrv80ZmvAx9092B9tBoC-osQAvD_BwE) |
-|          |                            |             |     | **Total Price** | **€29.23** | | |
-
+| Ref | Component | Description | Power / Requirements | Qty | Unit Price | Sub Total | Datasheet | Purchase Link |
+|----------|----------------------------|-------------|----------------------|-----|------------|------------|------------|----------------|
+| R1–R9 | 220Ω Resistor | A resistor is an electrical component used to limit the flow of current within a circuit. | Limits current flow, commonly used with 5V and 3.3V circuits | 9 | €0.11 | €0.99 | [Datasheet 220Ω Resistor](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy 220Ω Resistor](https://www.amazon.nl/) |
+| R10–R11 | 1kΩ Resistor | A resistor is an electrical component used to control and reduce electrical current in a circuit. | Limits signal and transistor current in 3.3V and 5V systems | 2 | €0.11 | €0.22 | [Datasheet 1kΩ Resistor](https://www.mouser.com/datasheet/2/414/GP-1671375.pdf?srsltid=AfmBOopWvhW_OGMdwbrD3aJO_eLrDeGEeF3JTRwTHqfBNvjfZO7czM_R) | [Buy 1kΩ Resistor](https://www.amazon.nl/) |
+| BZ1 | Passive Buzzer | A passive buzzer is an audio component capable of generating tones and sound signals when driven by a frequency signal. | Operates on 3V–5V, requires PWM signal from microcontroller | 1 | €1.20 | €1.20 | [Datasheet Passive Buzzer](https://product.tdk.com/en/system/files/dam/doc/product/sw_piezo/sw_piezo/piezo-buzzer/catalog/piezoelectronic_buzzer_ps_en.pdf) | [Buy Passive Buzzer](https://www.kiwi-electronics.com/) |
+| PS1 | Breadboard Power Module | A breadboard power module supplies regulated voltage to breadboard-based prototype circuits. | Input: 6.5V–12V, Output: 3.3V / 5V | 1 | €2.17 | €2.17 | [Datasheet Breadboard Power Module](https://components101.com/sites/default/files/component_datasheet/MB102-Datasheet.pdf) | [Buy Breadboard Power Module](https://www.kiwi-electronics.com/) |
+| U1–U3 | HC-SR04 Ultrasonic Sensor | An ultrasonic sensor measures distance by sending ultrasonic sound waves and detecting their reflection. | Operates on 5V, detection range: 2cm–400cm | 3 | €2.89 | €8.67 | [Datasheet HC-SR04 Ultrasonic Sensor](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf) | [Buy HC-SR04 Ultrasonic Sensor](https://www.otronic.nl/) |
+| ESP1 | ESP32-S3-DevKitC-1 | The ESP32-S3 is a dual-core microcontroller with integrated Wi-Fi and Bluetooth designed for embedded and IoT applications. | Operates on 3.3V logic, powered through USB 5V | 1 | €10.00 | €10.00 | [Datasheet ESP32-S3-DevKitC-1](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | [Buy ESP32-S3-DevKitC-1](https://www.amazon.nl/) |
+| LEDG1–7 | Green LED 5mm | A green LED is a semiconductor light source used for visual status and signal indication. | Typical voltage: 2V–3V, low current consumption | 7 | €0.27 | €1.89 | [Datasheet Green LED 5mm](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113GD.pdf) | [Buy Green LED 5mm](https://www.123-3d.nl/) |
+| LEDR1–7 | Red LED 5mm | A red LED is an electronic light component commonly used for warning and status indication. | Typical voltage: 1.8V–2.2V, low current consumption | 7 | €0.27 | €1.89 | [Datasheet Red LED 5mm](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf) | [Buy Red LED 5mm](https://www.123-3d.nl/) |
+| LEDO1–3 | Orange LED 5mm | An orange LED is a light-emitting diode used to visually represent transition or warning states. | Typical voltage: 2V–2.2V, low current consumption | 3 | €0.18 | €0.54 | [Datasheet Orange LED 5mm](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113YD.pdf) | [Buy Orange LED 5mm](https://www.reichelt.com/) |
+| Q1–Q3 | 2N2222 NPN Transistor | A transistor is a semiconductor component used for switching or amplifying electrical signals. | Collector current up to 800mA, suitable for 5V switching | 3 | €0.25 | €0.75 | [Datasheet 2N2222 NPN Transistor](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf) | [Buy 2N2222 NPN Transistor](https://nl.mouser.com/) |
+| S1 | SN74HC595N Shift Register | A shift register is an integrated circuit used to expand digital outputs using serial communication. | Operates on 2V–6V, commonly used at 5V | 1 | €0.80 | €0.80 | [Datasheet SN74HC595N Shift Register](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf) | [Buy SN74HC595N Shift Register](https://www.otronic.nl/) |
+| | | | | | **Total Price** | **€29.12** | | |
 
 ## 9. Conclusion
 
@@ -331,19 +306,18 @@ Based on the conclusions and identified design trade-offs within this research, 
 
 
 
-Shift Registers - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/shift-registers/all
+Shift Registers - SparkFun Learn. (n.d.). Retrieved May 26, 2026, from https://learn.sparkfun.com/tutorials/shift-registers/all
 
-Makwana, S. (2026, 7 maart). Why the ESP32-S3 is the best $8 you’ll ever spend on your smart home. XDA. https://www.xda-developers.com/why-the-esp32-s3-is-the-best-8-youll-ever-spend-on-your-smart-home/
+Makwana, S. (2026, March 7). Why the ESP32-S3 is the best $8 you’ll ever spend on your smart home. XDA. https://www.xda-developers.com/why-the-esp32-s3-is-the-best-8-youll-ever-spend-on-your-smart-home/
 
+ESP32-S3. (2024, October 15). Espressif Systems. Retrieved May 26, 2026, from https://www.espressif.com/en/products/socs/esp32-s3
 
-ESP32-S3. (2024, 15 oktober). Espressif Systems. Geraadpleegd op 26 mei 2026, van https://www.espressif.com/en/products/socs/esp32-s3
+Bot verification. (2024, March 1). Retrieved May 26, 2026, from https://www.acebott.com/nl/stem-blogs/esp32-vs-arduino-what-is-different/
 
-Bot verification. (2024, 1 maart). Geraadpleegd op 26 mei 2026, van https://www.acebott.com/nl/stem-blogs/esp32-vs-arduino-what-is-different/
+De Bakker, B. (2026, January 6). How to use an HC-SR04 Ultrasonic Distance Sensor with Arduino. Makerguides.com. Retrieved May 26, 2026, from https://www.makerguides.com/hc-sr04-arduino-tutorial/
 
-De Bakker, B. (2026, 6 januari). How to use an HC-SR04 Ultrasonic Distance Sensor with Arduino. Makerguides.com. Geraadpleegd op 26 mei 2026, van https://www.makerguides.com/hc-sr04-arduino-tutorial/
+Prabhu, S. (2026, January 20). In-Depth: How 74HC595 Shift Register Works & Interface with Arduino. Last Minute Engineers. Retrieved May 26, 2026, from https://lastminuteengineers.com/74hc595-shift-register-arduino-tutorial/
 
-Prabhu, S. (2026, 20 januari). In-Depth: How 74HC595 Shift Register Works & Interface with Arduino. Last Minute Engineers. Geraadpleegd op 26 mei 2026, van https://lastminuteengineers.com/74hc595-shift-register-arduino-tutorial/
+Transistors - SparkFun Learn. (n.d.). Retrieved May 26, 2026, from https://learn.sparkfun.com/tutorials/transistors/all
 
-Transistors - SparkFun Learn. (z.d.). Geraadpleegd op 26 mei 2026, van https://learn.sparkfun.com/tutorials/transistors/all
-
-Light-Emitting Diodes (LEDs) - SparkFun Learn. (z.d.). Geraadpleegd op 27 mei 2026, van https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all
+Light-Emitting Diodes (LEDs) - SparkFun Learn. (n.d.). Retrieved May 27, 2026, from https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all

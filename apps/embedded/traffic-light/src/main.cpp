@@ -1,36 +1,41 @@
 #include <esp32-hal.h>
 #include <Arduino.h>
 
-
+// Shared trigger pin for all ultrasonic sensors
 const int triggerPin = 10;
+// Echo pins for the three traffic directions
 const int echoPinT1 = 13;
 const int echoPinT2 = 11;
 const int echoPinT3 = 12;
 
-// SN74HC595N setup
+// 74HC595 shift register pins
 const int dataPin = 5;  // DS (Pin 14 on 74HC595)
 const int latchPin = 6;  // ST_CP (Pin 12 on 74HC595)
 const int clockPin = 7; // SH_CP (Pin 11 on 74HC595)
 
-//buzzer
-const int tonePin  = 15;
-// trafic light 
+// Buzzer output pin
+const int BuzzerPin  = 15;
+
+// Traffic light LEDs for traffic direction 3
 const int redTraffic = 18;
 const int orangeTraffic = 17;
 const int greenTraffic = 16;
-// setting up waits for traffic light
+
+// Traffic light timing values in milliseconds
 const int delayGreenToYellow = 3000;
 const int delayYellowToRed = 1000;
 const int redCleantime = 700;
-unsigned long padDuration = 6000;
+// Duration of the pedestrian crossing signal in milliseconds
+unsigned long pedestrianCrossingDuration = 6000;
+
+
 bool measure(int trafficNumber);
-void traffic1();
-void traffic2();
-void traffic3();
-void playMelody();
-void padTone();
-void pad();
-void wachtMillis(unsigned long tijd);
+void traffic1();// Controls traffic light 1
+void traffic2();// Controls traffic light 2
+void traffic3();// Controls traffic light 3
+void pedestrianCrossingTone();// Plays the pedestrian crossing sound signal
+void pedestrianLight();// Controls the pedestrian crossing light pattern
+void wachtMillis(unsigned long tijd);// Non-blocking style wait function using millis()
 bool detectVehicle;
 byte led = 0;
 
@@ -38,7 +43,7 @@ void setup() {
   pinMode(dataPin, OUTPUT);
   pinMode(latchPin, OUTPUT);
   pinMode(clockPin, OUTPUT);
-  pinMode(tonePin, OUTPUT);
+  pinMode(BuzzerPin, OUTPUT);
   pinMode(greenTraffic,OUTPUT);
   pinMode(orangeTraffic, OUTPUT);
   pinMode(redTraffic, OUTPUT);
@@ -49,47 +54,35 @@ void setup() {
   digitalWrite(redTraffic, HIGH);
   Serial.begin(115200);
 
-}
+}// Configure all pins and initialise serial communication
 
 void loop() {
-  // Example: Display a pattern on the 8 LEDs connected to the shift register
-  //  measure(1);
+
    traffic1();
-  //  measure(2);
    traffic2();
-   pad();
-   //measure (3);
-    traffic3();
+  //  pedestrianLight();
+   traffic3();
 
 }
 
-void pad() {
-
-  led = (1 << 0) | (1 << 3) | (1 << 6);   // alle LEDs aan
-  
-
+void pedestrianLight() {
+  led = (1 << 0) | (1 << 3) | (1 << 6);   // sets all traffic lights on red except for the pedestrian light
   digitalWrite(latchPin, LOW);
   shiftOut(dataPin, clockPin, MSBFIRST, led);
   digitalWrite(latchPin, HIGH);
-  
-  padTone();
-  led =   (1 << 3) | (1 << 6)|(1 << 7);   // alle LEDs aan
-  
-
+  pedestrianCrossingTone();
+  led =   (1 << 3) | (1 << 6)|(1 << 7);   // sets all traffic lights on red
   digitalWrite(latchPin, LOW);
   shiftOut(dataPin, clockPin, MSBFIRST, led);
   digitalWrite(latchPin, HIGH);
-
-  
-
   }
 
 
   void traffic1() {
-    if(measure(1)){
+    if(measure(1)){ // If a vehicle is detected at traffic 1
       Serial.println("Vehicle detected at traffic 1");
    for (int i = 1; i <= 3; i++) {
-    led = (1 << i) | ( 1 << 6 ) | (1 << 7); // Create a pattern with one LED on at a time
+    led = (1 << i) | ( 1 << 6 ) | (1 << 7); // sets the lights for traffic 1, while keeping the other traffic lights red
      digitalWrite(redTraffic, HIGH);
     digitalWrite(latchPin, LOW); // Prepare to send data
     shiftOut(dataPin, clockPin, MSBFIRST, led); // Send the byte to the shift register
@@ -98,20 +91,20 @@ void pad() {
       wachtMillis(delayGreenToYellow);
     } else if (i == 2){
       wachtMillis(delayYellowToRed);
-    } else if (i == 3){
+    } else {
       wachtMillis(redCleantime);
     }
   }
-    } else {
+    } else { // If no vehicle is detected at traffic 1
       Serial.println("No vehicle detected at traffic 1");
     }
 }
 void traffic2() {
-  if(measure(2)){
+  if(measure(2)){// If a vehicle is detected at traffic 2
       Serial.println("Vehicle detected at traffic 2");
     for (int i = 4; i <= 6; i++) {
 
-      led = (1 << i) | (1 << 3) | (1 << 7);   // zet steeds volgende LED aan
+      led = (1 << i) | (1 << 3) | (1 << 7);   // sets the lights for traffic 2, while keeping the other traffic lights red
         digitalWrite(redTraffic, HIGH);
         digitalWrite(latchPin, LOW);
         shiftOut(dataPin, clockPin, MSBFIRST, led);
@@ -121,23 +114,23 @@ void traffic2() {
         }
         else if (i == 5){
           wachtMillis(delayYellowToRed);
-        } else if (i == 6){
+        } else {
           wachtMillis(redCleantime);
         }
       }
-  } else {
+  } else { // If no vehicle is detected at traffic 2
       Serial.println("No vehicle detected at traffic 2");
   } 
 }
 
 void traffic3(){
-  if(measure(3)){
+  if(measure(3)){// If a vehicle is detected at traffic 3
       Serial.println("Vehicle detected at traffic 3");
-  led = (1 << 3) | (1 << 6)| (1 << 7) ;
+  led = (1 << 3) | (1 << 6)| (1 << 7) ; // sets all the traffic lights on red except for traffic 3
    digitalWrite(redTraffic, HIGH);
     digitalWrite(latchPin, LOW);
     shiftOut(dataPin, clockPin, MSBFIRST, led);
-  for (int i = 1; i <= 3; i++ ){
+  for (int i = 1; i <= 3; i++ ){ // sets traffic 3 to green, then orange, then red, while keeping the other traffic lights red
   
     if (i == 1){
       digitalWrite(redTraffic, LOW);
@@ -148,30 +141,30 @@ void traffic3(){
         digitalWrite(orangeTraffic, HIGH);
         wachtMillis(delayYellowToRed);
         
-      }else if (i == 3){
+      }else{
         digitalWrite(orangeTraffic, LOW);
         digitalWrite(redTraffic, HIGH);
         wachtMillis(redCleantime);
       }
       Serial.println("red");
     }
-  } else {
+  } else {// If no vehicle is detected at traffic 3
       Serial.println("No vehicle detected at traffic 3");
   }
 }
 
-void padTone(){
+void pedestrianCrossingTone(){
   unsigned long start = millis();
-  while (millis() - start < padDuration)
+  while (millis() - start < pedestrianCrossingDuration) // While the pedestrian crossing signal is active and lower than the pedestrian crossing duration
   {
-    if (millis() - start < (padDuration* 0.74)){
-      tone(tonePin, 440); 
+    if (millis() - start < (pedestrianCrossingDuration* 0.74)){ // For the first 74% of the pedestrian crossing duration, play a short beep every 800 milliseconds
+      tone(BuzzerPin, 440); 
     wachtMillis(70);
-    noTone(tonePin);
-    } else{
-    tone(tonePin, 440); 
+    noTone(BuzzerPin);
+    } else{ // For the last 26% of the pedestrian crossing duration, play a short beep every 710 milliseconds
+    tone(BuzzerPin, 440); 
     wachtMillis(710);
-    noTone(tonePin);
+    noTone(BuzzerPin);
     }
   wachtMillis(10);
   }
@@ -183,7 +176,7 @@ void wachtMillis(unsigned long tijd) {
         // Wachten tot de tijd verstreken is
     }
 }
-bool measure(int trafficNumber){
+bool measure(int trafficNumber){ // Measures the distance for a given traffic direction using the corresponding ultrasonic sensor
    int echoPin;
 
   // Kies de juiste echo pin op basis van het verkeersnummer
@@ -225,14 +218,4 @@ bool measure(int trafficNumber){
     return false; // Geen voertuig gedetecteerd
   }
   
-}
-bool measureAll(){
-  for (int i = 1; i <= 3; i++){
-    if(measure(i)){
-      Serial.print("Vehicle detected at traffic ");
-      return true;
-    } else {
-      return false;
-    }
-  }
 }
