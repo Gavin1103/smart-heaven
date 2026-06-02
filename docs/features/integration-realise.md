@@ -42,24 +42,23 @@
     * [12.1 Table 3: Code Quality and Test Evidence](#121-table-3-code-quality-and-test-evidence)
   * [13. Performance Tests](#13-performance-tests)
     * [13.1 Table 4: Timing and Throughput Budget](#131-table-4-timing-and-throughput-budget)
-  * [14. Integration Tests](#14-integration-tests)
-  * [15. Experimental Tests](#15-experimental-tests)
-    * [15.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability](#151-experiment-1--reflow-vs-hand-rework-joint-reliability)
-    * [15.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability](#152-experiment-2--sonar-poll-rate-vs-detection-reliability)
-    * [15.3 Experiment 3 — 5 V Rail Sag Under Servo Load](#153-experiment-3--5-v-rail-sag-under-servo-load)
-  * [16. Libraries and Dependencies](#16-libraries-and-dependencies)
-  * [17. Continuous Integration and Linting](#17-continuous-integration-and-linting)
-    * [17.1 Pipeline](#171-pipeline)
-    * [17.2 Linter / Static Analysis](#172-linter--static-analysis)
-  * [18. Developer and User Guide](#18-developer-and-user-guide)
-    * [18.1 Build, Flash and Test](#181-build-flash-and-test)
-    * [18.2 Adding a Subsystem (the Railway example)](#182-adding-a-subsystem-the-railway-example)
-    * [18.3 Telemetry / Backend API](#183-telemetry--backend-api)
-  * [19. Licensing and Ownership](#19-licensing-and-ownership)
-  * [20. Evidence Index](#20-evidence-index)
-  * [21. Reflection](#21-reflection)
-  * [22. Conclusion](#22-conclusion)
-  * [23. References](#23-references)
+  * [14. Experimental Tests](#14-experimental-tests)
+    * [14.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability](#141-experiment-1--reflow-vs-hand-rework-joint-reliability)
+    * [14.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability](#142-experiment-2--sonar-poll-rate-vs-detection-reliability)
+    * [14.3 Experiment 3 — 5 V Rail Sag Under Servo Load](#143-experiment-3--5-v-rail-sag-under-servo-load)
+  * [15. Libraries and Dependencies](#15-libraries-and-dependencies)
+  * [16. Continuous Integration and Linting](#16-continuous-integration-and-linting)
+    * [16.1 Pipeline](#161-pipeline)
+    * [16.2 Linter / Static Analysis](#162-linter--static-analysis)
+  * [17. Developer and User Guide](#17-developer-and-user-guide)
+    * [17.1 Build, Flash and Test](#171-build-flash-and-test)
+    * [17.2 Adding a Subsystem (the Railway example)](#172-adding-a-subsystem-the-railway-example)
+    * [17.3 Telemetry / Backend API](#173-telemetry--backend-api)
+  * [18. Licensing and Ownership](#18-licensing-and-ownership)
+  * [19. Evidence Index](#19-evidence-index)
+  * [20. Reflection](#20-reflection)
+  * [21. Conclusion](#21-conclusion)
+  * [22. References](#22-references)
 <!-- TOC -->
 
 ---
@@ -413,41 +412,18 @@ be trustworthy — the same axis as the AI review's two high-severity findings (
 | Telemetry enqueue | non-blocking from 100 Hz task | ✅ decoupled via FreeRTOS queue | code path (Reus, 2026f) |
 
 The control-loop tick, I2C clock and mutual-exclusion items were confirmed on the home bench. The sonar sample-period
-behaviour is the input to **Experiment 2** (§15.2); precise per-transaction timing numbers are captured at the on-site
+behaviour is the input to **Experiment 2** (§14.2); precise per-transaction timing numbers are captured at the on-site
 test-day and appended here.
 
 ---
 
-## 14. Integration Tests
+## 14. Experimental Tests
 
-Integration testing is distinct from the per-module unit tests (§10, §12): it checks that the modules behave correctly
-**together**, on real hardware, sharing one bus and one set of rails. There are two layers:
+Where the unit tests check *known* requirements, these are **controlled experiments**: a hypothesis, a method, and a
+result. Two of them directly test the open questions raised by the AI code review, which is exactly why the experiments
+matter — they turn "flagged as a risk" into measured behaviour.
 
-1. **Software integration (firmware).** The production `main.cpp` build runs each `CityModule` as its own FreeRTOS task,
-   all sharing the bus through the mutex-protected `I2CManager`. The integration concern is contention and collision:
-   no two tasks corrupt the I2C bus (the mutex is the control), no GPIO double-drive (the master pin map is the control,
-   audit §8.3), and telemetry never blocks a control task (the queue is the control). This is exercised by flashing the
-   full build rather than a single-module build.
-2. **Hardware / system integration.** The `hwtest` build validates each subsystem in isolation first (runbook §3), then
-   the full bridge node runs the complete FSM cycle, and finally the **full-city integration run** (blueprint §9, step
-   V8) brings every tile up on the shared bus and rails at once.
-
-| Integration test | Scope | Status |
-|------------------|-------|--------|
-| Per-subsystem on the board (`hwtest` keys `l/i/s/b/v`) | One subsystem at a time on the real PCB | ✅ first loads done; full set on-site |
-| Full bridge FSM cycle on hardware | All bridge subsystems together, one node | ⏳ on-site test-day |
-| Multi-node I2C bus (3 bridge nodes + OLED, unique addresses) | Bus integrity under multiple slaves | ⏳ during city wiring |
-| Full-city V8 run | Every tile on shared bus + rails | ⏳ planned (gated on D2) |
-
----
-
-## 15. Experimental Tests
-
-Where the unit and integration tests check *known* requirements, these are **controlled experiments**: a hypothesis, a
-method, and a result. Two of them directly test the open questions raised by the AI code review, which is exactly why the
-experiments matter — they turn "flagged as a risk" into measured behaviour.
-
-### 15.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability
+### 14.1 Experiment 1 — Reflow vs. Hand-Rework Joint Reliability
 
 - **Hypothesis:** the hand-reworked joints (hot-air re-orientation + hand-soldering of the misplaced ICs and buck
   regulators) are as electrically reliable as the oven-reflowed joints.
@@ -457,7 +433,7 @@ experiments matter — they turn "flagged as a risk" into measured behaviour.
   board only worked *after* the buck rework, and then worked fully. Reworked joints are not a second-class outcome here.
 - **Reference:** the reflow profile itself was studied in [Bridge PCB Reflow Profile Research](./bridge/bridge_pcb_reflow_research.md).
 
-### 15.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability
+### 14.2 Experiment 2 — Sonar Poll-Rate vs. Detection Reliability
 
 - **Hypothesis (from the AI review):** at the ~100 Hz control-loop poll rate, routing the HC-SR04 echo through the I2C
   expander can **miss echo pulses**, making boat detection unreliable.
@@ -466,7 +442,7 @@ experiments matter — they turn "flagged as a risk" into measured behaviour.
 - **Result:** ⏳ planned (on-site). This experiment is the decision input for whether the sonar path stays on the
   expander or moves to a dedicated capture — the open hardware question from Reus (2026f).
 
-### 15.3 Experiment 3 — 5 V Rail Sag Under Servo Load
+### 14.3 Experiment 3 — 5 V Rail Sag Under Servo Load
 
 - **Hypothesis:** two SG90 servos stalling together (~1200 mA) sag the 5 V rail past the safe threshold, which is the
   justification for the one-servo-at-a-time stagger (audit §10, R6).
@@ -477,7 +453,7 @@ experiments matter — they turn "flagged as a risk" into measured behaviour.
 
 ---
 
-## 16. Libraries and Dependencies
+## 15. Libraries and Dependencies
 
 The firmware is deliberately **thin on external dependencies** — the I2C/PWM access is custom in-house code, which keeps
 the dependency surface small, auditable, and free of version surprises.
@@ -499,9 +475,9 @@ which is what made the two driver-level review fixes (Reus, 2026f) possible with
 
 ---
 
-## 17. Continuous Integration and Linting
+## 16. Continuous Integration and Linting
 
-### 17.1 Pipeline
+### 16.1 Pipeline
 
 The repository's GitLab CI (`.gitlab-ci.yml`) previously only built the documentation site. As part of this Realise
 stage it was extended so the firmware is **verified automatically**. The pipeline now has three stages:
@@ -517,7 +493,7 @@ This means a broken FSM or a failing unit test is caught by CI before review, no
 
 ![GitLab CI pipeline — test, lint and pages stages all green](../assets/images/rocco/ci-pipeline.png)
 
-### 17.2 Linter / Static Analysis
+### 16.2 Linter / Static Analysis
 
 Two layers of static analysis back the code quality claim:
 
@@ -529,12 +505,12 @@ Two layers of static analysis back the code quality claim:
 
 ---
 
-## 18. Developer and User Guide
+## 17. Developer and User Guide
 
 This subsystem is meant to be **extended by other embedded students**, so the "how to use and build on it" documentation
 is itself a deliverable. The railway module is the proof the guide works — it was added by following exactly this path.
 
-### 18.1 Build, Flash and Test
+### 17.1 Build, Flash and Test
 
 ```bash
 cd apps/embedded/smart_city_v2
@@ -545,7 +521,7 @@ pio test -e native                        # host unit tests (Bridge + Railway)
 pio device monitor -e hwtest              # watch the serial bring-up banner
 ```
 
-### 18.2 Adding a Subsystem (the Railway example)
+### 17.2 Adding a Subsystem (the Railway example)
 
 The platform pattern — register an I2C range in `city_config.h`, create a `lib/` library with a controller +
 signaling + sensors class, implement the `CityModule` contract (`begin()` / `update()` / `getName()`), wire a task in
@@ -554,7 +530,7 @@ signaling + sensors class, implement the `CityModule` contract (`begin()` / `upd
 worked example alongside the reference `BridgeSystem`, which is the practical evidence that the platform is genuinely
 extensible (Integration Blueprint §3, the scalability argument).
 
-### 18.3 Telemetry / Backend API
+### 17.3 Telemetry / Backend API
 
 How a module reports state and events to the backend — the API-key setup, the `X-Api-Key` header, and the `/telemetry`
 and `/device-state` payload formats — is documented in
@@ -563,7 +539,7 @@ and `/device-state` payload formats — is documented in
 
 ---
 
-## 19. Licensing and Ownership
+## 18. Licensing and Ownership
 
 Ownership of this work is recorded in two places so it is unambiguous on review:
 
@@ -588,7 +564,7 @@ The authorship recorded here is human: the design, code and assembly are the aut
 
 ---
 
-## 20. Evidence Index
+## 19. Evidence Index
 
 A single place to find every artifact backing this document. Items marked *to add* are captured during the on-site
 test-day and will be linked as they are produced.
@@ -611,7 +587,7 @@ test-day and will be linked as they are produced.
 
 ---
 
-## 21. Reflection
+## 20. Reflection
 
 - **Incremental bring-up earns its cost.** Both assembly faults — the reversed ICs and the reversed buck regulator — were
   caught by the cheapest possible checks (visual + multimeter + no-load rail metering) before any peripheral was
@@ -627,7 +603,7 @@ test-day and will be linked as they are produced.
 
 ---
 
-## 22. Conclusion
+## 21. Conclusion
 
 The designed Bridge Node hardware **physically exists**: all five PCBs were assembled through SMD reflow and through-hole
 soldering, and the two assembly faults (reversed ICs; reversed buck regulator on four boards) were diagnosed and
@@ -644,7 +620,7 @@ crossing was repaired, covered by 24 native unit tests across four suites, and p
    peripheral all pass, evidenced by meter readings, the boot banner, and the stepper+sonar bench run (§8, Table 2).
 3. *Does the C++ class drive real hardware, and what issues surfaced?* — Yes; it drove the stepper and read the sonar
    through both I2C chips. The real-world issues are timing/noise — sonar echo at the poll rate and HX711 disturbance —
-   which §13/§15.2 turn into measured experiments at the on-site test-day (§9).
+   which §13/§14.2 turn into measured experiments at the on-site test-day (§9).
 4. *Is the railway code repaired, tested and reviewed?* — Yes; repaired into the `CityModule` shape, 24 native tests
    passing, peer-reviewed by Gavin (AI review pending) (§10).
 
@@ -662,7 +638,7 @@ and peer/AI reviews, is the evidence that the realisation exists.
 
 ---
 
-## 23. References
+## 22. References
 
 * Reus, R. (2026a). [Design: Smart City Physical & Electrical Integration Blueprint](./integration-blueprint.md).
   Retrieved May 31, 2026.
