@@ -164,12 +164,12 @@ Ultrasonic sensors offer a low-cost and easy-to-install solution for vehicle det
 #### Camera detection systems
 Camera detection systems provide the most advanced traffic monitoring capabilities and can collect detailed traffic information. However, they require additional hardware and software, are more expensive to implement, and may be affected by weather and lighting conditions.
 
-### Summery 
+### Summary
 Based on this analysis, none of the sensors is perfect for every situation. Inductive loop sensors are better suited for permanent large-scale traffic installations, while ultrasonic sensors are more suitable for prototype development and experimentation. Camera detection systems provide advanced functionality but introduce additional complexity and costs.
 
 Therefore, a direct comparison is required to determine which sensor best meets the requirements of the Smart Traffic Light System and should be recommended for future implementation.
 
-# 4. Which sensor best meets the requirements of the Smart Traffic Light System?
+# 4. Requirements of the Smart Traffic Light System?
 
 As discussed in Chapter 3, inductive loop sensors, ultrasonic sensors, and camera detection systems all have different advantages and disadvantages. However, selecting the most suitable sensor requires more than simply listing their characteristics.
 
@@ -178,9 +178,6 @@ To determine which sensor best meets the requirements of the Smart Traffic Light
 By comparing the sensors using the same criteria, it becomes possible to identify which technology provides the best balance between functionality, practicality, and future scalability.
 
 ## 4.1 Comparison Table
-
-To determine which sensor best meets the requirements of the Smart Traffic Light System, the three sensor technologies were compared using several important criteria. These criteria were selected because they directly influence the feasibility, reliability, and future scalability of the system.
-
 
 To determine which sensor best meets the requirements of the Smart Traffic Light System, the three sensor technologies were compared using several important criteria. These criteria were selected because they directly influence the feasibility, reliability, and future scalability of the system.
 
@@ -249,7 +246,7 @@ Ultrasonic sensors provide the best balance between cost, reliability, installat
 
 Based on the comparison performed in this chapter, ultrasonic sensors are the most suitable sensor technology for the Smart Traffic Light System. Therefore, they will be further considered in the recommendation for future implementation.
 
-# 5. Conclusie 
+# 5. Conclusion    
 This chapter answers the main question and sub-questions presented in Chapter 2. Based on the analysis and comparison of the selected sensor technologies, a final recommendation is provided for the future implementation of the Smart Traffic Light System.
 ## 5.1 Advantages and Disadvantages
 
