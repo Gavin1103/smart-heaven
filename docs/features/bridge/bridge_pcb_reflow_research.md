@@ -303,6 +303,8 @@ or damaged parts.
 
 ## 8. References
 
+All references and citations in this report follow APA 7th edition.
+
 * Bourns. (n.d.). *SRN6045TA semi-shielded power inductors datasheet (Soldering Profile, p.2)*. Retrieved May 27, 2026,
   from https://nl.mouser.com/datasheet/3/40/1/srn6045ta.pdf
 * Diodes Incorporated. (n.d.). *AP63200/AP63201/AP63203 buck regulator datasheet*. Retrieved May 27, 2026.
