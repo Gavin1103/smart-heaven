@@ -6,6 +6,7 @@ import {ApiErrorResponsesDecorator} from "../../common/decorators/api-error-resp
 import {ApiSuccessResponseDecorator} from "../../common/decorators/api-success-response.decorator";
 import {ApiResponseDto} from "../../common/dto/api-response.dto";
 import {JwtOrApiKeyGuard} from "../auth/guards/jwt-or-api-key.guard";
+import {Throttle} from "@nestjs/throttler";
 
 @ApiTags('Telemetry')
 @Controller('telemetry')
@@ -22,7 +23,7 @@ export class TelemetryController {
     @ApiBody({type: CreateTelemetryDto})
     @ApiSuccessResponseDecorator(ApiResponseDto, 204, "Successfully created telemetry")
     @ApiErrorResponsesDecorator(401, 404, 400)
-    // @SkipThrottle()
+    @Throttle({ default: { limit: 60, ttl: 60000 } })
     async receiveTelemetry(@Body() dto: CreateTelemetryDto) {
         await this.telemetryService.receiveTelemetry(dto);
     }
