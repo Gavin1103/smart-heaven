@@ -1,3 +1,7 @@
+// Native-test mock for the MCP23017 driver. The real driver lives in its own
+// library (lib/MCP23017) which `lib_ignore` excludes from the native build, so
+// the bridge code's quoted #include "MCP23017.h" resolves to this stub via
+// `-I test/stubs`. Tests inspect the mock_mcp namespace to observe driver I/O.
 #pragma once
 #include <stdint.h>
 #include "I2CManager.h"
@@ -62,4 +66,11 @@ public:
         if (on) mock_mcp::latchB |=  (1u << bit);
         else    mock_mcp::latchB &= ~(1u << bit);
     }
+
+    void pulseBitA(uint8_t bit) {       // HIGH then LOW; ends low
+        mock_mcp::latchA |=  (1u << bit);
+        mock_mcp::latchA &= ~(1u << bit);
+    }
+
+    void setBusClock(uint32_t) {}
 };

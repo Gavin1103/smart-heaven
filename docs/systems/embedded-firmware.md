@@ -31,7 +31,9 @@ smart_city_v2/
 │   └── main_hwtest.cpp     # Interactive wiring validator (separate build)
 └── lib/
     ├── I2CManager/         # Mutex-protected I2C bus wrapper
-    └── BridgeSystem/       # First completed module — the reference implementation
+    ├── TelemetryManager/   # Decoupled HTTP telemetry sink (FreeRTOS queue)
+    ├── BridgeSystem/       # First completed module — the reference implementation
+    └── RailwaySystem/      # Second module, built by following this guide
 ```
 
 ### The CityModule interface
@@ -75,6 +77,7 @@ Defined in `include/city_config.h`. Register your module's range here before usi
 | `0x10–0x1F` | Bridge |
 | `0x20–0x2F` | Traffic lights *(reserved)* |
 | `0x30–0x3F` | Parking *(reserved)* |
+| `0x40–0x4F` | Railway crossing |
 
 ---
 
@@ -87,8 +90,32 @@ The pattern is the same every time:
 3. Implement the `CityModule` interface in the controller
 4. Add a `xTaskCreate` call in `main.cpp`
 5. Add hardware test cases to `main_hwtest.cpp`
+6. Add native unit tests under `test/` (see [Testing](#testing))
 
 The `BridgeSystem` library is the reference implementation — read its code and README before starting a new module.
+`RailwaySystem` is a second worked example: it was added by following exactly these steps (controller + motion + sensors
++ signaling, the `CityModule` contract, and its own native test suites), so it is a good template for a sensor-and-servo
+subsystem.
+
+If your module reports state or events to the backend, it does so through `TelemetryManager` — see
+[Connecting an Embedded Device to the API](./device-api-integration.md) for the telemetry payload format, API-key setup,
+and the `enqueue()` flow.
+
+---
+
+## Testing
+
+Module logic is verified **off-hardware** with PlatformIO's native test runner so it can run on a laptop and in CI:
+
+```bash
+cd apps/embedded/smart_city_v2
+pio test -e native
+```
+
+The `native` environment (see `platformio.ini`) compiles the controller/subsystem logic against lightweight stubs in
+`test/stubs/` — the real I2C/PWM drivers are `lib_ignore`d, so the FSM and helper logic are tested in isolation. Each
+module keeps its tests in its own `test/test_<module>_*` folders (e.g. `test_railway_fsm`, `test_railway_sensors`),
+mirroring the subsystem split. These suites run automatically on every push via GitLab CI (`unit-tests` job).
 
 ---
 

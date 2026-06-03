@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: I2CManager.h — Mutex-protected shared I2C bus wrapper
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #pragma once
 
 #include <Arduino.h>
@@ -9,14 +17,20 @@
 // Timeout for acquiring the I2C mutex (ms → ticks)
 static constexpr uint32_t I2C_MUTEX_TIMEOUT_MS = 100;
 
+// A register read is retried this many times on a transient bus error (timeout /
+// short read) before giving up. The shared bus picks up switching noise from the
+// stepper coils and servos; a quick retry recovers the read without dropping data.
+static constexpr uint8_t I2C_READ_RETRIES = 3;
+
 class I2CManager {
 public:
     /**
      * @param sda     GPIO pin for SDA
      * @param scl     GPIO pin for SCL
-     * @param freq    I2C clock frequency in Hz (default 400 kHz)
+     * @param freq    I2C clock frequency in Hz (default 100 kHz — standard mode,
+     *                chosen for noise tolerance on the shared stepper/servo bus)
      */
-    I2CManager(uint8_t sda, uint8_t scl, uint32_t freq = 400000);
+    I2CManager(uint8_t sda, uint8_t scl, uint32_t freq = 100000);
 
     // No copy – owns a FreeRTOS mutex handle
     I2CManager(const I2CManager&)            = delete;
@@ -30,6 +44,13 @@ public:
      * @return true on success
      */
     bool begin();
+
+    /**
+     * Change the bus clock at runtime. Used to briefly bump to 400 kHz for the
+     * HX711 read burst (so each bit-banged clock pulse is < 60 µs and the chip
+     * doesn't power down), then drop back to the noise-tolerant 100 kHz.
+     */
+    void setBusClock(uint32_t hz);
 
     /**
      * Scans the full 7-bit address space and returns every responding address.

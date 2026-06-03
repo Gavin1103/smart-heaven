@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: BridgeController.h — Bridge node FSM controller (CityModule)
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #ifndef BRIDGE_CONTROLLER_H
 #define BRIDGE_CONTROLLER_H
 
@@ -65,7 +73,7 @@ private:
   static constexpr unsigned long CLEARANCE_CHECK_MS = 2000UL;
   static constexpr unsigned long BRIDGE_WAIT_MS = 30000UL;
   static constexpr int HOMING_EXTRA_STEPS = 200;
-  static constexpr int FULL_ROTATION = 6400;
+  static constexpr int FULL_ROTATION = 7400; // measured on the assembled bridge (2026-06-02)
 
   // -------------------------------------------------------------------------
   // Fault reasons
@@ -131,13 +139,11 @@ private:
   void stopMotor();
   void lowerBarriers();
   void raiseBarriers();
-  void stopBarriers();
   void setTrafficLightsIdle();
   void setTrafficLightsWarning(bool flashOn);
   void setTrafficLightsStop();
   void setWaterLightsRedGreen();
   void setWaterLightsGreen();
-  void setBuzzer(bool on);
 };
 
 } // namespace bridge

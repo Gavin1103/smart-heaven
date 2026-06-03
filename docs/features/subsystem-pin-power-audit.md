@@ -1,8 +1,8 @@
 # Analysis: Multi-Subsystem Pin & Power Resource Audit (Shared ESP32-S3)
 
 **Author:** Rocco Reus – Embedded & Robotics Engineer  
-**Date:** May 27, 2026  
-**Version:** 1.6 <br>
+**Date:** May 28, 2026  
+**Version:** 1.7 <br>
 **Classification:** Internal <br>
 **Company**: Smart Heaven B.V.
 
@@ -17,33 +17,35 @@
     * [1.1 Target Audience](#11-target-audience)
   * [2. Problem Statement](#2-problem-statement)
   * [3. Research Questions](#3-research-questions)
-  * [4. Subsystem Inventory](#4-subsystem-inventory)
-    * [4.1 Table 1: Subsystem GPIO and Power Catalog](#41-table-1-subsystem-gpio-and-power-catalog)
-    * [4.2 Findings](#42-findings)
-  * [5. ESP32-S3 GPIO Budget and Reserved Pins](#5-esp32-s3-gpio-budget-and-reserved-pins)
-    * [5.1 Table 2: Reserved / Special-Function Pins on the DevKitC-1 (WROOM-1, octal PSRAM)](#51-table-2-reserved--special-function-pins-on-the-devkitc-1-wroom-1-octal-psram)
+  * [4. Methodology](#4-methodology)
+  * [5. Subsystem Inventory](#5-subsystem-inventory)
+    * [5.1 Table 1: Subsystem GPIO and Power Catalog](#51-table-1-subsystem-gpio-and-power-catalog)
     * [5.2 Findings](#52-findings)
-  * [6. Pin Mapping: Traffic-Light Crossing (Detailed)](#6-pin-mapping-traffic-light-crossing-detailed)
-    * [6.1 Table 3: Declared Pin Map vs ESP32-S3 Viability](#61-table-3-declared-pin-map-vs-esp32-s3-viability)
-    * [6.2 Electrical Specification Issues](#62-electrical-specification-issues)
-    * [6.3 How It Should Be Connected](#63-how-it-should-be-connected)
-    * [6.4 Findings](#64-findings)
-  * [7. Pin Mapping: Railway Crossing and Parking Lot](#7-pin-mapping-railway-crossing-and-parking-lot)
-    * [7.1 Railway Crossing (Gavin; under repair by embedded team) — 9 GPIO](#71-railway-crossing-gavin-under-repair-by-embedded-team--9-gpio)
-      * [7.1.1 Root-Cause Hypotheses for the Failure](#711-root-cause-hypotheses-for-the-failure)
-    * [7.2 Parking Lot (Bram) — 6 GPIO + shared I2C](#72-parking-lot-bram--6-gpio--shared-i2c)
-    * [7.3 Master Pin Map (Shared ESP32-S3 DevKitC-1)](#73-master-pin-map-shared-esp32-s3-devkitc-1)
+  * [6. ESP32-S3 GPIO Budget and Reserved Pins](#6-esp32-s3-gpio-budget-and-reserved-pins)
+    * [6.1 Table 2: Reserved / Special-Function Pins on the DevKitC-1 (WROOM-1, octal PSRAM)](#61-table-2-reserved--special-function-pins-on-the-devkitc-1-wroom-1-octal-psram)
+    * [6.2 Findings](#62-findings)
+  * [7. Pin Mapping: Traffic-Light Crossing (Detailed)](#7-pin-mapping-traffic-light-crossing-detailed)
+    * [7.1 Table 3: Declared Pin Map vs ESP32-S3 Viability](#71-table-3-declared-pin-map-vs-esp32-s3-viability)
+    * [7.2 Electrical Specification Issues](#72-electrical-specification-issues)
+    * [7.3 How It Should Be Connected](#73-how-it-should-be-connected)
     * [7.4 Findings](#74-findings)
-  * [8. Resource Conflict Analysis](#8-resource-conflict-analysis)
-    * [8.1 Table 4: Aggregate GPIO Demand on the Shared ESP32-S3](#81-table-4-aggregate-gpio-demand-on-the-shared-esp32-s3)
-    * [8.2 Findings](#82-findings)
-  * [9. Current Consumption and Power Bottlenecks](#9-current-consumption-and-power-bottlenecks)
-    * [9.1 Table 5: Estimated Peak Current per Subsystem](#91-table-5-estimated-peak-current-per-subsystem)
+  * [8. Pin Mapping: Railway Crossing and Parking Lot](#8-pin-mapping-railway-crossing-and-parking-lot)
+    * [8.1 Railway Crossing (Gavin; under repair by embedded team) — 8 GPIO + shared trigger](#81-railway-crossing-gavin-under-repair-by-embedded-team--8-gpio--shared-trigger)
+      * [8.1.1 Root-Cause Hypotheses for the Failure](#811-root-cause-hypotheses-for-the-failure)
+    * [8.2 Parking Lot (Bram) — 6 GPIO + shared I2C](#82-parking-lot-bram--6-gpio--shared-i2c)
+    * [8.3 Master Pin Map (Shared ESP32-S3 DevKitC-1)](#83-master-pin-map-shared-esp32-s3-devkitc-1)
+    * [8.4 Findings](#84-findings)
+  * [9. Resource Conflict Analysis](#9-resource-conflict-analysis)
+    * [9.1 Table 4: Aggregate GPIO Demand on the Shared ESP32-S3](#91-table-4-aggregate-gpio-demand-on-the-shared-esp32-s3)
     * [9.2 Findings](#92-findings)
-  * [10. Mitigation: Offloading I/O to the I2C Bus](#10-mitigation-offloading-io-to-the-i2c-bus)
-    * [10.1 Findings](#101-findings)
-  * [11. Synthesis](#11-synthesis)
-  * [12. References](#12-references)
+  * [10. Current Consumption and Power Bottlenecks](#10-current-consumption-and-power-bottlenecks)
+    * [10.1 Table 5: Estimated Peak Current per Subsystem](#101-table-5-estimated-peak-current-per-subsystem)
+    * [10.2 Findings](#102-findings)
+  * [11. Fitting the Pin Map: Consolidating Shared Sonar Triggers](#11-fitting-the-pin-map-consolidating-shared-sonar-triggers)
+    * [11.1 Findings](#111-findings)
+  * [12. Synthesis](#12-synthesis)
+    * [12.1 Next Steps](#121-next-steps)
+  * [13. References](#13-references)
 <!-- TOC -->
 
 ---
@@ -76,12 +78,12 @@ This document is written for the **Smart Heaven embedded project group** — the
 group needs this audit in order to:
 
 - **Agree a single shared pin map** — which GPIO each subsystem's signals occupy — so the merged firmware has one
-  unambiguous, conflict-free assignment across every board (§7.3).
+  unambiguous, conflict-free assignment across every board (§8.3).
 - **Merge the three codebases into one unified firmware** that is flashed to each ESP32-S3 and activates whichever
   peripherals are connected; this is only safe if that pin map is collision-free and physically fits one board
-  (§8, §10).
+  (§9, §11).
 - **Repair the railway crossing**, using the ranked root-cause hypotheses and corrected wiring as the inspection
-  checklist (§7.1.1).
+  checklist (§8.1.1).
 
 It assumes embedded-systems familiarity (GPIO functions, strapping pins, I2C, level-shifting) and serves as an internal
 engineering reference rather than a general-audience report. The subsystem owners whose pin maps are audited here —
@@ -106,7 +108,8 @@ Two distinct failure modes arise:
    the cumulative LED/buzzer/motor current on a 500 mA-limited rail.
 
 Both must be quantified to determine whether the unified pin map fits a single ESP32-S3 as directly wired, or whether
-some I/O must be offloaded onto the shared I2C bus to make it fit.
+some I/O must be consolidated (for example onto a shared sensor-trigger line) to make it fit without abandoning direct
+GPIO wiring.
 
 ---
 
@@ -114,7 +117,7 @@ some I/O must be offloaded onto the shared I2C bus to make it fit.
 
 **Main Research Question**  
 Can a single unified pin map covering all subsystems fit one ESP32-S3 without GPIO or power conflicts, and if not, what
-must be offloaded to the I2C bus to make it fit?
+must be consolidated to make it fit while keeping every subsystem on direct GPIO?
 
 **Sub-questions**
 
@@ -122,28 +125,67 @@ must be offloaded to the I2C bus to make it fit?
 2. Is the declared traffic-light-crossing pin map electrically and logically valid on the ESP32-S3?
 3. Does the aggregate GPIO demand of all subsystems fit within the usable budget?
 4. What is the peak current demand per subsystem, and where are the power bottlenecks?
-5. Can the railway crossing be moved onto the I2C bus to relieve the pin budget?
+5. Can the unified pin map be made to fit on direct GPIO alone — for instance by consolidating the subsystems' sonar
+   trigger lines onto a single shared line — without offloading any subsystem to the I2C bus?
+
+Each sub-question is answered in a dedicated section, flagged by an italic lead-in at the start of that section:
+SQ1 → §6, SQ2 → §7, SQ3 → §9, SQ4 → §10, SQ5 → §11.
 
 ---
 
-## 4. Subsystem Inventory
+## 4. Methodology
 
-The audit covers four subsystems. Three are directly wired to the shared ESP32-S3; the bridge is an addressable node on
-the I2C bus and therefore consumes bus lines plus power rather than a large block of dedicated GPIO (Reus, 2026a).
+This audit is a desk-and-bench analysis: it combines documentation review, datasheet verification, physical inspection,
+and arithmetic resource modelling, in that order, so every numeric claim traces back to either a datasheet or a measured
+board. The method has six steps:
 
-### 4.1 Table 1: Subsystem GPIO and Power Catalog
+1. **Source and document review.** Collect the ground truth for each subsystem: Bram's parking BOM
+   (`docs/features/Parking/parking.md`), Hugo's declared traffic-light pin map (firmware source), Gavin's railway
+   reference build (`docs/Gavin/railway-barrier/`) and its legacy sketch, and the prior bridge analyses (Reus, 2026a;
+   2026b).
+2. **Datasheet verification.** Confirm pin functions and electrical limits against primary sources — the ESP32-S3
+   datasheet and the DevKitC-1 hardware reference for reserved/strapping/flash/PSRAM pins (Espressif Systems, 2023;
+   2026), and the HC-SR04, 74HC595, SG90 and PCF8574 datasheets for logic levels and current limits.
+3. **Physical inspection.** Verify the board identity by matching the physical pin headers to the Espressif reference,
+   and inspect the broken railway crossing first-hand to map its electrical and logic flows.
+4. **Per-pin assignment and collision check.** Assemble a single global pin map and check each signal against the
+   reserved, strapping, native-USB and flash/PSRAM pins, and against every other subsystem's claims, to surface any
+   GPIO-number collision.
+5. **Power summation.** Estimate the peak current of each element, sum it per rail (3.3 V logic vs 5 V peripheral), and
+   compare against the 500 mA rail limit to locate bottlenecks.
+6. **Root-cause ranking.** For the railway crossing, rank the plausible failure causes by probability so the physical
+   repair has a prioritised inspection checklist.
 
-| Subsystem               | Built by | Direct GPIO | Bus/Interface  | Primary loads                                       |
-|-------------------------|----------|-------------|----------------|-----------------------------------------------------|
-| Parking lot             | Bram     | 6           | + I2C (shared) | 2× HC-SR04, 2× RGB LED via 74HC595, I2C LCD/OLED    |
-| Railway crossing        | Gavin¹   | 9           | Direct GPIO²   | 2× SG90 servo, 2× HC-SR04, 2× signal head (4 LEDs)  |
-| Traffic-light crossing  | Hugo     | 11          | Direct GPIO    | 3× HC-SR04, 74HC595 + LEDs, buzzer, RYG signal      |
-| Bridge                  | Rocco    | 0 (node)    | I2C (2 lines)  | Servos/stepper/sensors via local node + power       |
+**Scope and key assumption.** The analysis uses the *unified-firmware* validity model: pins are assigned **as if** all
+subsystems could share one ESP32-S3, even though each ships on its own board. This is what makes one merged firmware
+valid across every board; it is an analytical constraint, not a deployment topology.
+
+---
+
+## 5. Subsystem Inventory
+
+The audit covers four subsystems. Three are directly wired to the shared ESP32-S3; the bridge is delivered as
+**addressable I2C nodes** (three of them — tiles E/F/G) and therefore consumes bus lines plus power rather than a large
+block of dedicated GPIO (Reus, 2026a).
+
+### 5.1 Table 1: Subsystem GPIO and Power Catalog
+
+| Subsystem              | Built by | Direct GPIO | Bus/Interface  | Primary loads                                            |
+|------------------------|----------|-------------|----------------|----------------------------------------------------------|
+| Parking lot            | Bram     | 6           | + I2C (shared) | 2× HC-SR04, 2× RGB LED via 74HC595, I2C LCD/OLED         |
+| Railway crossing       | Gavin¹   | 9           | Direct GPIO²   | 2× SG90 servo, 2× HC-SR04, 2× signal head (4 LEDs)       |
+| Traffic-light crossing | Hugo     | 11          | Direct GPIO    | 3× HC-SR04, 74HC595 + LEDs, buzzer, RYG signal           |
+| Bridge ×3 nodes        | Rocco    | 0 (nodes)   | I2C (2 lines)³ | 3× (MCP23017 + PCA9685); servos/stepper/sensors via node |
 
 ¹ The railway crossing is the **broken subsystem under repair**: built by Gavin, now being debugged and fixed by the
-embedded team (Rocco, Bram, Hugo). It is the primary root-cause target of this audit (see §7.1). Reference build:
+embedded team (Rocco, Bram, Hugo). It is the primary root-cause target of this audit (see §8.1). Reference build:
 `docs/Gavin/railway-barrier/`.  
-² Candidate for migration to the I2C bus — see §10.
+² The railway crossing **stays on direct ESP32-S3 GPIO** — it is *not* offloaded to the I2C bus. The unified map is made
+to fit by consolidating sonar triggers instead (§11). The per-subsystem counts above assume one shared trigger *within*
+each subsystem; consolidating the triggers *across* subsystems reduces the union further (§9).  
+³ The city carries **three** bridge nodes (tiles E/F/G in the integration blueprint), each an MCP23017 + PCA9685. They
+all share the same two I2C lines, so they consume **no additional GPIO** beyond the bus — the budget below is unchanged.
+Their chip addresses must be unique (MCP 0x20/0x21/0x22, PCA 0x40/0x41/0x42); see the integration blueprint §7.
 
 > **Component sources & discrepancies.** The railway-crossing parts (2 servos, 2 sonars, 2 signal heads = 4 LEDs) are
 > the ones Gavin built that subsystem around. Parking parts are reconciled from Bram's documented BOM
@@ -153,17 +195,20 @@ embedded team (Rocco, Bram, Hugo). It is the primary root-cause target of this a
 >    74HC595 shift register.
 > 3. The BOM provisions parking with its **own ESP32-C3 (bays) + ESP32-S3 (sign)**. That matches the real deployment —
 >    every subsystem runs on its own board — but the unified firmware must still place parking's pins in the single
->    global map *as if* it could share one ESP32-S3, so its 6 GPIO are counted in the budget below (§8).
+>    global map *as if* it could share one ESP32-S3, so its 6 GPIO are counted in the budget below (§9).
 
-### 4.2 Findings
+### 5.2 Findings
 
 Three subsystems totalling **26 directly-wired GPIO** plus a shared 2-wire I2C bus must coexist in the unified pin map.
-All three now have concrete component lists, enabling a full per-pin assignment and collision check (§7–§8) for the
+All three now have concrete component lists, enabling a full per-pin assignment and collision check (§8–§9) for the
 single global map the merged firmware requires.
 
 ---
 
-## 5. ESP32-S3 GPIO Budget and Reserved Pins
+## 6. ESP32-S3 GPIO Budget and Reserved Pins
+
+*Answers sub-question 1: how many usable GPIO pins does the ESP32-S3 actually expose after reserved functions are
+excluded?*
 
 **Confirmed board: ESP32-S3-DevKitC-1** carrying an **ESP32-S3-WROOM-1** module with **octal PSRAM** (the DevKitC-1
 ships as the N8R8 or N32R16V variant — both octal-PSRAM). This was verified against the board's physical pin headers,
@@ -184,15 +229,15 @@ and GPIO37 are reserved for internal flash/PSRAM communication and must not be u
 > (N8R8 vs N32R16V) should still be read off the module shield, but it does not change the pin budget — both are
 > octal-PSRAM, so GPIO35–37 are reserved either way.
 
-### 5.1 Table 2: Reserved / Special-Function Pins on the DevKitC-1 (WROOM-1, octal PSRAM)
+### 6.1 Table 2: Reserved / Special-Function Pins on the DevKitC-1 (WROOM-1, octal PSRAM)
 
-| Function                          | Pins                          | Usable for peripherals?                          |
-|-----------------------------------|-------------------------------|--------------------------------------------------|
-| SPI flash + unbonded pins         | GPIO26–GPIO34                 | No (not broken out to the DevKitC-1 headers)     |
-| **Octal flash/PSRAM (reserved)**  | **GPIO35–GPIO37**             | **No — broken out but reserved; do not use**     |
-| Native USB (USB-Serial-JTAG)   | GPIO19 (D-), GPIO20 (D+)      | Only if native USB is unused                     |
-| Default UART0 (debug log)      | GPIO43 (TX), GPIO44 (RX)      | Only if serial logging is sacrificed             |
-| Strapping (boot)               | GPIO0, GPIO3, GPIO45, GPIO46  | With care; avoid for outputs that float at boot  |
+| Function                         | Pins                         | Usable for peripherals?                         |
+|----------------------------------|------------------------------|-------------------------------------------------|
+| SPI flash + unbonded pins        | GPIO26–GPIO34                | No (not broken out to the DevKitC-1 headers)    |
+| **Octal flash/PSRAM (reserved)** | **GPIO35–GPIO37**            | **No — broken out but reserved; do not use**    |
+| Native USB (USB-Serial-JTAG)     | GPIO19 (D-), GPIO20 (D+)     | Only if native USB is unused                    |
+| Default UART0 (debug log)        | GPIO43 (TX), GPIO44 (RX)     | Only if serial logging is sacrificed            |
+| Strapping (boot)                 | GPIO0, GPIO3, GPIO45, GPIO46 | With care; avoid for outputs that float at boot |
 
 Excluding flash and octal-PSRAM pins, the cleanly-usable set is:
 **GPIO 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 38, 39, 40, 41, 42, 47, 48 = 25 pins.**
@@ -201,10 +246,10 @@ roughly **31 pins** — at the cost of native USB and a more fragile boot config
 
 > **Onboard RGB LED.** On the DevKitC-1 the onboard addressable RGB LED is wired to **GPIO38** (board v1.1; **GPIO48** on
 > v1.0). These pins stay usable, but anything assigned to them shares the line with the onboard LED — the master map
-> (§7.3) places signals on both, so on the deployed board rev one assignment should either tolerate the shared LED or be
+> (§8.3) places signals on both, so on the deployed board rev one assignment should either tolerate the shared LED or be
 > moved (Espressif Systems, 2023).
 
-### 5.2 Findings
+### 6.2 Findings
 
 Despite the 45-GPIO die, the DevKitC-1 breaks out 36 pins and the **octal-PSRAM module reserves GPIO35–37** (with
 GPIO26–34 not bonded to the headers), leaving only **~25 cleanly-usable GPIO** (~31 if USB and strapping pins are
@@ -213,10 +258,13 @@ sacrificed). This is the real budget against which the 26-pin direct demand plus
 
 ---
 
-## 6. Pin Mapping: Traffic-Light Crossing (Detailed)
+## 7. Pin Mapping: Traffic-Light Crossing (Detailed)
+
+*Answers sub-question 2: is the declared traffic-light-crossing pin map electrically and logically valid on the
+ESP32-S3?*
 
 This is **Hugo's** subsystem and the only one with a complete declared pin map. It is included because it shares the
-ESP32-S3 with the others and was submitted for ESP32-S3 viability validation; its electrical issues (§6.2) are also a
+ESP32-S3 with the others and was submitted for ESP32-S3 viability validation; its electrical issues (§7.2) are also a
 template for what to check on the railway crossing. The source declarations are:
 
 ```cpp
@@ -239,26 +287,26 @@ const int orangeTraffic = 17;
 const int greenTraffic  = 16;
 ```
 
-### 6.1 Table 3: Declared Pin Map vs ESP32-S3 Viability
+### 7.1 Table 3: Declared Pin Map vs ESP32-S3 Viability
 
-| Signal           | GPIO | Direction | ESP32-S3 status                | Notes                                          |
-|------------------|------|-----------|--------------------------------|------------------------------------------------|
-| triggerPin       | 10   | Output    | ✅ Valid                       | ADC1 channel; fine as digital output           |
-| echoPinT1        | 13   | Input     | ⚠️ Valid pin, **5 V hazard**   | HC-SR04 echo is 5 V — needs level shift         |
-| echoPinT2        | 11   | Input     | ⚠️ Valid pin, **5 V hazard**   | Same as above                                  |
-| echoPinT3        | 12   | Input     | ⚠️ Valid pin, **5 V hazard**   | Same as above                                  |
-| dataPin (DS)     | 5    | Output    | ✅ Valid                       | —                                              |
-| latchPin (ST_CP) | 6    | Output    | ✅ Valid                       | —                                              |
-| clockPin (SH_CP) | 7    | Output    | ✅ Valid                       | —                                              |
-| tonePin (buzzer) | 15   | Output    | ✅ Valid                       | Strapping pin on classic ESP32; **free on S3** |
-| redTraffic       | 18   | Output    | ✅ Valid                       | —                                              |
-| orangeTraffic    | 17   | Output    | ✅ Valid                       | Used for PSRAM on classic ESP32-WROVER; free on S3 |
-| greenTraffic     | 16   | Output    | ✅ Valid                       | Used for PSRAM on classic ESP32-WROVER; free on S3 |
+| Signal           | GPIO | Direction | ESP32-S3 status              | Notes                                              |
+|------------------|------|-----------|------------------------------|----------------------------------------------------|
+| triggerPin       | 10   | Output    | ✅ Valid                      | ADC1 channel; fine as digital output               |
+| echoPinT1        | 13   | Input     | ⚠️ Valid pin, **5 V hazard** | HC-SR04 echo is 5 V — needs level shift            |
+| echoPinT2        | 11   | Input     | ⚠️ Valid pin, **5 V hazard** | Same as above                                      |
+| echoPinT3        | 12   | Input     | ⚠️ Valid pin, **5 V hazard** | Same as above                                      |
+| dataPin (DS)     | 5    | Output    | ✅ Valid                      | —                                                  |
+| latchPin (ST_CP) | 6    | Output    | ✅ Valid                      | —                                                  |
+| clockPin (SH_CP) | 7    | Output    | ✅ Valid                      | —                                                  |
+| tonePin (buzzer) | 15   | Output    | ✅ Valid                      | Strapping pin on classic ESP32; **free on S3**     |
+| redTraffic       | 18   | Output    | ✅ Valid                      | —                                                  |
+| orangeTraffic    | 17   | Output    | ✅ Valid                      | Used for PSRAM on classic ESP32-WROVER; free on S3 |
+| greenTraffic     | 16   | Output    | ✅ Valid                      | Used for PSRAM on classic ESP32-WROVER; free on S3 |
 
 All 11 pins are individually valid GPIOs on the ESP32-S3: none collide with flash (26–37), native USB (19/20), UART0
 (43/44), or strapping (0/3/45/46) pins, and none are input-only. **At the pin-assignment level the layout works.**
 
-### 6.2 Electrical Specification Issues
+### 7.2 Electrical Specification Issues
 
 1. **HC-SR04 echo is 5 V; the ESP32-S3 is not 5 V-tolerant.** The three echo lines (GPIO 13, 11, 12) carry a 5 V logic
    high into 3.3 V-max pins, which *unprotected* can latch up or progressively damage the input. **On these builds each
@@ -274,7 +322,7 @@ All 11 pins are individually valid GPIOs on the ESP32-S3: none collide with flas
 4. **Cross-board portability.** GPIO15 is a strapping pin and GPIO16/17 are PSRAM pins on the *classic* ESP32. If this
    code was first tested on a classic ESP32, the mapping silently differs from the S3 — confirm the target part.
 
-### 6.3 How It Should Be Connected
+### 7.3 How It Should Be Connected
 
 - **3× HC-SR04**: VCC → 5 V rail; GND → common ground; TRIG → GPIO10 (shared trigger is acceptable); each ECHO → its own
   voltage divider → GPIO 13/11/12.
@@ -285,153 +333,161 @@ All 11 pins are individually valid GPIOs on the ESP32-S3: none collide with flas
 - **Traffic-light LEDs**: each colour → series resistor → GPIO 18/17/16.
 - **Common ground** between the ESP32-S3 and the 5 V peripheral supply is mandatory (Reus, 2026b).
 
-### 6.4 Findings
+### 7.4 Findings
 
 The traffic-light-crossing pin map is **logically valid on the ESP32-S3 and electrically protected as built**: the
 three 5 V echo lines are clamped by their 1 kΩ series resistors, so the residual action is to confirm those resistors
-rather than add new ones. 74HC595 LED current must still be budgeted.
+rather than add new ones. 74HC595 LED current must still be budgeted. The crossing's single shared sonar trigger
+(GPIO10) is the per-subsystem precedent that §11 extends to a single trigger shared across the whole city.
 
 ---
 
-## 7. Pin Mapping: Railway Crossing and Parking Lot
+## 8. Pin Mapping: Railway Crossing and Parking Lot
 
-With component lists now known, concrete GPIO can be assigned from the cleanly-usable set in §5.1, avoiding the 11 pins
+With component lists now known, concrete GPIO can be assigned from the cleanly-usable set in §6.1, avoiding the 11 pins
 already claimed by the traffic-light crossing (5, 6, 7, 10, 11, 12, 13, 15, 16, 17, 18).
 
-### 7.1 Railway Crossing (Gavin; under repair by embedded team) — 9 GPIO
+### 8.1 Railway Crossing (Gavin; under repair by embedded team) — 8 GPIO + shared trigger
 
 Components: **2× SG90 servo** (barrier arms), **2× HC-SR04** (train detection, shared trigger), **2× signal heads = 4
-LEDs**. This is the broken subsystem the embedded team is repairing; §7.1.1 records the leading root-cause hypotheses
-the proposed pin/power map is designed to eliminate.
+LEDs**. This is the broken subsystem the embedded team is repairing; §8.1.1 records the leading root-cause hypotheses
+the proposed pin/power map is designed to eliminate. The crossing **stays on direct ESP32-S3 GPIO** — its sonar trigger
+joins the single city-wide shared trigger line (§11), so it costs 8 dedicated pins plus a share of that one trigger.
 
 | Signal              | GPIO | Direction | Notes                                       |
 |---------------------|------|-----------|---------------------------------------------|
 | Servo 1 (PWM)       | 1    | Output    | LEDC PWM channel                            |
 | Servo 2 (PWM)       | 2    | Output    | LEDC PWM channel                            |
-| Sonar shared TRIG   | 4    | Output    | One trigger drives both HC-SR04             |
-| Sonar 1 ECHO        | 14   | Input     | **5 V — needs divider/level shift** (§6.2)  |
-| Sonar 2 ECHO        | 21   | Input     | **5 V — needs divider/level shift** (§6.2)  |
+| Sonar ECHO 1        | 14   | Input     | **5 V — needs divider/level shift** (§7.2)  |
+| Sonar ECHO 2        | 21   | Input     | **5 V — needs divider/level shift** (§7.2)  |
 | Signal head 1 LED A | 38   | Output    | e.g. red                                    |
 | Signal head 1 LED B | 39   | Output    | e.g. white/green                            |
 | Signal head 2 LED A | 40   | Output    | e.g. red                                    |
 | Signal head 2 LED B | 41   | Output    | e.g. white/green                            |
+| Sonar TRIG          | (4)  | Output    | **Shared city-wide trigger** — GPIO4 (§11)  |
 
-#### 7.1.1 Root-Cause Hypotheses for the Failure
+#### 8.1.1 Root-Cause Hypotheses for the Failure
 
 The audit points to four likely causes of the railway crossing's failure, in descending order of probability. The
 inspection should test each on the physical board:
 
-1. **Servo brownout / shared-rail collapse.** Two SG90 servos can pull ~1200 mA on inrush (§9) against a 500 mA rail;
+1. **Servo brownout / shared-rail collapse.** Two SG90 servos can pull ~1200 mA on inrush (§10) against a 500 mA rail;
    if they share the sensor/logic rail or move simultaneously, the resulting voltage sag can reset the MCU or stall the
    barrier mid-travel. With the echo lines already protected (#4 below), this is now the **prime suspect** — verify rail
    separation, sequential servo motion, and a common ground.
 2. **Firmware / board mismatch or GPIO conflict.** The PlatformIO env is `esp32-s3-devkitm-1` (a MINI-1) while the board
-   is a DevKitC-1 (WROOM-1, §5) — a board-definition mismatch that can mis-map signals. Likewise, if the railway code
-   reuses pin numbers already taken by Hugo's crossing (5, 6, 7, 10, 11, 12, 13, 15, 16, 17, 18) or lands on a
-   strapping/PSRAM pin, behaviour is undefined. Confirm the deployed firmware matches the §7.3 map and the right board.
+   is a DevKitC-1 (WROOM-1, §6) — a board-definition mismatch that can mis-map signals. Likewise, the railway firmware's
+   current `city_config.h` reuses pin numbers already taken by Hugo's crossing (it declares servos on 4/5, sonars on
+   6/7/15/16 and LEDs on 10/11/17/18) — these overlap the traffic-light crossing and **must be reconciled to the master
+   map (§8.3)** before integration. Confirm the deployed firmware matches §8.3 and the right board.
 3. **Boot-strapping / PSRAM pin misuse.** A peripheral wired to GPIO0/3/45/46 or GPIO35–37 (reserved for octal
    flash/PSRAM) can prevent boot or be silently non-functional.
 4. **Echo protection (verify — no longer prime suspect).** Unprotected, a 5 V HC-SR04 echo can damage the GPIO, but
-   these builds fit a 1 kΩ series resistor on every echo line (§6.2). Still confirm the railway's resistors are present
+   these builds fit a 1 kΩ series resistor on every echo line (§7.2). Still confirm the railway's resistors are present
    and correctly valued, since a single missing one would reopen this path.
 
-### 7.2 Parking Lot (Bram) — 6 GPIO + shared I2C
+### 8.2 Parking Lot (Bram) — 6 GPIO + shared I2C
 
 Components: **2× HC-SR04** (bay detection, shared trigger), **2× RGB LED via 74HC595** shift register, **I2C LCD/OLED**
 (on the shared bus).
 
 | Signal               | GPIO | Direction | Notes                                              |
 |----------------------|------|-----------|----------------------------------------------------|
-| Sonar shared TRIG    | 42   | Output    | One trigger drives both HC-SR04                    |
-| Sonar 1 ECHO         | 47   | Input     | **5 V — needs divider/level shift** (§6.2)         |
-| Sonar 2 ECHO         | 48   | Input     | **5 V — needs divider/level shift** (§6.2)         |
-| 74HC595 DS (data)    | 19†  | Output    | Drives 6 RGB channels (2 RGB LEDs) from one 595    |
-| 74HC595 ST_CP (latch)| 20†  | Output    | —                                                  |
-| 74HC595 SH_CP (clock)| 0†   | Output    | Strapping pin — see warning below                  |
+| Sonar TRIG           | (4)  | Output    | **Shared city-wide trigger** — GPIO4 (§11)         |
+| Sonar 1 ECHO         | 47   | Input     | **5 V — needs divider/level shift** (§7.2)         |
+| Sonar 2 ECHO         | 48   | Input     | **5 V — needs divider/level shift** (§7.2)         |
+| 74HC595 DS (data)    | 10   | Output    | Drives 6 RGB channels (2 RGB LEDs) from one 595    |
+| 74HC595 ST_CP (latch)| 42   | Output    | —                                                  |
+| 74HC595 SH_CP (clock)| 45†  | Output    | Strapping pin — see warning below                  |
 | I2C SDA              | 8    | Bidir     | Shared bus (parking LCD/OLED + bridge node)        |
 | I2C SCL              | 9    | Bidir     | Shared bus                                         |
 
-† **No clean pins remain.** GPIO19/20 are the native-USB lines and GPIO0 is a boot-strapping pin. Assigning the parking
-shift register here is only possible by **sacrificing native USB** (program via UART instead) and accepting a strapping
-pin as an output that must idle in a boot-safe state. This is the budget exhaustion made concrete — see §8 and the
-recommended I2C offload in §10, which removes the need for these compromises.
+† **One pin still spills.** After consolidating the sonar triggers (§11), the only assignment with no clean pin left is
+the parking 595 clock. It lands on a **strapping pin (GPIO45)**, an output that must idle in a boot-safe state. This is
+a single, low-risk compromise — **native USB (GPIO19/20) is fully preserved** — and it disappears entirely if parking's
+595 is daisy-chained off the traffic crossing's 595 (§11).
 
-### 7.3 Master Pin Map (Shared ESP32-S3 DevKitC-1)
+### 8.3 Master Pin Map (Shared ESP32-S3 DevKitC-1)
 
 | GPIO | Assignment                       | GPIO | Assignment                          |
 |------|----------------------------------|------|-------------------------------------|
-| 1    | Railway servo 1                  | 15   | Traffic crossing buzzer             |
-| 2    | Railway servo 2                  | 16   | Traffic crossing green              |
-| 4    | Railway sonar TRIG               | 17   | Traffic crossing orange             |
-| 5    | Traffic crossing 595 data        | 18   | Traffic crossing red                |
-| 6    | Traffic crossing 595 latch       | 19   | Parking 595 data † (USB)            |
-| 7    | Traffic crossing 595 clock       | 20   | Parking 595 latch † (USB)           |
-| 8    | I2C SDA (shared)                 | 21   | Railway sonar 2 echo                |
-| 9    | I2C SCL (shared)                 | 38   | Railway signal 1 LED A              |
-| 10   | Traffic crossing sonar TRIG      | 39   | Railway signal 1 LED B              |
-| 11   | Traffic crossing echo T2         | 40   | Railway signal 2 LED A              |
-| 12   | Traffic crossing echo T3         | 41   | Railway signal 2 LED B              |
-| 13   | Traffic crossing echo T1         | 42   | Parking sonar TRIG                  |
-| 14   | Railway sonar 1 echo             | 47   | Parking sonar 1 echo                |
-| 0 †  | Parking 595 clock (strapping)    | 48   | Parking sonar 2 echo                |
+| 1    | Railway servo 1                  | 16   | Traffic crossing green              |
+| 2    | Railway servo 2                  | 17   | Traffic crossing orange             |
+| 4    | **Shared sonar TRIG (all 7)**    | 18   | Traffic crossing red                |
+| 5    | Traffic crossing 595 data        | 21   | Railway sonar echo 2                |
+| 6    | Traffic crossing 595 latch       | 38   | Railway signal 1 LED A              |
+| 7    | Traffic crossing 595 clock       | 39   | Railway signal 1 LED B              |
+| 8    | I2C SDA (shared)                 | 40   | Railway signal 2 LED A              |
+| 9    | I2C SCL (shared)                 | 41   | Railway signal 2 LED B              |
+| 10   | Parking 595 data                 | 42   | Parking 595 latch                   |
+| 11   | Traffic crossing echo T2         | 47   | Parking sonar echo 1                |
+| 12   | Traffic crossing echo T3         | 48   | Parking sonar echo 2                |
+| 13   | Traffic crossing echo T1         | 45 † | Parking 595 clock (strapping)       |
+| 14   | Railway sonar echo 1             | 15   | Traffic crossing buzzer             |
 
-Reserved/untouched: GPIO 26–37 (flash + octal PSRAM), 43/44 (UART0 debug), 45/46 (strapping). All 25 clean pins are
-consumed and the design has spilled onto USB (19/20) and a strapping pin (0).
+Reserved/untouched: GPIO 26–37 (flash + octal PSRAM), 43/44 (UART0 debug), 46/3/0 (strapping), **19/20 (native USB —
+preserved)**. All 25 clean pins are consumed and exactly **one** strapping pin (GPIO45) is used.
 
-> **Recommended configuration.** This map is the fully direct-wired union and is 3 pins over: parking's 595 lines have
-> spilled onto USB (19/20) and a strapping pin (0). Moving the railway's trigger (GPIO4) + 4 signal LEDs (GPIO38–41)
-> onto a PCF8574 on the I2C bus (§10) frees those 5 clean pins, so parking's 595 moves back onto clean GPIO and the
-> whole union fits within the 25-pin budget — native USB and the strapping pin restored, ~2 pins to spare.
+> **Recommended configuration.** A single shared trigger (GPIO4) drives all 7 HC-SR04 sensors, collapsing the three
+> per-subsystem trigger lines into one and freeing the pins that previously forced the map onto native USB. The union now
+> fits on the 25 clean pins plus one strapping pin (GPIO45, parking 595 clock) — native USB intact, no I2C expander,
+> every subsystem on direct GPIO. To remove even that one strapping pin, **daisy-chain parking's 595 off the traffic
+> crossing's 595** (§11): the two RGB LEDs then share the existing data/latch/clock lines and parking needs no 595 pins
+> of its own.
 
-### 7.4 Findings
+### 8.4 Findings
 
-All three subsystems *can* be assigned without a direct pin-number collision, but only by **exhausting every clean GPIO
-and spilling onto the native-USB and strapping pins**. There is zero headroom, native USB is sacrificed, and a strapping
-pin is pressed into service as an output — a fragile configuration that confirms the platform is over-committed.
-
----
-
-## 8. Resource Conflict Analysis
-
-### 8.1 Table 4: Aggregate GPIO Demand on the Shared ESP32-S3
-
-| Consumer                          | GPIO demand        |
-|-----------------------------------|--------------------|
-| Parking lot (excl. I2C)           | 6                  |
-| Railway crossing                  | 9                  |
-| Traffic-light crossing            | 11                 |
-| **Subtotal (direct GPIO)**        | **26**             |
-| I2C bus (bridge node + parking)   | 2                  |
-| **Total required (all-on-one)**   | **28**             |
-| Clean GPIO on DevKitC-1           | **25**             |
-| Absolute ceiling (sacrifice USB + strapping) | **~31**  |
-| *— with railway trigger + 4 LEDs on a PCF8574 —* |     |
-| Railway (servos + echoes, direct) | 4                  |
-| Parking + traffic (direct)        | 17                 |
-| **Direct subtotal (offloaded)**   | **21**             |
-| I2C bus (bridge node + PCF8574)   | 2                  |
-| **Total (offloaded)**             | **23**             |
-
-### 8.2 Findings
-
-The **26 direct GPIO exceed the 25 clean pins** available on the DevKitC-1; including the I2C bus the requirement is **28**.
-The **26 direct GPIO + 2 I2C = 28** exceed the **25 clean pins** on the DevKitC-1, so the unified pin map does **not**
-fit one board as fully direct-wired — it only "fits" by consuming the native-USB pair and a strapping pin (§7.2–7.3),
-leaving zero margin and no native USB. Controller partitioning is **not** the lever: every subsystem already runs on its
-own board, and the merged firmware's job is the opposite — to stay valid as if all shared one controller. The fix is to
-move the railway crossing's on/off I/O (its shared trigger + 4 signal LEDs) onto a **PCF8574 on the I2C bus**, which
-frees 5 clean GPIO — more than enough to absorb parking's shift-register lines — bringing the map to **21 direct + 2 I2C
-= 23, inside the 25-pin budget with native USB and the strapping pin preserved**. No direct pin-*number* collision
-exists; the overflow is exactly the 3 missing pins, which the offload recovers.
+All three subsystems are assigned **without a single GPIO-number collision** and **entirely on direct GPIO** — no
+subsystem is moved to the I2C bus. Consolidating the seven sonar triggers onto one shared line (§11) is what makes this
+fit: the map lands on the 25 clean pins plus exactly one strapping pin, with native USB preserved. The current railway
+firmware pin numbers overlap the traffic crossing and must be reconciled to this map (§8.1.1 #2).
 
 ---
 
-## 9. Current Consumption and Power Bottlenecks
+## 9. Resource Conflict Analysis
+
+*Answers sub-question 3: does the aggregate GPIO demand of all subsystems fit within the usable budget?*
+
+### 9.1 Table 4: Aggregate GPIO Demand on the Shared ESP32-S3
+
+| Consumer                                         | GPIO demand |
+|--------------------------------------------------|-------------|
+| Parking lot (excl. I2C)                          | 6           |
+| Railway crossing                                 | 9           |
+| Traffic-light crossing                           | 11          |
+| **Subtotal (direct GPIO, per-subsystem triggers)** | **26**    |
+| I2C bus (bridge node + parking)                  | 2           |
+| **Total required (naïve)**                       | **28**      |
+| Clean GPIO on DevKitC-1                           | **25**      |
+| *— consolidating 3 subsystem triggers → 1 shared line (§11) —* |  |
+| Sonar triggers saved                             | −2          |
+| **Direct subtotal (shared trigger)**             | **24**      |
+| I2C bus (bridge node + parking)                  | 2           |
+| **Total (shared trigger)**                       | **26**      |
+| Fits on 25 clean pins + **1 strapping pin** (USB preserved) | ✅ |
+| *— optional: daisy-chain parking 595 off traffic 595 —* | −3 (595 control lines) |
+| **Total (shared trigger + chained 595)**         | **23**      |
+
+### 9.2 Findings
+
+The **naïve direct demand is 26 GPIO + 2 I2C = 28**, exceeding the **25 clean pins** on the DevKitC-1, so the unified
+pin map does **not** fit one board as fully direct-wired with per-subsystem triggers. **Consolidating the three
+subsystem trigger lines into one shared sonar trigger (§11) removes 2 pins**, bringing the union to **24 direct + 2 I2C
+= 26** — which fits on the 25 clean pins **plus a single strapping pin** (parking's 595 clock), with **native USB fully
+preserved and every subsystem on direct GPIO**. No subsystem needs to move to the I2C bus. Daisy-chaining parking's 595
+off the traffic crossing's 595 optionally removes even that one strapping pin, taking the union to 23. There is no
+direct pin-*number* collision in the master map; the only residual overflow is the single strapping-pin assignment.
+
+---
+
+## 10. Current Consumption and Power Bottlenecks
+
+*Answers sub-question 4: what is the peak current demand per subsystem, and where are the power bottlenecks?*
 
 Current is sourced from the ESP32-S3 3.3 V domain (logic/GPIO) and the shared 5 V peripheral rail. The 5 V rail on the
 Keyestudio KS0534 is limited to 500 mA (Reus, 2026b).
 
-### 9.1 Table 5: Estimated Peak Current per Subsystem
+### 10.1 Table 5: Estimated Peak Current per Subsystem
 
 | Subsystem / element              | Rail   | Estimated peak | Basis                                       |
 |----------------------------------|--------|----------------|---------------------------------------------|
@@ -446,88 +502,111 @@ Keyestudio KS0534 is limited to 500 mA (Reus, 2026b).
 | Parking: I2C LCD/OLED            | 3.3 V  | ~20 mA         | Backlight/driver dependent                  |
 | ESP32-S3 (Wi-Fi active)          | 3.3 V  | ~240–350 mA    | RF peak (Espressif Systems, 2026)           |
 
-### 9.2 Findings
+### 10.2 Findings
 
 The dominant load is the railway crossing's **2× SG90 servos at ~1200 mA combined stall/inrush** on the 5 V rail — by
 itself more than double the 500 mA rail limit (Reus, 2026b). Aggregate 3.3 V logic draw (~315 mA peripherals) sits on
 top of the ESP32-S3's own ~240–350 mA Wi-Fi peak. The 5 V/500 mA rail is therefore the binding power bottleneck, driven
 almost entirely by simultaneous servo motion. **Sequential (one-at-a-time) servo activation, rail separation (logic on
 USB-C, actuators on the regulated rail), and a dedicated common ground are mandatory** to stay within budget — exactly
-the mitigations established for the bridge (Reus, 2026b).
+the mitigations established for the bridge (Reus, 2026b). Note that the shared trigger (§11) does not change this: it
+relieves the *pin* budget, not the 500 mA rail.
 
 ---
 
-## 10. Mitigation: Offloading I/O to the I2C Bus
+## 11. Fitting the Pin Map: Consolidating Shared Sonar Triggers
 
-Since the unified pin map must fit one ESP32-S3 (§2) but the fully direct-wired union is 3 pins over budget (§8), the
-remedy is to move some I/O off the MCU's own pins and onto the shared I2C bus — where the bridge already lives as an
-addressable node. Controller partitioning is *not* the lever here: every subsystem already runs on its own board, and
-the goal is the opposite — keeping the single firmware's pin map valid as if everything shared one controller. The bus
-has ample room: it is a multi-drop bus addressing up to ~112 devices, so components with a unique address join the same
-two wires at no GPIO cost, provided bus capacitance stays in spec (NXP Semiconductors, 2021).
+*Answers sub-question 5: can the unified pin map be made to fit on direct GPIO alone — by consolidating the sonar
+trigger lines — without offloading any subsystem to the I2C bus?*
 
-What can — and cannot — move onto the bus is decided by *timing*:
+The unified pin map must fit one ESP32-S3 (§2), but the fully direct-wired union with per-subsystem triggers is 3 pins
+over the clean budget (§9). The team's decision is to **keep every subsystem on direct GPIO** — including the railway
+crossing — rather than offload I/O to the I2C bus. The lever that makes this work is the HC-SR04 trigger line.
 
-- **On/off signals can move (PCF8574).** An I2C GPIO expander adds 8 latched I/O lines per chip at a unique address
-  (Texas Instruments, 2024). The railway crossing's discrete I/O — its shared sonar trigger and 4 signal LEDs —
-  collapses onto a single PCF8574, freeing 5 clean MCU pins. That alone recovers the 3-pin overflow: parking's shift
-  register moves back onto clean GPIO and the union fits within 25 pins, native USB and the strapping pin restored.
-- **Time-critical signals cannot move.** The HC-SR04 echo lines are timed to the microsecond and the SG90 servos need a
-  continuous PWM waveform; an I2C expander is far too slow for either, so **both stay on real MCU GPIO**. A PCA9685 PWM
-  driver could in principle host the servos (NXP Semiconductors, 2015), but the project's only PCA9685 is the SMD part
-  dedicated to the bridge PCB and is **not reusable** here — so the servos stay on the MCU's LEDC channels, costing just
-  2 pins.
+**Why triggers can be shared.** An HC-SR04 trigger is a momentary ~10 µs pulse that simply starts a measurement; it
+carries no per-sensor data. Wiring all seven sensors' TRIG pins to **one shared GPIO** fires them together from a single
+output. The city currently uses three separate trigger lines (one per subsystem); collapsing them to one shared line on
+GPIO4 frees 2 GPIO — exactly enough to pull the union back onto the clean budget. Counted against a naïve
+one-trigger-per-sensor layout (7 triggers), the same consolidation would free 6 pins; the team's builds already share
+within each subsystem, so the net saving on the union is 2.
 
-The **74HC595 shift register is not a competing alternative — it is an optional optimisation layered on top:** already
-used for LED fan-out (§6, §7.2), it trades 3 control lines for 8 chainable *output* lines, so signal LEDs need not
-occupy scarce PCF8574 pins one-to-one. It is an addition to the bus expansion, not a replacement for it.
+**The trade-off: echo cross-talk.** Firing all sensors simultaneously means a sensor could, in principle, hear a
+neighbour's echo. In this city that risk is low — each subsystem sits on its own tile, so the sensors are physically far
+apart — and it is further contained by gating each echo to its own time window in firmware. (If two sensors are ever
+mounted close together, the shared trigger can be split back out at the cost of one extra pin.)
 
-The 5 V echo inputs keep their existing 1 kΩ series protection (§6.2), and the servo power problem (§9) is unchanged —
-the offload relieves the *pin* budget, not the 500 mA rail, which still needs sequential servo activation and rail
-separation. With the offload in place the unified firmware's pin map is single-board-realizable: were every device wired
-to one ESP32-S3, power would be the only remaining limiter.
+**What stays on real GPIO regardless.** The HC-SR04 **echo** lines are timed to the microsecond and the SG90 servos need
+a continuous PWM waveform, so both stay on dedicated MCU pins. Echoes cannot be merged — each returns its own timing —
+which is why only the trigger is shareable.
 
-### 10.1 Findings
+**Optional further saving — chain the shift registers.** The 74HC595 is chainable: parking's two RGB LEDs can be driven
+by **daisy-chaining a second 595 off the traffic crossing's existing 595**, sharing its data/latch/clock lines. That
+removes parking's three dedicated 595 control pins, eliminating even the single strapping-pin spill (§8.3) and taking the
+union to 23 of 25 pins. This is an optional optimisation layered on top of the shared trigger, not a replacement for it.
 
-Moving the railway crossing's on/off I/O (shared trigger + 4 LEDs) onto a **PCF8574** on the I2C bus is the recommended
-fix: it frees the 5 clean GPIO needed to bring the unified pin map from 28 down to 23 — inside the 25-pin budget, with
-native USB and the strapping pin preserved — while its servos and echoes stay on the MCU (timing-critical) and the
-bridge's PCA9685 stays dedicated to the bridge. This makes the single merged firmware's pin map physically realizable on
-one ESP32-S3. It does not touch the 500 mA rail, which still requires the §9 power mitigations.
+**Considered and rejected: I2C offload.** Moving the railway's on/off I/O onto a PCF8574 I2C expander (Texas
+Instruments, 2024) was evaluated as an alternative and would also free enough pins, but it adds a bus device, bus-address
+management and a failure dependency on the I2C bus for a subsystem that is otherwise self-contained. The team chose the
+simpler shared-trigger route, which keeps the railway fully on direct GPIO. The 5 V echo inputs keep their existing
+1 kΩ series protection (§7.2), and the servo power problem (§10) is unchanged.
+
+### 11.1 Findings
+
+Consolidating the seven HC-SR04 triggers onto a **single shared GPIO (GPIO4)** is the chosen fix: it frees the 2 GPIO
+needed to bring the unified pin map from 28 down to 26 — fitting on the 25 clean pins plus one strapping pin, with
+native USB preserved and **every subsystem, including the railway, on direct GPIO and off the I2C bus**. The only
+trade-off, simultaneous-ping echo cross-talk, is low-risk here and gated in firmware. Daisy-chaining parking's 595
+optionally removes the last strapping-pin spill (union → 23). None of this touches the 500 mA rail, which still requires
+the §10 power mitigations.
 
 ---
 
-## 11. Synthesis
+## 12. Synthesis
 
 The audit shows that the unified firmware's pin map — every subsystem's I/O assigned as if all four could share one
-**ESP32-S3-DevKitC-1** — does **not** fit as fully direct-wired, but is made to fit with one targeted offload:
+**ESP32-S3-DevKitC-1** — does **not** fit as naïvely direct-wired, but is made to fit on direct GPIO with one targeted
+consolidation:
 
 - The **DevKitC-1's octal-PSRAM module reserves GPIO35–37** (and GPIO26–34 are not broken out), cutting the clean budget
-  to ~25 pins. The 26 direct GPIO + 2 I2C lines
-  (28 total) can only be fitted by sacrificing native USB (GPIO19/20) and a strapping pin (GPIO0) — zero headroom.
+  to ~25 pins. The 26 direct GPIO + 2 I2C lines (28 total) overflow by 3 with per-subsystem triggers.
 - The pin maps are logically valid and the 5 V HC-SR04 echo lines (7 sonars across the subsystems) are **already
   protected by 1 kΩ series resistors** — the residual task is to verify each one, not to add level-shifting.
 - The shared 5 V/500 mA rail is the power bottleneck, dominated by the railway crossing's **~1200 mA dual-servo inrush**.
 
 For the project group, this translates into a concrete integration checklist:
 
-- **Adopt the shared pin map (§7.3) as the single source of truth for the merged firmware.** Every subsystem's signals
-  use the GPIO assigned there, so the three codebases combine into one conflict-free pin definition that is valid on
-  every board.
-- **Offload the railway's on/off I/O (trigger + 4 LEDs) to a PCF8574 on the I2C bus when wiring the railway board.**
-  This frees 5 clean GPIO and brings the shared map to **23 of 25 pins**, recovering native USB and the strapping pin;
-  servos and echoes stay on the MCU, and the bridge's PCA9685 is not reused (§10; Reus, 2026a).
+- **Adopt the master pin map (§8.3) as the single source of truth for the merged firmware.** Every subsystem's signals
+  use the GPIO assigned there, so the three codebases combine into one conflict-free pin definition valid on every board.
+- **Consolidate all seven HC-SR04 triggers onto one shared GPIO (GPIO4).** This frees the 2 GPIO that bring the union to
+  26, fitting on the 25 clean pins plus one strapping pin — native USB preserved, every subsystem on direct GPIO, no I2C
+  expander (§11). Optionally chain parking's 595 off the traffic 595 to remove the last strapping-pin spill.
 - **Each member confirms the 1 kΩ series resistor on their own board's HC-SR04 echo lines** — protection is already
-  fitted, so this is a check, not new work (§6.2). The railway board is the priority here, since wiring and power are
-  its prime failure suspects (§7.1.1).
+  fitted, so this is a check, not new work (§7.2). The railway board is the priority, since wiring and power are its
+  prime failure suspects (§8.1.1).
 - **On the railway board, apply sequential servo activation and rail separation** to stay within the 500 mA limit
-  (§9; Reus, 2026b).
+  (§10; Reus, 2026b).
 - **Keep each subsystem on its own board in deployment** — the merged firmware lights up only the peripherals present —
-  while keeping the shared pin map valid as if everything shared one controller.
+  while keeping the master pin map valid as if everything shared one controller.
+
+### 12.1 Next Steps
+
+This audit is the **Analyse** stage; it feeds directly into the remaining integration work:
+
+1. **Reconcile the firmware to the master map.** Update `apps/embedded/smart_city_v2/include/city_config.h` so the
+   railway pins and the new shared sonar trigger match §8.3 — the current code uses separate per-sonar triggers and
+   overlaps the traffic-light crossing's pins (§8.1.1 #2). Also align the PlatformIO env to the DevKitC-1 (§6).
+2. **Produce the Integration Blueprint (Design).** Turn this audit into a full city wiring schematic plus a physical
+   mount/layout diagram and power-rail routing, showing how every module connects to the central bus and rails.
+3. **Hardware bring-up (Realise).** On Bridge-PCB arrival, validate the buck-converter voltages, scan the I2C bus and
+   validate the shift register, then debug the C++ Bridge class under real mechanical load.
+4. **Repair and integrate the railway crossing (Realise).** Work the ranked root-cause checklist (§8.1.1) and apply the
+   power mitigations (§10), then wire it to the master map.
+5. **Draft the Deployment Advisory for the City Mayor (Advice).** Translate this blueprint into a stakeholder report on
+   scalability, electrical-safety compliance and maintenance footprint, and request a formal Go/No-Go decision.
 
 ---
 
-## 12. References
+## 13. References
 
 * Espressif Systems. (2023). *ESP32-S3-DevKitC-1 v1.1 user guide*. Retrieved May 27, 2026, from
   https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
@@ -537,10 +616,10 @@ For the project group, this translates into a concrete integration checklist:
   May 27, 2026, from https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf
 * NXP Semiconductors. (2021). *UM10204 I2C-bus specification and user manual*. Retrieved May 27, 2026,
   from https://www.nxp.com/docs/en/user-guide/UM10204.pdf
+* Reus, R. (2026a). [Analysis: Integrated I2C bridge node & power autonomy strategy](./bridge/bridge_node_architecture_analysis.md).
+  Retrieved May 27, 2026.
+* Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 27, 2026.
 * SparkFun Electronics. (n.d.). *Voltage dividers* [Tutorial]. Retrieved May 27, 2026,
   from https://learn.sparkfun.com/tutorials/voltage-dividers/all
 * Texas Instruments. (2024). *PCF8574 remote 8-bit I/O expander for I2C bus* (Original July 2001, revised September
   2024). Retrieved May 27, 2026, from https://www.ti.com/lit/ds/symlink/pcf8574.pdf
-* Reus, R. (2026a). [Analysis: Integrated I2C bridge node & power autonomy strategy](./bridge/bridge_node_architecture_analysis.md).
-  Retrieved May 27, 2026.
-* Reus, R. (2026b). [Power usage analysis and constraints](./bridge/power_analysis.md). Retrieved May 27, 2026.

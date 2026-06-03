@@ -42,6 +42,7 @@ inline int digitalRead(int pin) {
     return (pin >= 0 && pin < mock_gpio::PIN_COUNT) ? mock_gpio::in[pin] : LOW;
 }
 inline void delayMicroseconds(uint32_t) {}
+inline void delay(unsigned long) {}  // no-op in native tests (hardware-only settle)
 
 // Minimal Serial Stub
 class MockSerial {
