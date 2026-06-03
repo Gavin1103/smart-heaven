@@ -17,10 +17,10 @@
   - Intro
   - Content - at least one source
   - Partial conclusion - has to cover the content and repeat the sub question when before answering
-- Main conclusion
+- Main conclusion (no new info!)
   - Answers every sub question
   - Answers the main question
-- Recommendations
+- Recommendations (no new info!)
   - Recommendations are based on the conclusion
 References:
   - trustworthy source (source with sources)
