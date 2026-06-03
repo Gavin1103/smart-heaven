@@ -3,6 +3,7 @@
 
 #include <unity.h>
 #include "stubs/Arduino.h"
+#include "city_config.h"  // PCA_CH_SERVO_LEFT / PCA_CH_SERVO_RIGHT macros (not pulled in by BridgeMotion.h)
 #include "BridgeMotion.h"
 
 uint32_t custom_mock_millis = 0;

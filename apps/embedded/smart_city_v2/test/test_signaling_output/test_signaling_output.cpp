@@ -1,9 +1,11 @@
 // Tests BridgeSignaling: verifies that the correct bitmask byte is shifted into
-// the 74HC595 shift register (captured in mock_mcp::lastSRByte) for each
-// signal state, and that PCA9685 buzzer channel calls are correct.
+// the 74HC595 shift register (captured in mock_mcp::lastSRByte) for each road /
+// water signal state. The assembled PCB drives LED pairs (two road + two water
+// signals); no yellow/status/fault LEDs are fitted.
 
 #include <unity.h>
 #include "stubs/Arduino.h"
+#include "city_config.h"  // PCA / MCP channel + pin macros (not pulled in by BridgeSignaling.h)
 #include "BridgeSignaling.h"
 
 uint32_t custom_mock_millis = 0;
@@ -14,15 +16,14 @@ static I2CManager bus(8, 9);
 static MCP23017   mcp(bus, 0x20);
 static PCA9685    pca(bus, 0x40);
 
-// Bit masks mirrored from BridgeSignaling.h (private, but values are in .h)
-static constexpr uint8_t BIT_ROAD_RED    = (1u << 0);
-static constexpr uint8_t BIT_ROAD_GREEN  = (1u << 1);
-static constexpr uint8_t BIT_ROAD_YELLOW = (1u << 2);
-static constexpr uint8_t BIT_WATER_RED   = (1u << 3);
-static constexpr uint8_t BIT_WATER_GREEN = (1u << 4);
-static constexpr uint8_t BIT_STATUS_1    = (1u << 5);
-static constexpr uint8_t BIT_STATUS_2    = (1u << 6);
-static constexpr uint8_t BIT_FAULT       = (1u << 7);
+// Bit masks mirrored from BridgeSignaling.h — remapped to the assembled PCB:
+// each logical colour drives a PAIR of 74HC595 outputs. Road group (Q0,Q3,Q4,Q7)
+// and water group (Q1,Q2,Q5,Q6) are disjoint; yellow re-uses the road-red pair.
+static constexpr uint8_t BIT_ROAD_RED    = (1u << 0) | (1u << 7);
+static constexpr uint8_t BIT_ROAD_GREEN  = (1u << 3) | (1u << 4);
+static constexpr uint8_t BIT_ROAD_YELLOW = (1u << 0) | (1u << 7);
+static constexpr uint8_t BIT_WATER_RED   = (1u << 5) | (1u << 6);
+static constexpr uint8_t BIT_WATER_GREEN = (1u << 1) | (1u << 2);
 
 void setUp() {
     custom_mock_millis = 0;
@@ -102,46 +103,6 @@ void test_road_and_water_bits_independent() {
     TEST_ASSERT_BITS(BIT_WATER_GREEN,BIT_WATER_GREEN, mock_mcp::lastSRByte);
 }
 
-// ── Fault bit ─────────────────────────────────────────────────────────────────
-
-void test_fault_bit_set_and_cleared() {
-    bridge::BridgeSignaling s(mcp, pca);
-    s.begin();
-    s.setFault(true);
-    TEST_ASSERT_BITS(BIT_FAULT, BIT_FAULT, mock_mcp::lastSRByte);
-    s.setFault(false);
-    TEST_ASSERT_BITS(BIT_FAULT, 0x00, mock_mcp::lastSRByte);
-}
-
-// ── Status bits ───────────────────────────────────────────────────────────────
-
-void test_status_bits() {
-    bridge::BridgeSignaling s(mcp, pca);
-    s.begin();
-    s.setStatus(true, false);
-    TEST_ASSERT_BITS(BIT_STATUS_1 | BIT_STATUS_2, BIT_STATUS_1, mock_mcp::lastSRByte);
-    s.setStatus(false, true);
-    TEST_ASSERT_BITS(BIT_STATUS_1 | BIT_STATUS_2, BIT_STATUS_2, mock_mcp::lastSRByte);
-}
-
-// ── Buzzer / PCA9685 ──────────────────────────────────────────────────────────
-
-void test_buzzer_on_sets_pca_channel() {
-    bridge::BridgeSignaling s(mcp, pca);
-    s.begin();
-    s.setBuzzer(true);
-    TEST_ASSERT_EQUAL(PCA_CH_BUZZER, mock_pca::lastChannel.ch);
-    TEST_ASSERT_EQUAL(0,    mock_pca::lastChannel.on);
-    TEST_ASSERT_EQUAL(2048, mock_pca::lastChannel.off);
-}
-
-void test_buzzer_off_calls_full_off() {
-    bridge::BridgeSignaling s(mcp, pca);
-    s.begin();
-    s.setBuzzer(false);
-    TEST_ASSERT_EQUAL(PCA_CH_BUZZER, mock_pca::lastFullOff);
-}
-
 void test_begin_clears_all_leds() {
     bridge::BridgeSignaling s(mcp, pca);
     s.begin();
@@ -158,9 +119,5 @@ int main(int, char**) {
     RUN_TEST(test_water_red);
     RUN_TEST(test_water_green);
     RUN_TEST(test_road_and_water_bits_independent);
-    RUN_TEST(test_fault_bit_set_and_cleared);
-    RUN_TEST(test_status_bits);
-    RUN_TEST(test_buzzer_on_sets_pca_channel);
-    RUN_TEST(test_buzzer_off_calls_full_off);
     return UNITY_END();
 }

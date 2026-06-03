@@ -256,7 +256,6 @@ void BridgeController::update() {
     } else if (elapsed >= BOAT_CONFIRM_MS) {
       transitionTo(State::WarningRoadTraffic);
       setTrafficLightsWarning(true);
-      setBuzzer(true);
     }
     break;
 
@@ -267,7 +266,6 @@ void BridgeController::update() {
     // Flash traffic lights at 500 ms intervals each tick.
     setTrafficLightsWarning((elapsed / 500UL) % 2 == 0);
     if (elapsed >= WARNING_DURATION_MS) {
-      setBuzzer(false);
       setTrafficLightsStop();
       transitionTo(State::WaitBridgeClear);
     }
@@ -479,12 +477,6 @@ void BridgeController::raiseBarriers() {
   _motion.setBarriers(true);
 }
 
-void BridgeController::stopBarriers() {
-  // BridgeMotion manages its own barrier completion sequence.
-  // LowerBarriers / RaiseBarriers states now check isBarrierMoving() directly,
-  // so this explicit stop is no longer needed and is intentionally a no-op.
-}
-
 // =============================================================================
 // ACTUATORS — SIGNALING
 // =============================================================================
@@ -515,16 +507,6 @@ void BridgeController::setWaterLightsRedGreen() {
 void BridgeController::setWaterLightsGreen() {
   // Bridge is fully open — waterway is clear to proceed.
   _signaling.setWaterTraffic(bridge::Color::Green);
-}
-
-void BridgeController::setBuzzer(bool on) {
-  // Use the non-blocking alarm pattern from BridgeSignaling rather than
-  // a raw on/off, so update() can drive the 500 ms toggle automatically.
-  if (on) {
-    _signaling.triggerAlarm();
-  } else {
-    _signaling.stopAlarm();
-  }
 }
 
 } // namespace bridge

@@ -1,3 +1,11 @@
+// -----------------------------------------------------------------------------
+//  Smart Heaven — Smart City Simulation (smart_city_v2 firmware)
+//  File: MCP23017.h — MCP23017 I2C GPIO-expander driver
+//
+//  Author:  Rocco Reus
+//  License: MIT — see LICENSE at the repository root.
+//  Copyright (c) 2026 Rocco Reus.
+// -----------------------------------------------------------------------------
 #pragma once
 
 #include "I2CManager.h"
@@ -24,6 +32,15 @@ public:
   /// Set or clear a single bit in the output latch for Port B, then write.
   void setBitB(uint8_t bit, bool on);
 
+  /// Pulse a Port A output bit HIGH then LOW within a SINGLE I2C transaction
+  /// (relies on IOCON.SEQOP=1 byte mode, set in begin()). At 400 kHz the HIGH
+  /// phase is ~one byte (~22 us) — short enough to clock the HX711 without
+  /// tripping its 60 us PD_SCK power-down. The bit ends LOW; other bits kept.
+  void pulseBitA(uint8_t bit);
+
+  /// Forward a runtime bus-clock change to the shared I2CManager.
+  void setBusClock(uint32_t hz);
+
   /// Cached output latch value for Port A (used by BridgeMotion to preserve
   /// upper nibble).
   uint8_t latchA() const { return _latchA; }
@@ -43,6 +60,7 @@ private:
   // MCP23017 register addresses (IOCON.BANK=0)
   static constexpr uint8_t REG_IODIRA = 0x00;
   static constexpr uint8_t REG_IODIRB = 0x01;
+  static constexpr uint8_t REG_IOCON = 0x0A;
   static constexpr uint8_t REG_GPPUA = 0x0C;
   static constexpr uint8_t REG_GPPUB = 0x0D;
   static constexpr uint8_t REG_GPIOA = 0x12;
