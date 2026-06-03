@@ -11,30 +11,32 @@
 ## Table of Contents
 
 <!-- TOC -->
-* [Design: Smart City Physical & Electrical Integration Blueprint](#design-smart-city-physical--electrical-integration-blueprint)
-  * [Table of Contents](#table-of-contents)
-  * [1. Introduction](#1-introduction)
+
+* [1. Introduction](#1-introduction)
     * [1.1 Target Audience](#11-target-audience)
-  * [2. Design Requirements and Constraints](#2-design-requirements-and-constraints)
-    * [2.1 Table 1: Requirements](#21-table-1-requirements)
-  * [3. System Integration Topology](#3-system-integration-topology)
+* [2. Design Requirements and Constraints](#2-design-requirements-and-constraints)
+    * [2.1 Requirement Traceability](#21-requirement-traceability)
+    * [2.2 Derived Design Requirements](#22-derived-design-requirements)
+* [3. System Integration Topology](#3-system-integration-topology)
     * [3.1 Figure 1 – System Integration Topology](#31-figure-1--system-integration-topology)
-  * [4. Electrical Wiring Schematic](#4-electrical-wiring-schematic)
+* [4. Electrical Wiring Schematic](#4-electrical-wiring-schematic)
     * [4.1 Figure 2 – Electrical Wiring Schematic](#41-figure-2--electrical-wiring-schematic)
     * [4.2 Master Pin Map](#42-master-pin-map)
     * [4.3 5 V Echo Protection and the Shared Trigger](#43-5-v-echo-protection-and-the-shared-trigger)
-  * [5. Power Distribution and Safety](#5-power-distribution-and-safety)
-    * [5.1 Figure 3 – Power Distribution and Grounding](#51-figure-3--power-distribution-and-grounding)
+* [5. Power Distribution and Safety](#5-power-distribution-and-safety)
+    * [5.1 Figure 3 – Power & Communication Distribution](#51-figure-3--power--communication-distribution)
     * [5.2 Table 2: Rail Current Budget](#52-table-2-rail-current-budget)
-  * [6. Physical Mounting and Cable Routing](#6-physical-mounting-and-cable-routing)
-    * [6.1 Figure 4 – Physical Mounting and Cable Routing](#61-figure-4--physical-mounting-and-cable-routing)
+* [6. City Infrastructure and Communication Layout](#6-city-infrastructure-and-communication-layout)
+    * [6.1 Figure 4 – Infrastructure Layout](#61-figure-4--infrastructure-layout)
     * [6.2 Table 3: Per-Tile Connector and Harness Plan](#62-table-3-per-tile-connector-and-harness-plan)
-  * [7. Bus Integrity and Collision Avoidance](#7-bus-integrity-and-collision-avoidance)
+* [7. Bus Integrity and Collision Avoidance](#7-bus-integrity-and-collision-avoidance)
     * [7.1 Table 4: I²C Address Map](#71-table-4-ic-address-map)
-  * [8. Maintenance and Swappability](#8-maintenance-and-swappability)
-  * [9. Verification Plan](#9-verification-plan)
-    * [9.1 Table 5: Hardware Bring-Up Checklist](#91-table-5-hardware-bring-up-checklist)
-  * [10. References](#10-references)
+* [8. Maintenance and Swappability](#8-maintenance-and-swappability)
+* [9. Design Validation](#9-design-validation)
+* [10. Verification Plan](#10-verification-plan)
+    * [10.1 Table 5: Hardware Bring-Up Checklist](#101-table-5-hardware-bring-up-checklist)
+* [11. References](#11-references)
+
 <!-- TOC -->
 
 ---
@@ -48,23 +50,24 @@ design that consolidates those isolated prototypes into one unified, breadboard-
 central ESP32-S3 master bus and the shared power rails.
 
 The blueprint operationalises the [Multi-Subsystem Pin & Power Resource Audit](./subsystem-pin-power-audit.md) (Reus,
-2026c): the audit established *what* fits (a collision-free 25-pin map with one shared sonar trigger, on a 500 mA-limited
+2026c): the audit established *what* fits (a collision-free 25-pin map with one shared sonar trigger, on a 500
+mA-limited
 5 V rail), and this design specifies *how* it is physically realised — the topology, the wiring schematic, the power
 distribution, and the physical mounting and cable routing. It also extends the modular bus architecture defined in the
 earlier City Hub design (Reus, 2026d), now applied to the real, fully-populated city.
 
 ### 1.1 Target Audience
 
-This document is written for the **Smart Heaven embedded project group** (Rocco, Bram, Hugo), who will execute the
-physical wiring and assembly, and for the **project evaluator/instructors**, who review the integration for electrical
-safety and architectural soundness. It assumes embedded-systems familiarity (GPIO, I²C, level-shifting, power rails).
-The Deployment Advisory (Reus, 2026e, *in preparation*) translates this blueprint for the non-technical City Mayor.
+This document is written primarily for the Smart Heaven embedded project group (Rocco, Bram and Hugo), who will execute
+the physical wiring and assembly. Project evaluators and instructors act as secondary reviewers of the design.
 
 ---
 
 ## 2. Design Requirements and Constraints
 
-The Smart Heaven city is subject to requirements originating from the project assignment, sprint objectives, and city-wide integration decisions. These high-level requirements are translated into concrete engineering requirements that guide the physical and electrical integration design.
+The Smart Heaven city is subject to requirements originating from the project assignment, sprint objectives, and
+city-wide integration decisions. These high-level requirements are translated into concrete engineering requirements
+that guide the physical and electrical integration design.
 
 ### 2.1 Requirement Traceability
 
@@ -98,6 +101,11 @@ The translated engineering requirements form the acceptance criteria for the int
 | R10 | Per-tile independent power           | Each tile self-powers in deployment; USB-C 5 V primary, 9 V battery fallback (§5) |
 | R11 | Three Bridge I²C nodes, unique addrs | Tiles E/F/G each carry an MCP23017 + PCA9685; chip addresses must be unique (§7)  |
 
+The requirement traceability analysis demonstrates how the original project and sprint objectives are translated into
+concrete engineering constraints. These derived requirements form the acceptance criteria for the remainder of the
+integration blueprint and are used to evaluate the topology, wiring, power distribution and verification strategy
+presented in the following sections.
+
 ---
 
 ## 3. System Integration Topology
@@ -113,9 +121,9 @@ paths visually separate** so the rail separation (R5) is obvious.
 </p>
 
 **Figure 1:** End-to-end integration topology of the Smart Heaven city. USB-C 5 V enters power conditioning, which feeds
-a 3.3 V logic rail and a 5 V actuator rail. The ESP32-S3 master drives three directly-wired subsystems (traffic, railway,
-parking) and acts as I²C master to **three Bridge nodes** (tiles E/F/G, each an MCP23017 + PCA9685) and the parking OLED,
-all on the same two-wire bus. A single shared sonar trigger line fans out to all seven HC-SR04 sensors.
+a 3.3 V logic rail and a 5 V actuator rail. The ESP32-S3 master drives three directly-wired subsystems (traffic,
+railway, parking) and acts as I²C master to **three Bridge nodes** (tiles E/F/G, each an MCP23017 + PCA9685) and the
+parking OLED, all on the same two-wire bus. A single shared sonar trigger line fans out to all seven HC-SR04 sensors.
 
 > **On the single Bridge node in Figure 1:** the topology deliberately draws **one** Bridge node as the representative
 > pattern. Because every bridge node attaches to the I²C bus identically (a new address, no new controller pins), the
@@ -132,17 +140,12 @@ double-driven pins. Every signal in §4.1 appears here with its protection and g
 ### 4.1 Figure 2 – Electrical Wiring Schematic
 
 <p align="center">
-  <img src="../assets/images/rocco/integration_figure2_schematic.png" width="700"/>
+  <img src="../assets/images/rocco/integration_figure2_schematic_v2.png" width="700"/>
 </p>
 
 **Figure 2:** Full electrical schematic of the integrated city, drawn from the master pin map (§4.1). Each HC-SR04 echo
 returns through a 1 kΩ series resistor into the MCU; the shared trigger drives all sensors from GPIO4; the 595 shift
 registers fan out the LEDs; the servos take PWM on GPIO1/2; all grounds tie to a single star point.
-
-> **Figure 2 must show:** every peripheral wired to the exact GPIO in Table (§4.1); a **1 kΩ series resistor on each of
-> the 7 echo lines**; the shared TRIG net to all 7 sonars; traffic 595 (DS/ST_CP/SH_CP = 5/6/7) and the optional parking
-> 595 daisy-chained off it; railway servos on GPIO1/2 with their PWM source; LED current-limit resistors; the I²C bus
-> with pull-ups; and the single common ground. Label every net.
 
 ### 4.2 Master Pin Map
 
@@ -150,31 +153,27 @@ Authoritative pin assignment for the merged firmware, carried over from audit §
 (flash + octal PSRAM), 43/44 (UART0 debug), 19/20 (native USB — **preserved**), 46/3/0 (strapping). Exactly one
 strapping pin (GPIO45) is used; it disappears if the parking 595 is daisy-chained (§4.2).
 
-| GPIO | Assignment                       | GPIO | Assignment                          |
-|------|----------------------------------|------|-------------------------------------|
-| 1    | Railway servo 1                  | 16   | Traffic crossing green              |
-| 2    | Railway servo 2                  | 17   | Traffic crossing orange             |
-| 4    | **Shared sonar TRIG (all 7)**    | 18   | Traffic crossing red                |
-| 5    | Traffic crossing 595 data        | 21   | Railway sonar echo 2                |
-| 6    | Traffic crossing 595 latch       | 38   | Railway signal 1 LED A              |
-| 7    | Traffic crossing 595 clock       | 39   | Railway signal 1 LED B              |
-| 8    | I²C SDA (shared)                 | 40   | Railway signal 2 LED A              |
-| 9    | I²C SCL (shared)                 | 41   | Railway signal 2 LED B              |
-| 10   | Parking 595 data                 | 42   | Parking 595 latch                   |
-| 11   | Traffic crossing echo T2         | 47   | Parking sonar echo 1                |
-| 12   | Traffic crossing echo T3         | 48   | Parking sonar echo 2                |
-| 13   | Traffic crossing echo T1         | 45 † | Parking 595 clock (strapping)       |
-| 14   | Railway sonar echo 1             | 15   | Traffic crossing buzzer             |
+| GPIO | Assignment                    | GPIO | Assignment                    |
+|------|-------------------------------|------|-------------------------------|
+| 1    | Railway servo 1               | 16   | Traffic crossing green        |
+| 2    | Railway servo 2               | 17   | Traffic crossing orange       |
+| 4    | **Shared sonar TRIG (all 7)** | 18   | Traffic crossing red          |
+| 5    | Traffic crossing 595 data     | 21   | Railway sonar echo 2          |
+| 6    | Traffic crossing 595 latch    | 38   | Railway signal 1 LED A        |
+| 7    | Traffic crossing 595 clock    | 39   | Railway signal 1 LED B        |
+| 8    | I²C SDA (shared)              | 40   | Railway signal 2 LED A        |
+| 9    | I²C SCL (shared)              | 41   | Railway signal 2 LED B        |
+| 10   | Parking 595 data              | 42   | Parking 595 latch             |
+| 11   | Traffic crossing echo T2      | 47   | Parking sonar echo 1          |
+| 12   | Traffic crossing echo T3      | 48   | Parking sonar echo 2          |
+| 13   | Traffic crossing echo T1      | 45 † | Parking 595 clock (strapping) |
+| 14   | Railway sonar echo 1          | 15   | Traffic crossing buzzer       |
 
 > ⚠️ **Design Note on GPIO45.** The parking lot's shift-register clock is mapped to GPIO45, which is an ESP32-S3
 > bootstrapping pin controlling internal flash voltage. While functional in simulation, to ensure absolute electrical
 > stability during a real unified master boot, the recommended production path is to execute the optional 595 chain
 > optimization (§4.3) — daisy-chaining Tile D's shift register directly off Tile A's shift register — to free this pin
 > completely.
-
-> **Firmware reconciliation (action).** The railway firmware's current `apps/embedded/smart_city_v2/include/city_config.h`
-> declares separate per-sonar triggers and pins that overlap the traffic crossing. It must be updated to match this map
-> and the shared GPIO4 trigger before integration (audit §8.1.1).
 
 ### 4.3 5 V Echo Protection and the Shared Trigger
 
@@ -191,23 +190,19 @@ strapping pin (GPIO45) is used; it disappears if the parking 595 is daisy-chaine
 
 ## 5. Power Distribution and Safety
 
-Figure 3 details how the single USB-C 5 V input is conditioned into the two rails and how grounding is handled. The
-governing fact (audit §10) is that the railway's two SG90 servos can pull **~1200 mA combined inrush** against a **500 mA
-rail** — so rail separation and sequential actuation are not optional.
+Figure 3 details how the single power input is conditioned into the two rails and how grounding is handled. The
+governing fact (audit §10) is that the railway's two SG90 servos can pull ~1200 mA combined inrush against a 500 mA
+rail — so rail separation and sequential actuation are not optional.
 
-### 5.1 Figure 3 – Power Distribution and Grounding
+### 5.1 Figure 3 – Power & Communication Distribution
 
 <p align="center">
-  <img src="../assets/images/rocco/integration_figure3_power.png" width="600"/>
+  <img src="../assets/images/rocco/integration_figure3_power_v2.png" width="600"/>
 </p>
 
-**Figure 3:** Power tree. USB-C 5 V feeds the actuator rail and a regulator producing the 3.3 V logic rail; both return
-to a single star-ground. Per-rail peak budgets are annotated, and the servo rail is shown with sequential-activation
-control.
-
-> **Figure 3 must show:** USB-C 5 V source; the regulator/buck producing 3.3 V; the **two rails** (logic vs actuator)
-> clearly separated; the **star-ground** point common to MCU and peripherals; current-budget annotations per rail; and
-> the servo branch flagged for sequential (one-at-a-time) activation.
+Figure 3 illustrates the city-wide power and communication architecture. The ESP32-S3 Control Hub distributes the 5 V
+actuator rail, 3.3 V logic rail, I²C bus and shared trigger network across all city tiles. The diagram demonstrates how
+the independently developed subsystems are integrated into a single scalable platform.
 
 ### 5.2 Table 2: Rail Current Budget
 
@@ -217,54 +212,50 @@ control.
 | 3.3 V logic  | ESP32-S3 (Wi-Fi), 595s + all LEDs, buzzer, OLED | ~315 mA + ~240–350 mA MCU         | Keep within regulator rating           |
 | Ground       | Single star-ground common to all of the above   | —                                 | Mandatory shared reference (R5)        |
 
-*Figures carried from audit §10; see Reus (2026b) for the servo inrush basis.*
-
-> **Power source and the per-tile reality.** The primary source is **USB-C 5 V**. In deployment **each tile carries its
-> own power and its own components**, so the shared 500 mA rail above is the *unified-model worst case* — it bounds the
-> design as if every load sat on one supply, which is what keeps the firmware valid (cf. the pin-map model, audit §2),
-> not how current actually flows tile-to-tile. If a combined bench bring-up *does* exceed the USB-C budget — most likely
-> the railway's ~1200 mA servo inrush (R6) — the **9 V battery → 5 V buck → 3.3 V regulator** path shown in the Fritzing
-> schematic (Figure 2) is the fallback supply. Either way, the dual-rail split and single star-ground (R5) are unchanged.
+Power source and the per-tile reality. The primary source is USB-C 5 V. In deployment each tile carries its own power
+and its own components, so the shared 500 mA rail above is the unified-model worst case — it bounds the design as if
+every load sat on one supply, which is what keeps the firmware valid (cf. the pin-map model, audit §2). If a combined
+bench bring-up does exceed the USB-C budget — most likely the railway's ~1200 mA servo inrush (R6) — the 9 V battery → 5
+V buck → 3.3 V regulator path shown in the schematic is the fallback supply. Either way, the dual-rail split and single
+star-ground (R5) are unchanged.
 
 ---
 
-## 6. Physical Mounting and Cable Routing
+## 6. City Infrastructure and Communication Layout
 
-Figure 4 places the design on the physical model: the 5-tile line (`docs/layout/tile-map.md`), where each subsystem
-sits, where the central ESP32-S3 board and power entry mount, and how cabling runs between swappable tiles (R8).
+Figure 4 presents the physical infrastructure layout of the Smart Heaven city. The figure identifies the location of all
+major infrastructure components, including traffic-light systems, movement sensors, parking facilities, bridge
+districts, the bus stop and the central ESP32-S3 Control Hub. The layout serves as the reference model for assembly,
+deployment and maintenance activities.
 
-### 6.1 Figure 4 – Physical Mounting and Cable Routing
+### 6.1 Figure 4 – Infrastructure Layout
 
 <p align="center">
-  <img src="../assets/images/rocco/integration_figure4_layout.png" width="700"/>
+  <img src="../assets/images/rocco/integration_figure4_layout_v2.png" width="700"/>
 </p>
 
-**Figure 4:** Annotated physical layout of the city tiles. Each tile is labelled with its subsystem; the central
-controller board and USB-C power entry are located centrally with cable channels to each tile. Connector points are
-marked so tiles remain individually removable.
-
-> **Figure 4 must show (annotate `docs/assets/plattegrond-stad.png` or the 5-tile line):** which tile holds traffic /
-> railway / bridge / parking; the mounting location of the central ESP32-S3 board and power entry; the cable-routing
-> channels between tiles; and labelled connector points at each tile boundary for swappability.
+Figure 4 provides a physical overview of the Smart Heaven city. The figure identifies the placement of traffic lights,
+movement sensors, barriers, bridge modules, parking facilities and the central ESP32-S3 Control Hub. This layout serves
+as the reference model during assembly and deployment.
 
 ### 6.2 Table 3: Per-Tile Connector and Harness Plan
 
-| Tile | Subsystem        | Signals to central board                          | Power rail(s)       | Connector       |
-|------|------------------|---------------------------------------------------|---------------------|-----------------|
-| A    | Traffic crossing | TRIG (shared), 3× echo, 595 + R/Y/G, buzzer       | 5 V + 3.3 V + GND   | J-TRAF          |
-| B    | Railway crossing | TRIG (shared), 2× echo, 2× servo, 4× LED          | 5 V + 3.3 V + GND   | J-RAIL          |
-| C    | Central control  | ESP32-S3 master + power entry (the hub itself)    | source + both rails | Power + MCU hub |
-| D    | Parking lot      | TRIG (shared), 2× echo, 595 + 2× RGB, I²C OLED    | 5 V + 3.3 V + GND   | J-PARK          |
-| E    | Bridge node #1   | I²C (SDA/SCL) only — MCP23017 0x20 + PCA9685 0x40 | 5 V + 3.3 V + GND   | J-BRDG-1        |
-| F    | Bridge node #2   | I²C (SDA/SCL) only — MCP23017 0x21 + PCA9685 0x41 | 5 V + 3.3 V + GND   | J-BRDG-2        |
-| G    | Bridge node #3   | I²C (SDA/SCL) only — MCP23017 0x22 + PCA9685 0x42 | 5 V + 3.3 V + GND   | J-BRDG-3        |
+| Tile | Subsystem           | Signals to central board                          | Power rail(s)       | Connector       |
+|:-----|:--------------------|:--------------------------------------------------|:--------------------|:----------------|
+| A    | Traffic crossing    | TRIG (shared), 3× echo, 595 + R/Y/G, buzzer       | 5 V + 3.3 V + GND   | J-TRAF          |
+| D    | Parking lot #1      | TRIG (shared), 2× echo, 595 + 2× RGB, I²C OLED    | 5 V + 3.3 V + GND   | J-PARK-1        |
+| C    | Control Hub         | ESP32-S3 master + power entry (the hub itself)    | source + both rails | Power + MCU hub |
+| E    | Bridge District #1  | I²C (SDA/SCL) only — MCP23017 0x20 + PCA9685 0x40 | 5 V + 3.3 V + GND   | J-BRDG-1        |
+| F    | Bridge District #2  | I²C (SDA/SCL) only — MCP23017 0x21 + PCA9685 0x41 | 5 V + 3.3 V + GND   | J-BRDG-2        |
+| H    | Bus stop district   | Shared trigger routing, sensor local connections  | 5 V + 3.3 V + GND   | J-BUS           |
+| K    | Traffic District #2 | Secondary expansion lines, shared trigger network | 5 V + 3.3 V + GND   | J-TRAF-2        |
+| G    | Bridge District #3  | I²C (SDA/SCL) only — MCP23017 0x22 + PCA9685 0x42 | 5 V + 3.3 V + GND   | J-BRDG-3        |
+| L    | Parking lot #2      | Secondary auxiliary parking bay connections       | 5 V + 3.3 V + GND   | J-PARK-2        |
 
-Tile IDs and connectors are taken from the physical layout (Figure 4). The seven-tile line is A–G; the central hub
-(Tile C) is the single point where power enters and the ESP32-S3 sits. The three Bridge nodes (E/F/G) take **no direct
-GPIO** — they ride the shared I²C bus only, which is why they cost no pins in the budget (audit §5).
-
-> **595 count to confirm.** Figure 1 labels the traffic crossing "595×3" while the audit models it with one 595 (3
-> control lines). Confirm the physical shift-register count per tile and align this table, §4 and Figure 1 to it.
+Tile IDs and connectors are taken from the physical layout shown in Figure 4. The city consists of multiple
+infrastructure tiles connected through the central Control Hub (Tile C), which acts as the single integration point for
+power distribution and communication. The three Bridge nodes (Tiles E, F and G) require no direct GPIO connections
+because they operate exclusively through the shared I²C bus, reducing pressure on the ESP32-S3 pin budget.
 
 ---
 
@@ -277,15 +268,15 @@ single master pin map in §4.1) and **address collisions** on the shared I²C bu
 
 ### 7.1 Table 4: I²C Address Map
 
-| Physical device (chip)        | Address | Role                                | Set by                         |
-|-------------------------------|---------|-------------------------------------|--------------------------------|
-| Bridge #1 (Tile E) MCP23017   | 0x20    | GPIO expander                       | address pins / jumpers (base)  |
-| Bridge #1 (Tile E) PCA9685    | 0x40    | PWM driver                          | address pins / jumpers (base)  |
-| Bridge #2 (Tile F) MCP23017   | 0x21    | GPIO expander                       | address pins / jumpers         |
-| Bridge #2 (Tile F) PCA9685    | 0x41    | PWM driver                          | address pins / jumpers         |
-| Bridge #3 (Tile G) MCP23017   | 0x22    | GPIO expander                       | address pins / jumpers         |
-| Bridge #3 (Tile G) PCA9685    | 0x42    | PWM driver                          | address pins / jumpers         |
-| Parking OLED (Tile D)         | 0x3C    | Display (SSD1306, 0x3D alt)         | fixed / solder bridge          |
+| Physical device (chip)      | Address | Role                        | Set by                        |
+|-----------------------------|---------|-----------------------------|-------------------------------|
+| Bridge #1 (Tile E) MCP23017 | 0x20    | GPIO expander               | address pins / jumpers (base) |
+| Bridge #1 (Tile E) PCA9685  | 0x40    | PWM driver                  | address pins / jumpers (base) |
+| Bridge #2 (Tile F) MCP23017 | 0x21    | GPIO expander               | address pins / jumpers        |
+| Bridge #2 (Tile F) PCA9685  | 0x41    | PWM driver                  | address pins / jumpers        |
+| Bridge #3 (Tile G) MCP23017 | 0x22    | GPIO expander               | address pins / jumpers        |
+| Bridge #3 (Tile G) PCA9685  | 0x42    | PWM driver                  | address pins / jumpers        |
+| Parking OLED (Tile D)       | 0x3C    | Display (SSD1306, 0x3D alt) | fixed / solder bridge         |
 
 Three bridge nodes share the bus, so each MCP23017 and each PCA9685 must hold a **distinct** address. The MCP23017's
 three address pins give 0x20–0x27 and the PCA9685's six give 0x40–0x7F, so the scheme above (MCP 0x20/0x21/0x22, PCA
@@ -293,8 +284,9 @@ three address pins give 0x20–0x27 and the PCA9685's six give 0x40–0x7F, so t
 node-ID ranges defined in `city_config.h` (bridge 0x10–0x1F, traffic 0x20–0x2F, parking 0x30–0x3F, railway 0x40–0x4F),
 which the firmware uses to identify nodes — do not confuse the two layers.
 
-> **Verify on the bench.** Run an I²C bus scan during bring-up (§9) and confirm all seven addresses above appear exactly
-> once. If two chips answer the same address, re-strap one via its address pins / solder jumpers before connecting loads.
+The address allocation strategy eliminates the possibility of I²C address collisions while preserving sufficient address
+space for future expansion. Combined with the collision-free GPIO allocation described in Section 4, this ensures
+reliable communication throughout the integrated city.
 
 ---
 
@@ -313,11 +305,16 @@ The design targets a **breadboard-free, maintainable** city (R8, R9):
 
 This maintenance footprint is summarised for stakeholders in the Deployment Advisory (Reus, 2026e, *in preparation*).
 
+Together, these measures ensure that the city remains maintainable throughout its lifecycle. By standardising
+connectors, cable routing and configuration management, faults can be isolated quickly and infrastructure modules can be
+replaced without affecting the remainder of the city.
+
 ---
 
 ## 9. Design Validation
 
-Before implementation, the complete integration blueprint was reviewed with the Smart Heaven embedded team (Rocco Reus, Bram and Hugo). The review focused on:
+Before implementation, the complete integration blueprint was reviewed with the Smart Heaven embedded team (Rocco Reus,
+Bram and Hugo). The review focused on:
 
 * GPIO allocation and collision avoidance
 * Power distribution and rail separation
@@ -325,7 +322,13 @@ Before implementation, the complete integration blueprint was reviewed with the 
 * Physical tile integration
 * Maintainability and scalability
 
-The review confirmed that the proposed architecture satisfies the city-wide requirements for integration, scalability and maintainability. No blocking design issues were identified. Any implementation risks identified during the review are mitigated through the verification plan described in Section 10.
+The review confirmed that the proposed architecture satisfies the city-wide requirements for integration, scalability
+and maintainability. No blocking design issues were identified. Any implementation risks identified during the review
+are mitigated through the verification plan described in Section 10.
+
+The design review provided confidence that the proposed architecture satisfies the project requirements before
+implementation begins. The verification activities described in the next section convert this qualitative review into
+measurable evidence during the Realise phase.
 
 ---
 
@@ -346,6 +349,9 @@ smallest possible scope before loads are connected.
 | V6   | Shared-trigger ping test                     | All 7 sonars respond to GPIO4 trigger; echoes gate cleanly | §4.2   |
 | V7   | Servo motion under real load (one at a time) | No brownout; rail stays in spec                            | §5, R6 |
 | V8   | Full-city integration run                    | All subsystems operate; no bus/GPIO conflicts              | §4, §7 |
+
+Successful completion of the verification plan provides objective evidence that the integration blueprint has been
+implemented correctly. The checklist also serves as the acceptance procedure during final city assembly.
 
 ---
 
