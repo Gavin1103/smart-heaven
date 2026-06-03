@@ -213,6 +213,8 @@ followed standard reflow practice:
 
 ![Populated PCB before / during reflow](../assets/images/rocco/pcb-reflow.jpg)
 
+*Figure 1: Populated Bridge Node PCB before and during the SMD reflow process.*
+
 ### 3.1.1 PCB Manufacturing and Quality Assurance
 
 The Bridge Node PCBs were manufactured by PCBWay. PCBWay was selected because it offers low-volume prototype
@@ -222,11 +224,13 @@ embedded-system development.
 According to PCBWay, manufactured boards undergo several inspection stages, including Automated Optical Inspection (
 AOI), Flying Probe Testing and visual inspection. These procedures help identify manufacturing defects before shipment.
 
-For this project the lead-free assembly option was explicitly selected during ordering. Figure X shows the PCBWay order
+For this project the lead-free assembly option was explicitly selected during ordering. Figure 2 shows the PCBWay order
 configuration used for production. The use of lead-free assembly satisfies requirement NFR-01 and aligns with the
 soldering requirements established during the PCB Reflow Profile Research.
 
 ![PCBway order screen](../assets/images/rocco/pcbway-order-info.png)
+
+*Figure 2: PCBWay order configuration screen showing the lead-free assembly option selected for production.*
 
 ### 3.1.2 Bill of Materials Verification
 
@@ -340,8 +344,7 @@ simulation. It validates the I2C bring-up end-to-end on physically reworked hard
   <source src="../assets/videos/bridge-pcb-home-bench.mp4" type="video/mp4">
 </video>
 
-*Home-bench test: stepper driven via the MCP23017 → ULN2003 path and sonar readings via the PCA9685/MCP23017 path, both
-through the assembled Bridge Node PCB.*
+*Figure 3: Home-bench test — stepper driven via the MCP23017 → ULN2003 path and sonar readings via the PCA9685/MCP23017 path, both through the assembled Bridge Node PCB.*
 
 ### 4.5 On-Site Full-Bridge Test-Day
 
@@ -418,12 +421,16 @@ All 24 tests pass under the native runner (`pio test -e native`).
 
 ![Railway native unit tests passing (24 tests / 4 suites)](../assets/images/rocco/railway-unit-tests.png)
 
+*Figure 4: All 24 railway-crossing native unit tests passing across four suites.*
+
 ### 6.3 Peer Review
 
 The railway-crossing code was reviewed by **Gavin**, a teammate, who went through the FSM and the sensor/actuator
 handling.
 
 ![Peer review of the railway crossing by Gavin](../assets/images/rocco/railway-review.png)
+
+*Figure 5: Peer review of the railway-crossing code by Gavin, covering the FSM and sensor/actuator handling.*
 
 ---
 
@@ -442,9 +449,7 @@ acceptance procedure.
 
 ![Final city wiring](../assets/images/rocco/final-city-wiring.png)
 
-Figure 1 shows the completed city wiring after integration of all subsystem tiles. The implementation follows the
-Integration Blueprint and demonstrates a breadboard-free deployment using the shared I²C bus, dual power rails and
-labelled connectors.
+*Figure 6: Completed city wiring after integration of all subsystem tiles, following the Integration Blueprint with the shared I²C bus, dual power rails and labelled connectors.*
 
 ---
 
@@ -566,6 +571,8 @@ This means a broken FSM or a failing unit test is caught by CI before review, no
 
 ![GitLab CI pipeline — test, lint and pages stages all green](../assets/images/rocco/ci-pipeline.png)
 
+*Figure 7: GitLab CI pipeline with the test, lint and pages stages all passing.*
+
 ### 12.2 Linter / Static Analysis
 
 Two layers of static analysis back the code quality claim:
@@ -575,6 +582,8 @@ Two layers of static analysis back the code quality claim:
   sources, so style/performance regressions surface in the job log on every push.
 
 ![cppcheck CI job output — clean static-analysis run](../assets/images/rocco/cppcheck-output.png)
+
+*Figure 8: Clean cppcheck static-analysis output from the CI lint job.*
 
 ---
 
