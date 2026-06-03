@@ -167,6 +167,8 @@ Camera detection systems provide the most advanced traffic monitoring capabiliti
 ### Summary
 Based on this analysis, none of the sensors is perfect for every situation. Inductive loop sensors are better suited for permanent large-scale traffic installations, while ultrasonic sensors are more suitable for prototype development and experimentation. Camera detection systems provide advanced functionality but introduce additional complexity and costs.
 
+### Conclusion
+
 Therefore, a direct comparison is required to determine which sensor best meets the requirements of the Smart Traffic Light System and should be recommended for future implementation.
 
 # 4. Requirements of the Smart Traffic Light System?
@@ -271,9 +273,8 @@ Camera detection systems provide advanced traffic monitoring capabilities and ca
 
 Based on the comparison, ultrasonic sensors provide the best balance between functionality, cost, reliability, and ease of implementation. Inductive loop sensors are better suited for permanent large-scale traffic installations, while camera detection systems are more suitable for advanced traffic monitoring applications where additional traffic data is required.
 
+### Conclusion
 Therefore, ultrasonic sensors best meet the requirements of the Smart Traffic Light System and will be further considered in the recommendation for future implementation.
-
-
 
 
 # 5. Conclusion    
@@ -313,10 +314,8 @@ Therefore, ultrasonic sensors should be used as the primary vehicle detection te
 
 # 7. References
 
-Eberle Design Inc. (2004). Inductive Loop Detector Basics. Geraadpleegd op 2 juni 2026, van https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
+Chen, J. (2026, May 19). Detailed Guide About the Cameras on Top of Traffic Lights. JACKWIN-Traffic | Road Safety And Parking Product Manufacturer in China. Date of retrieval: June 2, 2026, from https://jackwinsafety.com/what-are-the-cameras-on-top-of-traffic-lights/
 
+Eberle Design Inc. (2004). Inductive Loop Detector Basics. Date of retrieval: June 2, 2026, from https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
 
-MaxBotix Inc. (z.d.). MaxBotix Ultrasonic Sensors. MaxBotix. Geraadpleegd op 2 juni 2026, van https://maxbotix.com/blogs/blog/how-ultrasonic-sensors-work
-
-
-Chen, J. (2026, 19 mei). Detailed Guide About the Cameras on Top of Traffic Lights​. JACKWIN-Traffic|Road Safety And Parking Product Manufacturer in China. Geraadpleegd op 2 juni 2026, van https://jackwinsafety.com/what-are-the-cameras-on-top-of-traffic-lights/
+MaxBotix Inc. (n.d.). MaxBotix Ultrasonic Sensors. MaxBotix. Date of retrieval: June 2, 2026, from https://maxbotix.com/blogs/blog/how-ultrasonic-sensors-work
