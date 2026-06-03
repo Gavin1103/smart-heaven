@@ -1,11 +1,13 @@
 # Smart City Busstop research
 
-Made by: Denzel Purperhart
-Date: April 2026
-Classification: Database Implementation Documentation
-Client: Smart City ParkingSpot
-Company: Not specified
-Subject: Database implementation document for the Smart City ParkingSpot backend
+**Title:** Smart City Busstop research
+**Made by:** Denzel Purperhart  
+**Date:** 3-6-2026  
+**Classification:** open
+**Client:** Geralt Stap
+**Company:** Smartheaven 
+**Subject:** Database implementation with the busstop
+
 <!-- TOC -->
 
 * [1. Introduction](#1-introduction)
@@ -36,6 +38,7 @@ Subject: Database implementation document for the Smart City ParkingSpot backend
 * [9. Recommendations](#9-recommendations)
 
 * [10. Sources](#10-sources)
+
 # 1. Introduction
 
 Public transport is an essential part of the Dutch transportation infrastructure. Every day, millions of passengers rely on buses to travel between cities, schools, workplaces, and other destinations. To support these services, both physical infrastructure and digital information systems are required.
@@ -86,7 +89,7 @@ The Dutch public transport system is organized through cooperation between gover
 
 
 
-## 3. Management of Bus Stops
+# 3. Management of Bus Stops
 This chapter investigates the physical infrastructure of bus stops, including shelters, information poles, seating facilities, lighting, and maintenance responsibilities.
 
 Bus stops are usually managed by the municipality. The municipality decides where bus stops are placed and is responsible for maintaining the infrastructure.
@@ -105,7 +108,7 @@ Some modern bus shelters also include extra features such as lighting, green roo
 Bus stops are primarily managed by municipalities and serve as essential public infrastructure. Their design focuses on accessibility, passenger comfort, safety, and support for public transport operations.
 
 
-## 4. Digital Bus Timetables
+# 4. Digital Bus Timetables
 This chapter explains how timetable information is collected from transport operators and displayed to passengers through digital information systems and bus stop displays.
 
 Many modern bus stops have a digital display that shows the arrival times of buses. This information usually comes from a database with public transport data.
@@ -126,7 +129,7 @@ image 1: busstop example
 Digital timetable systems improve passenger experience by providing accurate and up-to-date travel information. Real-time updates allow travelers to make informed decisions regarding their journeys.
 
 
-## 5. How does Public Transport Data and Databases be regulated 
+# 5. How does Public Transport Data and Databases be regulated 
 This chapter examines the role of the National Public Transport Data Database (NDOV) in collecting, storing, and distributing transport information to external systems and applications.
 
 The "databank Nationale Data Openbaar Vervoer" (NDOV) is a central database in which all important information about public transport in the Netherlands is collected. This database contains both static information and real-time travel information.
@@ -149,7 +152,7 @@ These data are provided by transport companies and then centrally stored via NDO
 ### 5.1 subconclusion
 This chapter examines the role of the National Public Transport Data Database (NDOV) in collecting, storing, and distributing transport information to external systems and applications.
 
-## 6. Cost of a busstop
+# 6. Cost of a busstop
 This chapter investigates the financial and safety aspects of bus stop construction, maintenance, digital equipment, and public accessibility requirements.
 
 The cost of a bus stop (also called an ABRI) can vary depending on the size, materials, and extra features such as lighting or digital screens. Basic bus shelters can cost around €2,800 to €5,000 for standard models made of steel and glass.
@@ -161,7 +164,7 @@ Sub-Conclusion
 ### 6.1 sub-conlusion
 Modern bus stops require significant investment in infrastructure, maintenance, and technology. Safety regulations and durable construction materials ensure that bus stops remain reliable and accessible public facilities.
 
-## 7. Safty regulations
+# 7. Safty regulations
 
 This chapter evaluates the broader societal effects of digital public transport systems, including their influence on mobility, accessibility, sustainability, and smart city development.
 
@@ -175,8 +178,40 @@ In addition, bus stops are often placed in visible and well-lit locations. Light
 
 Digital bus stop systems contribute positively to society by improving accessibility, increasing transport efficiency, supporting sustainable mobility, and enabling future smart city innovations.
 
+# 8. Conclusion
 
-# 8. sources
+The main research question of this study was:
+
+**How are bus stops and digital bus timetable systems organized and managed within the Dutch public transport infrastructure?**
+
+The research shows that Dutch public transport is organized through cooperation between the national government, regional transport authorities, municipalities, and transport operators. This structure allows public transport services to operate efficiently while maintaining national standards and regional flexibility.
+
+The study also demonstrated that municipalities play an important role in managing bus stop infrastructure. Modern bus stops provide passengers with shelter, seating, route information, and increasingly digital information systems that improve the travel experience.
+
+Digital bus timetable systems rely on databases containing route information, stop locations, departure schedules, and real-time delay information. These systems allow passengers to receive accurate and up-to-date travel information.
+
+Furthermore, the NDOV database serves as the central platform for collecting and distributing public transport data in the Netherlands. By combining static timetable information with real-time operational data, NDOV enables travel applications and digital displays to provide reliable passenger information.
+
+The research also found that modern bus stop infrastructure requires significant investment in construction, maintenance, and digital technology. Safety requirements such as durable materials, proper lighting, and accessible locations are important for ensuring passenger safety.
+
+Overall, bus stops, digital timetable systems, and public transport databases work together to improve accessibility, mobility, and sustainability within Dutch public transport. These systems form an important component of modern smart city infrastructure and contribute to a better travel experience for passengers.
+
+# 9. Recommendations
+
+Several recommendations can be made based on the findings of this research.
+
+First, municipalities and transport operators should continue investing in digital passenger information systems to improve the accuracy and availability of real-time travel information.
+
+Second, additional smart technologies such as interactive information screens, environmental sensors, and smart lighting could be integrated into future bus stop designs to further improve passenger comfort and safety.
+
+Third, public transport organizations should continue improving the quality and availability of open transport data through platforms such as NDOV. This allows developers to create innovative applications that support travelers and improve mobility services.
+
+Finally, future research could examine the implementation of smart bus stops within broader smart city projects, focusing on sustainability, accessibility, and integration with emerging technologies such as Internet of Things (IoT) devices and artificial intelligence.
+
+By implementing these recommendations, public transport infrastructure can continue to evolve and better support the mobility needs of future smart cities.
+
+# 10. sources
+
 1. Ministerie van Infrastructuur en Waterstaat. (2018, 23 februari). Organisation of public transport. Mobility, Public Transport And Road Safety | Government.nl. https://www.government.nl/topics/mobility-public-transport-and-road-safety/public-transport/organisation-of-public-transport
 
 2. Bochen, N. (2024, 20 maart). Public transportation in the Netherlands – What you need to know to get around. Adams Multilingual Recruitment. https://adamsrecruitment.com/blog/public-transportation-in-the-netherlands-what-you-need-to-know-to-get-around
