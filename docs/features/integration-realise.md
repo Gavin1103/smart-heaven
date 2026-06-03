@@ -177,7 +177,7 @@ its verification evidence.
 | D1 | Solder & assemble the Bridge PCB                | SMD reflow + through-hole on 5 boards, with rework            | **Done**                              | §3.2, §3.3, §3.4, photos |
 | D2 | Hardware-software debug of the C++ Bridge class | Run the reworked firmware on real loads; resolve timing/noise | **Done**                              | §3.5.5, §4.1, video      |
 | D3 | Repair the teammate's railway crossing          | Fix the crossing FSM code; unit-test and review it            | **Done** (code + tests + peer review) | §4.2, §4.3, §4.4         |
-| D4 | Physically execute the final city wiring        | Wire all tiles to the shared bus & rails per the blueprint    | **Done**                              | §5.1, Figure 6           |
+| D4 | Physically execute the final city wiring        | Wire all tiles to the shared bus & rails per the blueprint    | **Done**                              | §5.1, Figures 10–12      |
 
 ### 2.2 Functional and Non-Functional Requirements
 
@@ -323,11 +323,9 @@ All **five PCBs were finished** (the remaining boards were completed at home). T
 Node boards ready for incremental bring-up. The assembly demonstrably exists and the two assembly faults were found and
 repaired.
 
-> *Evidence already in repo:* the board as
-> designed — [PCB layout](../assets/images/rocco/bridge-pcb_figure4_pcb-design.png) and 3D
->
-model ([top](../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png) / [bottom](../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png)) —
-> and the assembled hardware in [`bridge-build.png`](../assets/images/rocco/bridge-build.png).
+![All five Bridge Node PCBs fully assembled](../assets/images/rocco/bridge-pcb-five-boards-assembled.jpg)
+
+*Figure 3: All five Bridge Node PCBs fully assembled and ready to be integrated into the city bridges.*
 
 ### 3.5 Hardware Validation
 
@@ -366,6 +364,10 @@ measured correct. Critically, the **3.3 V level-shifter reference** must be pres
 runbook flags this as the single most common bring-up gotcha (a missing 3.3 V reference makes both chips time out with
 `err=5`).
 
+![Multimeter showing 5 V rail output](../assets/images/rocco/bridge-pcb-5v-rail-measurement.jpg)
+
+*Figure 4: Multimeter confirming the 5 V rail output from the buck converter after rework.*
+
 #### 3.5.4 I2C Bus Scan and First Peripheral Test
 
 With rails good, the board was driven from the ESP32-S3 over the four-wire J2 bus (SDA, SCL, GND, +3.3 V reference). At
@@ -379,11 +381,15 @@ chips on the board**:
 This is the first proof that the assembled PCB runs the reworked C++ firmware against **real loads**, not just in
 simulation. It validates the I2C bring-up end-to-end on physically reworked hardware.
 
+![I2C bus scan output showing MCP23017 and PCA9685 detected](../assets/images/rocco/bridge-pcb-i2c-bus-scan.png)
+
+*Figure 5: I2C bus scan output — both the MCP23017 (0x20) and PCA9685 (0x40) detected on the bus.*
+
 <video controls width="70%">
   <source src="../assets/videos/bridge-pcb-home-bench.mp4" type="video/mp4">
 </video>
 
-*Figure 3: Home-bench test — stepper driven via the MCP23017 → ULN2003 path and sonar readings via the PCA9685/MCP23017
+*Figure 6: Home-bench test — stepper driven via the MCP23017 → ULN2003 path and sonar readings via the PCA9685/MCP23017
 path, both through the assembled Bridge Node PCB.*
 
 #### 3.5.5 On-Site Full-Bridge Test-Day
@@ -393,6 +399,13 @@ peripherals** (both servos, the LED/74HC595 chain, buzzer, reed, IR, encoder, bo
 via the interactive `hwtest` PlatformIO build. The hardware responded to commands according to
 the [Hardware Test-Day Runbook](./bridge/bridge_testing_day_runbook.md). Visual evidence of the full live bring-up has
 been captured, and the findings have been used to validate real-world timing and noise parameters.
+
+<video controls width="70%">
+  <source src="../assets/videos/integration-onsite-full-bridge-testday.mp4" type="video/mp4">
+</video>
+
+*Figure 7: On-site full-bridge test-day — all bridge peripherals (servos, LEDs, sonar, reed, IR, load cell) driven live
+through the assembled Bridge Node PCB.*
 
 ### 3.6 Hardware Realisation Conclusion
 
@@ -481,7 +494,7 @@ All 24 tests pass under the native runner (`pio test -e native`).
 
 ![Railway native unit tests passing (24 tests / 4 suites)](../assets/images/rocco/railway-unit-tests.png)
 
-*Figure 4: All 24 railway-crossing native unit tests passing across four suites.*
+*Figure 8: All 24 railway-crossing native unit tests passing across four suites.*
 
 ### 4.4 Peer Review
 
@@ -499,7 +512,7 @@ handling.
 
 ![Peer review of the railway crossing by Gavin](../assets/images/rocco/railway-review.png)
 
-*Figure 5: Peer review of the railway-crossing code by Gavin, covering the FSM and sensor/actuator handling.*
+*Figure 9: Peer review of the railway-crossing code by Gavin, covering the FSM and sensor/actuator handling.*
 
 ### 4.5 Software Validation Summary
 
@@ -549,8 +562,18 @@ bring-up checklist.
 
 ![Final city wiring](../assets/images/rocco/final-city-wiring.png)
 
-*Figure 6: Completed city wiring after integration of all subsystem tiles, following the Integration Blueprint with the
+*Figure 10: Completed city wiring after integration of all subsystem tiles, following the Integration Blueprint with the
 shared I²C bus, dual power rails and labelled connectors.*
+
+![City wiring detail](../assets/images/rocco/integration-city-wiring-detail.jpg)
+
+*Figure 11: Close-up of the city wiring showing labelled connectors, series resistors on the HC-SR04 echo lines, and
+the star-ground configuration at the bridge nodes.*
+
+![Wired-up Bridge Node](../assets/images/rocco/integration-bridge-node-wired.jpg)
+
+*Figure 12: Wired-up Bridge Node PCB integrated into the city, with the I²C bus, power rails, and all peripheral
+connectors attached.*
 
 ### 5.2 Performance Validation
 
@@ -648,7 +671,7 @@ actually works" signal short of the hardware itself.
 
 ![GitLab CI pipeline — test, lint and pages stages all green](../assets/images/rocco/ci-pipeline.png)
 
-*Figure 7: GitLab CI pipeline with the test, lint and pages stages all passing.*
+*Figure 13: GitLab CI pipeline with the test, lint and pages stages all passing.*
 
 ### 6.2 Static Analysis
 
@@ -660,7 +683,7 @@ Two layers of static analysis back the code quality claim:
 
 ![cppcheck CI job output — clean static-analysis run](../assets/images/rocco/cppcheck-output.png)
 
-*Figure 8: Clean cppcheck static-analysis output from the CI lint job.*
+*Figure 14: Clean cppcheck static-analysis output from the CI lint job.*
 
 ### 6.3 Dependency Management
 
@@ -707,8 +730,8 @@ phases, testing against real loads, and requirement validation outcomes.
 - **The physical details are the hard part.** The pin-1 dot and the near-invisible buck-part orientation marker (needing
   a magnifier) were the real obstacles, not the circuit design. Knowing *where to look* is a skill the rework built.
 - **Real loads reveal what simulation can't.** The 61 + 24 unit tests prove the logic, but the sonar-timing and HX711
-  issues are fundamentally hardware-timing/noise problems that only the on-site test-day can resolve — which is
-  precisely why the Realise stage is separate from the code rework.
+  issues were fundamentally hardware-timing/noise problems that could only be evaluated during the on-site test-day —
+  which is precisely why the Realise stage is separate from the code rework.
 - **Improvise when the bench is gone.** Bringing a board up at home without a lab supply meant building a makeshift
   supply; limiting first tests to a stepper and a sonar still exercised both I2C chips, which was enough to de-risk the
   assembly before the full on-site session.
@@ -767,7 +790,7 @@ Gavin.
    peripheral all pass, evidenced by meter readings, the boot banner, and the stepper+sonar bench run (§3.5, Table 5).
 3. *Does the C++ class drive real hardware, and what issues surfaced?* — Yes; it drove the stepper and read the sonar
    through both I2C chips. The real-world issues are timing/noise — sonar echo at the poll rate and HX711 disturbance —
-   which §5.2 and §5.3.2 turn into measured experiments at the on-site test-day (§4.1).
+   which were evaluated through the experiments described in §5.2 and §5.3 during the on-site test-day (§4.1).
 4. *Is the railway code repaired, tested and reviewed?* — Yes; repaired into the `CityModule` shape, 24 native tests
    passing, peer-reviewed by Gavin (§4.2, §4.3.2, §4.4.2).
 
@@ -861,14 +884,20 @@ repository status.
 |-----------------------------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | Bridge PCB layout (as designed)         | Image           | [`bridge-pcb_figure4_pcb-design.png`](../assets/images/rocco/bridge-pcb_figure4_pcb-design.png)                                             | ✅ In repo |
 | Bridge PCB 3D model (top/bottom)        | Image           | [top](../assets/images/rocco/bridge-pcb_figure5_3D-model-top.png) / [bottom](../assets/images/rocco/bridge-pcb_figure6_3D-model-bottom.png) | ✅ In repo |
-| Assembled bridge board                  | Image           | [`bridge-build.png`](../assets/images/rocco/bridge-build.png)                                                                               | ✅ In repo |
+| Assembled bridge board (single)         | Image           | [`bridge-build.png`](../assets/images/rocco/bridge-build.png)                                                                               | ✅ In repo |
+| All five Bridge Node PCBs assembled     | Image           | [`bridge-pcb-five-boards-assembled.jpg`](../assets/images/rocco/bridge-pcb-five-boards-assembled.jpg)                                       | ✅ In repo |
+| 5 V rail multimeter measurement         | Image           | [`bridge-pcb-5v-rail-measurement.jpg`](../assets/images/rocco/bridge-pcb-5v-rail-measurement.jpg)                                           | ✅ In repo |
+| I2C bus scan (MCP23017 + PCA9685)       | Image           | [`bridge-pcb-i2c-bus-scan.png`](../assets/images/rocco/bridge-pcb-i2c-bus-scan.png)                                                         | ✅ In repo |
 | Bridge native unit tests                | Image           | [`bridge-unit-tests.png`](../assets/images/rocco/bridge-unit-tests.png)                                                                     | ✅ In repo |
 | Bridge peer review (Hugo)               | Image           | [`bridge-review.png`](../assets/images/rocco/bridge-review.png)                                                                             | ✅ In repo |
 | SMD pasted/populated board              | Image           | [`pcb-reflow.jpg`](../assets/images/rocco/pcb-reflow.jpg)                                                                                   | ✅ In repo |
 | Home bench test (stepper + sonar)       | Video           | [`bridge-pcb-home-bench.mp4`](../assets/videos/bridge-pcb-home-bench.mp4)                                                                   | ✅ In repo |
+| On-site full-bridge test-day            | Video           | [`integration-onsite-full-bridge-testday.mp4`](../assets/videos/integration-onsite-full-bridge-testday.mp4)                                 | ✅ In repo |
 | Railway unit tests passing (24)         | Image           | `../assets/images/rocco/railway-unit-tests.png`                                                                                             | ✅ In repo |
 | Railway peer review (Gavin)             | Image / MR link | `../assets/images/rocco/railway-review.png`                                                                                                 | ✅ In repo |
-| On-site full-bridge test-day            | Video           | per [runbook](./bridge/bridge_testing_day_runbook.md)                                                                                       | ⏳ To add  |
+| Final city wiring (overview)            | Image           | [`final-city-wiring.png`](../assets/images/rocco/final-city-wiring.png)                                                                     | ✅ In repo |
+| City wiring detail (connectors/resistors) | Image         | [`integration-city-wiring-detail.jpg`](../assets/images/rocco/integration-city-wiring-detail.jpg)                                           | ✅ In repo |
+| Wired-up Bridge Node                    | Image           | [`integration-bridge-node-wired.jpg`](../assets/images/rocco/integration-bridge-node-wired.jpg)                                             | ✅ In repo |
 | CI pipeline (test + lint + pages green) | Image           | `../assets/images/rocco/ci-pipeline.png`                                                                                                    | ✅ In repo |
 | cppcheck / linter output                | Image           | `../assets/images/rocco/cppcheck-output.png`                                                                                                | ✅ In repo |
 | `LICENSE` (ownership)                   | File            | [`LICENSE`](../../LICENSE)                                                                                                                  | ✅ In repo |
