@@ -186,7 +186,7 @@ The comparison presented in this chapter is based on the findings of the Smart T
 | Installation Complexity | High | Low | Medium |
 | Reliability | High | Medium | Medium |
 | Maintenance | Difficult | Easy | Medium |
-| Prototype Suitability | Low | High |
+| Prototype Suitability | Low | High | Low |
 | Scalability | High | Medium | High |
 | Traffic Information | Low | Medium | High |
 | Road Modification Required | Yes | No | No |
@@ -194,7 +194,7 @@ The comparison presented in this chapter is based on the findings of the Smart T
 
 The prices shown in this table are approximate market prices for commonly available products. The HC-SR04 ultrasonic sensor used in the Smart Traffic Light System typically costs between €3 and €10 per sensor. Inductive loop systems require specialised detection hardware and loop installation equipment, resulting in costs ranging from approximately €150 to €500. Camera detection systems vary significantly depending on the selected camera and processing capabilities and typically range from €100 to more than €1000 per unit (Eberle Design Inc., 2004; MaxBotix Inc., z.d.; Chen, 2026).
 
-#### Summery
+### Summary
 The comparison shows that each sensor technology performs differently depending on the selected criterion. Inductive loop sensors provide the highest reliability but require modifications to the road infrastructure. Camera detection systems offer the most advanced traffic monitoring capabilities but are the most expensive and complex solution. Ultrasonic sensors provide a balance between functionality, simplicity, and cost, making them a strong candidate for the Smart Traffic Light System(Eberle Design Inc., 2004; MaxBotix Inc., z.d.; Chen, 2026).
 
 ## 4.2 Cost Analysis
@@ -213,7 +213,7 @@ The HC-SR04 ultrasonic sensor used in this project typically costs between €3 
 
 Camera detection systems typically cost between €100 and more than €1000 per unit, depending on the camera specifications and image-processing capabilities. Additional costs may include networking infrastructure, software, and maintenance. Although camera systems provide advanced functionality, these benefits come at a significantly higher cost (Chen, 2026).
 
-#### Summary
+### Summary
 
 From a cost perspective, ultrasonic sensors provide the most affordable solution, with typical hardware costs of only a few euros per sensor. Inductive loop systems require a significantly larger investment due to installation requirements, while camera systems are the most expensive option because of their hardware and software requirements (Eberle Design Inc., 2004; MaxBotix Inc., z.d.; Chen, 2026).
 
@@ -232,7 +232,7 @@ Ultrasonic sensors provide reliable vehicle detection in controlled environments
 #### Camera detection
 Camera detection systems can provide accurate vehicle detection and detailed traffic information. However, their reliability depends heavily on environmental conditions. Factors such as rain, fog, snow, shadows, and poor lighting can reduce detection accuracy. In addition, camera systems rely on image processing software, which introduces additional complexity and potential points of failure.(Chen, 2026)
 
-#### Summery
+### Summary
 From a reliability perspective, inductive loop sensors perform best because they are less affected by external conditions. Ultrasonic sensors provide acceptable reliability for prototype development, while camera systems offer advanced functionality but are more sensitive to environmental influences(Eberle Design Inc., 2004; MaxBotix Inc., z.d.; Chen, 2026).
 
 ## 4.4 Installation and Maintenance Analysis
@@ -250,7 +250,7 @@ Ultrasonic sensors are the easiest sensors to install and maintain. They can be 
 #### Camera detection
 Camera detection systems are easier to install than inductive loop sensors because they do not require modifications to the road surface. However, they require mounting structures, power connections, networking infrastructure, and software configuration. Maintenance may also involve cleaning the camera, updating software, and troubleshooting image processing systems.(Chen, 2026)
 
-#### Summery
+### Summary
 From an installation and maintenance perspective, ultrasonic sensors provide the most practical solution. They require the least amount of infrastructure changes, are easy to replace, and have low maintenance requirements. Inductive loop sensors are the most difficult to install and maintain, while camera systems fall between the two alternatives.
 
 ## 4.5 Sub Conclusion
@@ -312,7 +312,7 @@ Therefore, it is recommended that the city uses ultrasonic sensors for future Sm
 ### Introduction 
 Based on the findings presented in this report, it is recommended that the city implements ultrasonic sensors in future Smart Traffic Light projects (Janse, 2026; MaxBotix Inc., z.d.).
 
-### Summery 
+### Summary
 Ultrasonic sensors provide the best balance between cost, reliability, installation complexity, and maintenance requirements. In addition, they can be installed without modifying existing road infrastructure, making them suitable for both prototype environments and future Smart City projects.
 
 For future development, the city should continue testing ultrasonic sensors in larger pilot projects to evaluate their performance under different traffic and environmental conditions. If the system is later deployed on a large scale in critical traffic environments, the city should also investigate whether inductive loop sensors provide additional reliability benefits that justify their higher installation costs.
@@ -327,6 +327,7 @@ Chen, J. (2026, May 19). Detailed Guide About the Cameras on Top of Traffic Ligh
 
 Eberle Design Inc. (2004). Inductive Loop Detector Basics. Date of retrieval: June 2, 2026, from https://www.editraffic.com/wp-content/uploads/2023/07/Inductive-Loop-Detector-Basics.pdf
 
-Janse, H. [Hugo Jnase]. (2026, 6 januari). what are Smart Traffic Light systems? Date of retrieval: June 2, 2026, from https://gitlab.fdmci.hva.nl/studio/smart-cities/projecten/2025-2026-semester-2/city-sim-learning-group/city-smart-heaven-city-sim-learning-group/-/blob/bc02aacaf17911aff8bba270817e91e51b5bdcd2/docs/features/traffic-light2.md#22-sub-questions
+Janse, H. (2026, January 6). What Are Smart Traffic Light Systems? Smart Heaven. Date of retrieval: June 2, 2026, from https://gitlab.fdmci.hva.nl/studio/smart-cities/projecten/2025-2026-semester-2/city-sim-learning-group/city-smart-heaven-city-sim-learning-group/-/blob/bc02aacaf17911aff8bba270817e91e51b5bdcd2/docs/features/traffic-light2.md#22-sub-questions
 
 MaxBotix Inc. (n.d.). MaxBotix Ultrasonic Sensors. MaxBotix. Date of retrieval: June 2, 2026, from https://maxbotix.com/blogs/blog/how-ultrasonic-sensors-work
+
