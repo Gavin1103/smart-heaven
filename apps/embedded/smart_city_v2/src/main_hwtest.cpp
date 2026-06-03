@@ -537,6 +537,103 @@ static void updateCalibration() {
 }
 
 // ===========================================================================
+// 'd' — Full bridge demo cycle (for recording)
+// ===========================================================================
+// Runs the complete open/close choreography on the production drivers using the
+// calibrated values: stop road -> lower barriers -> raise deck -> water green ->
+// hold -> water red -> lower deck -> raise barriers -> road green. Blocking, but
+// pumps the motion/signaling FSMs internally. Press 'x' during it to abort.
+// ===========================================================================
+static constexpr int DEMO_DECK_STEPS = 7400; // == BridgeController::FULL_ROTATION
+
+static void demoPump() {
+    _motion.update();
+    _sensors.update();
+    _signaling.update();
+}
+
+static bool demoAbort() {
+    if (Serial.available()) {
+        char c = static_cast<char>(Serial.read());
+        if (c == 'x' || c == 'X') {
+            _motion.stopAll();
+            _signaling.setRoadTraffic(Color::Off);
+            _signaling.setWaterTraffic(Color::Off);
+            Serial.println(F("[DEMO] ABORTED."));
+            return true;
+        }
+    }
+    return false;
+}
+
+// Returns false if aborted.
+static bool demoHold(unsigned long ms) {
+    unsigned long t0 = millis();
+    while (millis() - t0 < ms) {
+        demoPump();
+        if (demoAbort()) return false;
+    }
+    return true;
+}
+
+static bool demoWaitStepper() {
+    while (_motion.isStepperMoving()) {
+        demoPump();
+        if (demoAbort()) return false;
+    }
+    return true;
+}
+
+static bool demoWaitBarriers() {
+    while (_motion.isBarrierMoving()) {
+        demoPump();
+        if (demoAbort()) return false;
+    }
+    return true;
+}
+
+static void runDemoCycle() {
+    Serial.println(F("\n[DEMO] ===== Bridge open/close cycle ====="));
+
+    Serial.println(F("[DEMO] Road RED — stopping road traffic"));
+    _signaling.setRoadTraffic(Color::Red);
+    _signaling.setWaterTraffic(Color::Red);
+    if (!demoHold(1500)) return;
+
+    Serial.println(F("[DEMO] Lowering barriers across the road"));
+    _motion.setBarriers(false);
+    if (!demoWaitBarriers()) return;
+    if (!demoHold(800)) return;
+
+    Serial.println(F("[DEMO] Raising bridge deck (opening)..."));
+    _motion.moveBy(DEMO_DECK_STEPS);
+    if (!demoWaitStepper()) return;
+
+    Serial.println(F("[DEMO] Water GREEN — waterway open, boats may pass"));
+    _signaling.setWaterTraffic(Color::Green);
+    if (!demoHold(3000)) return;
+
+    Serial.println(F("[DEMO] Water RED — waterway closing"));
+    _signaling.setWaterTraffic(Color::Red);
+    if (!demoHold(800)) return;
+
+    Serial.println(F("[DEMO] Lowering bridge deck (closing)..."));
+    _motion.moveBy(-DEMO_DECK_STEPS);
+    if (!demoWaitStepper()) return;
+
+    Serial.println(F("[DEMO] Raising barriers — road clear"));
+    _motion.setBarriers(true);
+    if (!demoWaitBarriers()) return;
+    if (!demoHold(800)) return;
+
+    Serial.println(F("[DEMO] Road GREEN — road traffic resumes. Cycle complete."));
+    _signaling.setRoadTraffic(Color::Green);
+    if (!demoHold(1500)) return;
+    _signaling.setRoadTraffic(Color::Off);
+    _signaling.setWaterTraffic(Color::Off);
+}
+
+// ===========================================================================
 // Menu
 // ===========================================================================
 static void printMenu() {
@@ -547,6 +644,8 @@ static void printMenu() {
     Serial.println(F("  i  Inputs   — reed / IR / weight monitor 5 s"));
     Serial.println(F("  v  VarServo — sweep L then R 0->180deg, prints each degree"));
     Serial.println(F("  c  Calibrate— interactive stepper jog + servo angle set"));
+    Serial.println(F("  d  Demo     — full open/close cycle for recording ('x' aborts)"));
+    Serial.println(F("  a  Addr scan— I2C bus scan (lists responding addresses)"));
     Serial.println(F("============================\n"));
 }
 
@@ -614,6 +713,13 @@ void loop() {
             case 'i': startInputMonitor(); break;
             case 'v': startVarServoTest(); break;
             case 'c': startCalibration();  break;
+            case 'd': runDemoCycle();      break;
+            case 'a': {
+                Serial.println(F("\n[SCAN] Scanning I2C bus 0x08-0x77..."));
+                auto found = _i2c.scan();
+                Serial.printf("[SCAN] %u device(s) found.\n", (unsigned)found.size());
+                break;
+            }
             default:
                 Serial.print(F("[!] Unknown command: "));
                 Serial.println(cmd);
