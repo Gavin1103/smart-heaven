@@ -4,7 +4,7 @@
 |---|---|
 | Author | Hugo Janse, junior developer embedded and robotics engineer |
 | Date | 02-06-2026 |
-| Version | 0.1|
+| Version | 0.2|
 | Classification | Public |
 | Client | Mayor of the City |
 | Company | Smart Heaven |
