@@ -40,7 +40,7 @@ export async function seedDevices() {
             update: {},
             create: {
                 ...device,
-                status: DeviceStatus.ONLINE,
+                status: DeviceStatus.OFFLINE,
             },
         });
     }

@@ -78,20 +78,21 @@ export const auth = {
 // --- Users ---
 
 export interface User {
-  id: string
+  id: number
   email: string
-  role: string
-  createdAt: string
+  firstName: string
+  lastName: string
 }
 
 export const users = {
-  create: (dto: { email: string; password: string; role?: string }) =>
+  create: (dto: { email: string; password: string; firstName: string; lastName: string }) =>
     request<User>('POST', '/users', dto),
   findAll: () => request<User[]>('GET', '/users'),
   me: () => request<User>('GET', '/users/me'),
-  findById: (id: string) => request<User>('GET', `/users/${id}`),
-  update: (id: string, dto: Partial<User>) => request<User>('PATCH', `/users/${id}`, dto),
-  delete: (id: string) => request<void>('DELETE', `/users/${id}`),
+  findById: (id: number) => request<User>('GET', `/users/${id}`),
+  update: (id: number, dto: { firstName?: string; lastName?: string; password?: string }) =>
+    request<User>('PATCH', `/users/${id}`, dto),
+  delete: (id: number) => request<void>('DELETE', `/users/${id}`),
 }
 
 // --- Devices ---
@@ -102,14 +103,34 @@ export interface Device {
   name: string
   hardwareTypeKey: string
   createdAt: string
+  hasApiKey: boolean
+  // Optional fields returned by the API but not always present
+  description?: string | null
+  locationName?: string | null
+  status?: string
+  lastSeenAt?: string | null
+  hardwareType?: HardwareType
+}
+
+/** Fields that may be changed after device creation.
+ *  Excludes server-managed read-only fields (id, code, hardwareTypeKey, createdAt, hasApiKey). */
+export type UpdateDeviceDto = {
+  name?: string
+  locationName?: string | null
+  description?: string | null
 }
 
 export const devices = {
-  create: (dto: { code: string; name: string; hardwareTypeKey: string }) =>
-    request<Device>('POST', '/devices', dto),
+  create: (dto: {
+    code: string
+    name: string
+    hardwareTypeKey: string
+    locationName?: string
+    description?: string
+  }) => request<Device>('POST', '/devices', dto),
   findAll: () => request<Device[]>('GET', '/devices'),
   findById: (id: number) => request<Device>('GET', `/devices/${id}`),
-  update: (id: number, dto: Partial<Device>) => request<Device>('PATCH', `/devices/${id}`, dto),
+  update: (id: number, dto: UpdateDeviceDto) => request<Device>('PATCH', `/devices/${id}`, dto),
   delete: (id: number) => request<void>('DELETE', `/devices/${id}`),
   generateApiKey: (id: number) => request<{ apiKey: string }>('POST', `/devices/${id}/api-key`),
 }
@@ -117,14 +138,20 @@ export const devices = {
 // --- Device State ---
 
 export interface DeviceState {
+  id: number
   deviceId: number
-  state: Record<string, unknown>
+  state: string
+  statusMessage?: string | null
+  data?: Record<string, unknown> | null
   updatedAt: string
+  createdAt: string
 }
 
 export const deviceState = {
+  getByDeviceIds: (deviceIds: number[]) =>
+    request<DeviceState[]>('GET', `/device-state?deviceIds=${deviceIds.join(',')}`),
   getByDeviceId: (deviceId: number) => request<DeviceState>('GET', `/device-state/${deviceId}`),
-  upsert: (deviceId: number, dto: Record<string, unknown>, apiKey?: string) =>
+  upsert: (deviceId: number, dto: { state: string; statusMessage?: string; data?: Record<string, unknown> }, apiKey?: string) =>
     request<DeviceState>(
       'PUT',
       `/device-state/${deviceId}`,
@@ -153,7 +180,9 @@ export interface LogEntry {
   id: number
   deviceId: number
   level: string
+  eventType: string
   message: string
+  payload?: Record<string, unknown> | null
   createdAt: string
 }
 
@@ -176,6 +205,8 @@ export interface HardwareType {
   key: string
   name: string
   description?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export const hardwareTypes = {

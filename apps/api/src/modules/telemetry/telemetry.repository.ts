@@ -32,6 +32,17 @@ export class TelemetryRepository {
                     payload: dto.data,
                 },
             });
+
+            // Update lastSeenAt and mark device ONLINE on every successful telemetry receive.
+            // This is the foundation for offline detection: the monitoring job compares
+            // this timestamp against the configured threshold.
+            await tx.device.update({
+                where: {id: device.id},
+                data: {
+                    lastSeenAt: new Date(),
+                    status: 'ONLINE',
+                },
+            });
         });
     }
 }

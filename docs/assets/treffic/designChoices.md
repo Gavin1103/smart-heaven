@@ -2,7 +2,7 @@
 
 | Information | Details |
 |---|---|
-| Made by | juniar developer enbaded and robitcs engeneer |
+| Made by | junior developer embedded and robotics engineer |
 | Date | 07-05-2026 |
 | Version | 0.4 |
 | Classification | Public |
@@ -11,59 +11,38 @@
 
 # Table of Contents
 
-
 1. [Introduction](#1-introduction)  
    1.1 [Problem Analysis](#11-problem-analysis)  
-   1.2 [Main- and Sub-Questions](#12-main--and-sub-questions)
+   1.2 [Main- and Sub-Questions](#12-main--and-sub-questions)  
 
-2. [ESP32-S3 Microcontroller](#2-esp32-s3-microcontroller)  
-   2.1 [Introduction](#21-introduction)  
-   2.2 [Content](#22-content)  
-   2.3 [Sub Conclusion](#23-sub-conclusion)
+2. [System Validation in Practice](#2-system-validation-in-practice)  
+   2.1 [Content of the Video](#21-content-of-the-video)  
+   2.2 [Purpose of the Video](#22-purpose-of-the-video)  
+   2.3 [Demonstration Video](#23-demonstration-video)  
+   2.4 [Sub-conclusion](#24-sub-conclusion)  
 
-3. [Ultrasonic Sensor](#3-ultrasonic-sensor)  
+3. [Coding Quality Standards](#3-coding-quality-standards)  
    3.1 [Introduction](#31-introduction)  
-   3.2 [Content](#32-content)  
-   3.3 [Sub Conclusion](#33-sub-conclusion)
+   3.2 [The Linter Log](#32-the-linter-log)  
+   3.3 [Summary of the Linter](#33-summary-of-the-linter)  
+   3.4 [Sub Conclusion](#34-sub-conclusion)  
 
-4. [Shift Register](#4-shift-register)  
+4. [Functional Testing](#4-functional-testing)  
    4.1 [Introduction](#41-introduction)  
-   4.2 [Content](#42-content)  
-   4.3 [Sub Conclusion](#43-sub-conclusion)
+   4.2 [Why Do We Perform a System Test?](#42-why-do-we-perform-a-system-test)  
+   4.3 [System Test](#43-system-test)  
+   4.4 [Test Results](#44-test-results)  
+   4.5 [Sub Conclusion](#45-sub-conclusion)  
 
-5. [Transistor](#5-transistor)  
-   5.1 [Introduction](#51-introduction)  
-   5.2 [Content](#52-content)  
-   5.3 [Sub Conclusion](#53-sub-conclusion)
+5. [Conclusion](#5-conclusion)  
+   5.1 [Video Validation](#51-video-validation)  
+   5.2 [Coding Quality Standards](#52-coding-quality-standards)  
+   5.3 [System Validation Tests](#53-system-validation-tests)  
+   5.4 [Main Conclusion](#54-main-conclusion)  
 
-6. [Passive Buzzer](#6-passive-buzzer)  
-   6.1 [Introduction](#61-introduction)  
-   6.2 [Content](#62-content)  
-   6.3 [Sub Conclusion](#63-sub-conclusion)
+6. [Recommendation](#6-recommendation)  
 
-7. [LEDs](#7-leds)  
-   7.1 [Introduction](#71-introduction)  
-   7.2 [Content](#72-content)  
-   7.3 [Sub Conclusion](#73-sub-conclusion)
-
-8. [Smart Traffic Light System Design](#8-smart-traffic-light-system-design)  
-   8.1 [Schematic of Traffic Light System](#81-schematic-of-traffic-light-system)  
-   8.2 [Bill of Materials](#82-bill-of-materials)
-
-9. [Conclusion](#9-conclusion)  
-   9.1 [ESP32-S3 Microcontroller](#91-esp32-s3-microcontroller)  
-   9.2 [Ultrasonic Sensors](#92-ultrasonic-sensors)  
-   9.3 [Shift Register](#93-shift-register)  
-   9.4 [Transistors](#94-transistors)  
-   9.5 [Passive Buzzer](#95-passive-buzzer)  
-   9.6 [LED 5MM](#96-led-5mm)  
-   9.7 [Smart Traffic Light System Design](#97-smart-traffic-light-system-design)  
-   9.8 [Final Conclusion](#98-final-conclusion)
-
-10. [Recommendation](#10-recommendation)
-
-11. [References](#11-references)
-
+7. [References](#7-references)
 
 ## 1. Introduction
 

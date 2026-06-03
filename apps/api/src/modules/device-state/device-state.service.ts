@@ -11,6 +11,10 @@ export class DeviceStateService {
     ) {
     }
 
+    getByDeviceIds(deviceIds: number[]) {
+        return this.deviceStateRepository.findByDeviceIds(deviceIds);
+    }
+
     async getByDeviceId(deviceId: number) {
         const deviceState = await this.deviceStateRepository.findByDeviceId(deviceId);
 

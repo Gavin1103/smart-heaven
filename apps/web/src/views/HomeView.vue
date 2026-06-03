@@ -24,25 +24,25 @@
       </div>
 
       <div class="cards">
-        <div class="card">
+        <div class="card" @click="navigateTo('devices')">
           <div class="card-icon">📡</div>
           <div class="card-label">DEVICES</div>
           <div class="card-hint">Manage IoT nodes</div>
         </div>
-        <div class="card">
-          <div class="card-icon">📊</div>
-          <div class="card-label">TELEMETRY</div>
-          <div class="card-hint">Live sensor data</div>
-        </div>
-        <div class="card">
-          <div class="card-icon">📋</div>
-          <div class="card-label">LOGS</div>
-          <div class="card-hint">System events</div>
-        </div>
-        <div class="card">
+<!--        <div class="card">-->
+<!--          <div class="card-icon">📊</div>-->
+<!--          <div class="card-label">TELEMETRY</div>-->
+<!--          <div class="card-hint">Live sensor data</div>-->
+<!--        </div>-->
+        <div class="card" @click="navigateTo('hardware-types')">
           <div class="card-icon">⚙️</div>
           <div class="card-label">HARDWARE</div>
           <div class="card-hint">Device types</div>
+        </div>
+        <div class="card" @click="navigateTo('users')">
+          <div class="card-icon">👤</div>
+          <div class="card-label">USERS</div>
+          <div class="card-hint">Account management</div>
         </div>
       </div>
     </main>
@@ -68,7 +68,11 @@ export default defineComponent({
       router.push('/login')
     }
 
-    return { userEmail, userRole, logout }
+    function navigateTo(name: string) {
+      router.push({ name })
+    }
+
+    return { userEmail, userRole, logout, navigateTo }
   },
 })
 </script>
