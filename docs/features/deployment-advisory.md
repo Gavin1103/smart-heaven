@@ -3,7 +3,7 @@
 **Author:** Rocco Reus – Embedded & Robotics Engineer  
 **Date:** May 29, 2026  
 **Version:** 1.0 <br>
-**Classification:** Stakeholder / External <br>
+**Classification:** External <br>
 **Company:** Smart Heaven B.V. <br>
 **Target audience:** City Mayor (Go/No-Go decision authority)
 
@@ -12,27 +12,25 @@
 ## Table of Contents
 
 <!-- TOC -->
-* [Deployment Advisory: City-Wide Rollout of the Integrated Smart Heaven Platform](#deployment-advisory-city-wide-rollout-of-the-integrated-smart-heaven-platform)
-  * [Table of Contents](#table-of-contents)
-  * [1. Introduction](#1-introduction)
-    * [1.1 Decision Context](#11-decision-context)
-    * [1.2 Target Audience](#12-target-audience)
-    * [1.3 Problem Statement](#13-problem-statement)
-  * [2. Scalability and Infrastructure Benefits](#2-scalability-and-infrastructure-benefits)
-    * [2.1 What a city-wide rollout demands](#21-what-a-city-wide-rollout-demands)
-    * [2.2 How the shared bus scales](#22-how-the-shared-bus-scales)
-    * [2.3 Finding: scalable at low marginal cost](#23-finding-scalable-at-low-marginal-cost)
-  * [3. Electrical Safety Compliance](#3-electrical-safety-compliance)
-    * [3.1 The risk of mixing power and logic](#31-the-risk-of-mixing-power-and-logic)
-    * [3.2 How the hazards are engineered out](#32-how-the-hazards-are-engineered-out)
-    * [3.3 Finding: a defensible safety standard](#33-finding-a-defensible-safety-standard)
-  * [4. Maintenance Footprint](#4-maintenance-footprint)
-    * [4.1 What field maintenance requires](#41-what-field-maintenance-requires)
-    * [4.2 How the design stays maintainable](#42-how-the-design-stays-maintainable)
-    * [4.3 Finding: low and uniform footprint](#43-finding-low-and-uniform-footprint)
-  * [5. Conclusion](#5-conclusion)
-  * [6. Recommendation and Go/No-Go Request](#6-recommendation-and-gono-go-request)
-  * [7. References](#7-references)
+* [1. Introduction](#1-introduction)
+  * [1.1 Decision Context](#11-decision-context)
+  * [1.2 Target Audience](#12-target-audience)
+  * [1.3 Problem Statement](#13-problem-statement)
+* [2. Scalability and Infrastructure Benefits](#2-scalability-and-infrastructure-benefits)
+  * [2.1 What a city-wide rollout demands](#21-what-a-city-wide-rollout-demands)
+  * [2.2 How the shared bus scales](#22-how-the-shared-bus-scales)
+  * [2.3 Finding: scalable at low marginal cost](#23-finding-scalable-at-low-marginal-cost)
+* [3. Electrical Safety Compliance](#3-electrical-safety-compliance)
+  * [3.1 The risk of mixing power and logic](#31-the-risk-of-mixing-power-and-logic)
+  * [3.2 How the hazards are engineered out](#32-how-the-hazards-are-engineered-out)
+  * [3.3 Finding: a defensible safety standard](#33-finding-a-defensible-safety-standard)
+* [4. Maintenance Footprint](#4-maintenance-footprint)
+  * [4.1 What field maintenance requires](#41-what-field-maintenance-requires)
+  * [4.2 How the design stays maintainable](#42-how-the-design-stays-maintainable)
+  * [4.3 Finding: low and uniform footprint](#43-finding-low-and-uniform-footprint)
+* [5. Conclusion](#5-conclusion)
+* [6. Recommendation and Go/No-Go Request](#6-recommendation-and-gono-go-request)
+* [7. References](#7-references)
 <!-- TOC -->
 
 ---
