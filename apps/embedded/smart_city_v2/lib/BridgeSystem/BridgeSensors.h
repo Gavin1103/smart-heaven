@@ -95,7 +95,7 @@ private:
   // -----------------------------------------------------------------------
   static constexpr uint8_t DEBOUNCE_SAMPLES = 2;
   static constexpr uint8_t HX711_CONFIRM_SAMPLES = 3;
-  static constexpr uint32_t BOAT_DETECT_MM = 500;
+  static constexpr uint32_t BOAT_DETECT_MM = 200;
   static constexpr uint32_t SONAR_MIN_PULSE_US = 100;
   static constexpr uint32_t SONAR_MAX_PULSE_US = 35000;
 
@@ -126,11 +126,12 @@ private:
   // to detect rising/falling edges on the echo pins and measure pulse width.
   // -----------------------------------------------------------------------
   struct SonarSM {
-    uint8_t echoPortBBit = 0; // which bit in Port B is this echo pin
+    uint8_t echoPortBBit = 0;
     bool lastEchoHigh = false;
-    uint32_t echoStartUs = 0; // micros() when echo went HIGH
+    uint32_t echoStartUs = 0;
     uint32_t lastDistMm = 0;
     uint8_t confirmCount = 0;
+    uint8_t clearCount = 0; // consecutive above-threshold readings before clearing
   };
 
   SonarSM _sonarEast;

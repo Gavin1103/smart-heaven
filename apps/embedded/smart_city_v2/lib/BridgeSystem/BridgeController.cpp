@@ -101,8 +101,8 @@ telemetry::EventCode BridgeController::toEventCode(State from, State to) {
     return telemetry::EventCode::FaultEntered;
   if (from == State::Fault)
     return telemetry::EventCode::FaultRecovered;
-  if (from == State::IdleClosed && to == State::BoatDetected)
-    return telemetry::EventCode::BoatDetected;
+  if (from == State::BoatDetected && to == State::WarningRoadTraffic)
+    return telemetry::EventCode::BoatDetected;  // only on confirmed detection
   if (from == State::BoatDetected && to == State::IdleClosed)
     return telemetry::EventCode::BoatCleared;
   if (to == State::Open)
@@ -126,8 +126,13 @@ void BridgeController::transitionTo(State newState) {
   Serial.printf("[Bridge] %s -> %s  (t=%lu ms)\n", stateToString(_currentState),
                 stateToString(newState), millis());
 
-    // Enqueue telemetry before updating _currentState so fromState is correct.
-    if (_telemetry) {
+    // IdleClosed↔BoatDetected churn is noise — BOAT_DETECTED fires on
+    // BoatDetected→WarningRoadTraffic (confirmed), BOAT_CLEARED fires on
+    // BoatDetected→IdleClosed (boat retreated after being held).
+    bool skipTelemetry = (_currentState == State::IdleClosed &&
+                          newState == State::BoatDetected);
+
+    if (_telemetry && !skipTelemetry) {
         telemetry::TelemetryPayload payload{};
         payload.eventCode   = toEventCode(_currentState, newState);
         payload.fromState   = stateToString(_currentState);
@@ -185,7 +190,6 @@ void BridgeController::update() {
       _faultReason = FaultReason::InvalidStartupState;
       transitionTo(State::Fault);
     } else {
-      _reedTriggerPosSet = false;
       transitionTo(State::Homing);
       startHomingMotor();
     }
@@ -193,35 +197,29 @@ void BridgeController::update() {
 
   // ------------------------------------------------------------------ //
   // Homing — drive toward closed position until reed triggers, then     //
-  // seat the bridge HOMING_EXTRA_STEPS further to ensure firm contact   //
+  // run motor for HOMING_SEAT_MS to press the bridge firmly into place  //
   // ------------------------------------------------------------------ //
   case State::Homing:
     if (_reedClosed) {
-      if (!_reedTriggerPosSet) {
-        _reedTriggerPos = _stepperPos;
-        _reedTriggerPosSet = true;
-        Serial.printf(
-            "[Homing] Reed triggered at pos=%d — seating %d extra steps\n",
-            _reedTriggerPos, HOMING_EXTRA_STEPS);
+      if (!_homingSeatActive) {
+        _homingSeatActive = true;
+        _homingSeatTimer = millis();
+        Serial.printf("[Homing] Reed triggered at pos=%d — seating for %lu ms\n",
+                      _stepperPos, HOMING_SEAT_MS);
       }
-      // Motor moves in the POSITIVE direction, so position increases.
-      // Wait until we have seated HOMING_EXTRA_STEPS beyond the trigger point.
-      int target = _reedTriggerPos + HOMING_EXTRA_STEPS;
-      Serial.printf("[Homing] pos=%d  target=%d  elapsed=%lu ms\n", _stepperPos,
-                    target, elapsed);
-      if (_stepperPos >= target) {
-        Serial.printf("[Homing] Seated at pos=%d — homing complete\n",
-                      _stepperPos);
+      if (millis() - _homingSeatTimer >= HOMING_SEAT_MS) {
+        Serial.println("[Homing] Seated — homing complete");
         stopMotor();
-        _reedTriggerPosSet = false;
-        transitionTo(State::IdleClosed);
-        setTrafficLightsIdle();
+        _homingSeatActive = false;
+        transitionTo(State::RaiseBarriers);
       }
     } else {
-      // Reed not yet triggered — reset sub-state and check timeout
-      _reedTriggerPosSet = false;
-      Serial.printf("[Homing] Searching... pos=%d  elapsed=%lu ms\n",
-                    _stepperPos, elapsed);
+      _homingSeatActive = false;
+      if (millis() - _logTimer >= 5000UL) {
+        _logTimer = millis();
+        Serial.printf("[Homing] Searching... pos=%d  elapsed=%lu ms\n",
+                      _stepperPos, elapsed);
+      }
       if (elapsed >= HOMING_TIMEOUT_MS) {
         Serial.printf("[Homing] TIMEOUT after %lu ms — entering Fault\n",
                       elapsed);
@@ -236,26 +234,32 @@ void BridgeController::update() {
   // IdleClosed — bridge seated, waiting for a boat                      //
   // ------------------------------------------------------------------ //
   case State::IdleClosed:
+    if (millis() - _logTimer >= 3000UL) {
+      _logTimer = millis();
+      Serial.printf("[Sonar] E=%lu mm  W=%lu mm  boat=%d\n",
+                    _sensors.getDistanceEastMm(), _sensors.getDistanceWestMm(),
+                    (int)_boatDetected);
+    }
     if (_boatDetected) {
       transitionTo(State::BoatDetected);
     } else if (!_reedClosed) {
       // Reed opened unexpectedly (e.g. vibration) — re-home
-      _reedTriggerPosSet = false;
       transitionTo(State::Homing);
       startHomingMotor();
     }
     break;
 
   // ------------------------------------------------------------------ //
-  // BoatDetected — debounce: boat must stay detected for BOAT_CONFIRM_MS//
+  // BoatDetected — boat must stay detected for BOAT_CONFIRM_MS to      //
+  // trigger the sequence. If it disappears, stay here until             //
+  // BOAT_CLEAR_MS elapses so a single noisy reading can't abort.       //
   // ------------------------------------------------------------------ //
   case State::BoatDetected:
-    if (!_boatDetected) {
-      // Boat disappeared before confirmation window — abort
-      transitionTo(State::IdleClosed);
-    } else if (elapsed >= BOAT_CONFIRM_MS) {
+    if (elapsed >= BOAT_CONFIRM_MS && _boatDetected) {
       transitionTo(State::WarningRoadTraffic);
       setTrafficLightsWarning(true);
+    } else if (!_boatDetected && elapsed >= BOAT_CLEAR_MS) {
+      transitionTo(State::IdleClosed);
     }
     break;
 
@@ -278,7 +282,6 @@ void BridgeController::update() {
   case State::WaitBridgeClear:
     if (!_carDetected) {
       transitionTo(State::LowerBarriers);
-      lowerBarriers();
     } else if (elapsed >= WAIT_CLEAR_MS) {
       _faultReason = FaultReason::SafetyCheckFailed;
       transitionTo(State::Fault);
@@ -286,10 +289,13 @@ void BridgeController::update() {
     break;
 
   // ------------------------------------------------------------------ //
-  // LowerBarriers — wait for BridgeMotion to complete the sequence      //
+  // LowerBarriers — trigger on entry, then wait for BridgeMotion       //
   // ------------------------------------------------------------------ //
   case State::LowerBarriers:
-    if (!_motion.isBarrierMoving()) {
+    if (elapsed < 10UL) {
+      lowerBarriers();
+    }
+    if (elapsed >= 50UL && !_motion.isBarrierMoving()) {
       transitionTo(State::WaterPrepRedGreen);
       setWaterLightsRedGreen();
     }
@@ -315,14 +321,12 @@ void BridgeController::update() {
       stopMotor();
       _faultReason = FaultReason::OpeningTimeout;
       transitionTo(State::Fault);
-    } else if (_stepperPos >= FULL_ROTATION) {
+    } else if (!_motion.isStepperMoving()) {
       if (_reedClosed) {
-        // Full rotation completed but bridge never left closed pos
-        stopMotor();
+        // Stepper finished but bridge never left closed position — stall
         _faultReason = FaultReason::MotorStall;
         transitionTo(State::Fault);
       } else {
-        stopMotor();
         transitionTo(State::Open);
         setWaterLightsGreen();
       }
@@ -369,15 +373,17 @@ void BridgeController::update() {
     } else if (_reedClosed) {
       stopMotor();
       transitionTo(State::RaiseBarriers);
-      raiseBarriers();
     }
     break;
 
   // ------------------------------------------------------------------ //
-  // RaiseBarriers — wait for BridgeMotion to complete the sequence      //
+  // RaiseBarriers — trigger on entry, then wait for BridgeMotion       //
   // ------------------------------------------------------------------ //
   case State::RaiseBarriers:
-    if (!_motion.isBarrierMoving()) {
+    if (elapsed < 10UL) {
+      raiseBarriers();
+    }
+    if (elapsed >= 50UL && !_motion.isBarrierMoving()) {
       transitionTo(State::IdleClosed);
       setTrafficLightsIdle();
     }
@@ -388,7 +394,6 @@ void BridgeController::update() {
   // ------------------------------------------------------------------ //
   case State::Fault:
     if (_encoderSwPressed) {
-      _reedTriggerPosSet = false;
       transitionTo(State::Homing);
       startHomingMotor();
     }
@@ -433,12 +438,12 @@ void BridgeController::startHomingMotor() {
   // (power budget constraint, see docs/features/bridge/power_analysis.md).
   if (_motion.isBarrierMoving())
     return;
+  _homingSeatActive = false;
   _motion.stopAll();               // cancel any in-flight move
   _sensors.resetEncoderPosition(); // fresh position baseline
-  // Queue a forward move large enough to reach home from any position.
-  // The Homing state calls stopMotor() once reed + HOMING_EXTRA_STEPS are
-  // satisfied.
-  _motion.moveBy(-(FULL_ROTATION + HOMING_EXTRA_STEPS + 500));
+  // Positive direction physically closes the bridge (verified 2026-06-03).
+  // The Homing state stops the motor after HOMING_SEAT_MS of reed-closed time.
+  _motion.moveBy(FULL_ROTATION + 700);
 }
 
 void BridgeController::startOpeningMotor() {
@@ -447,17 +452,18 @@ void BridgeController::startOpeningMotor() {
   _motion.stopAll(); // cancel any in-flight move (e.g. Closing reversal)
   _sensors.resetEncoderPosition(); // count steps from zero so Opening can check
                                    // >= FULL_ROTATION
-  _motion.moveBy(
-      FULL_ROTATION +
-      500); // slightly over-queue; stopped at FULL_ROTATION by state machine
+  // Negative direction physically opens the bridge (verified 2026-06-03).
+  // Slightly over-queue; stopped at FULL_ROTATION by state machine.
+  _motion.moveBy(-(FULL_ROTATION * 2 + 500));
 }
 
 void BridgeController::startClosingMotor() {
   if (_motion.isBarrierMoving())
     return;
   _motion.stopAll();
-  // Closing does not rely on encoder position; it stops on reed trigger.
-  _motion.moveBy(-(FULL_ROTATION + 500));
+  // Positive direction physically closes the bridge (verified 2026-06-03).
+  // Closing stops on reed trigger, not encoder position.
+  _motion.moveBy(FULL_ROTATION * 2 + 500);
 }
 
 void BridgeController::stopMotor() { _motion.stopAll(); }
@@ -482,8 +488,9 @@ void BridgeController::raiseBarriers() {
 // =============================================================================
 
 void BridgeController::setTrafficLightsIdle() {
-  // Bridge is closed and seated — road traffic may proceed.
+  // Bridge is closed — road traffic green, boat traffic red.
   _signaling.setRoadTraffic(bridge::Color::Green);
+  _signaling.setWaterTraffic(bridge::Color::Red);
 }
 
 void BridgeController::setTrafficLightsWarning(bool flashOn) {

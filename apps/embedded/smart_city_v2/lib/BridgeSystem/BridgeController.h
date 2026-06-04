@@ -63,8 +63,9 @@ private:
   // -------------------------------------------------------------------------
   // Timing constants (translated from legacy/bridge/src/config.rs)
   // -------------------------------------------------------------------------
-  static constexpr unsigned long HOMING_TIMEOUT_MS = 30000UL;
+  static constexpr unsigned long HOMING_TIMEOUT_MS = 60000UL;
   static constexpr unsigned long BOAT_CONFIRM_MS = 1000UL;
+  static constexpr unsigned long BOAT_CLEAR_MS   = 3000UL;
   static constexpr unsigned long WARNING_DURATION_MS = 3000UL;
   static constexpr unsigned long WAIT_CLEAR_MS = 30000UL;
   static constexpr unsigned long BARRIER_MOVE_MS = 2000UL;
@@ -72,7 +73,7 @@ private:
   static constexpr unsigned long BRIDGE_TIMEOUT_MS = 40000UL;
   static constexpr unsigned long CLEARANCE_CHECK_MS = 2000UL;
   static constexpr unsigned long BRIDGE_WAIT_MS = 30000UL;
-  static constexpr int HOMING_EXTRA_STEPS = 200;
+  static constexpr unsigned long HOMING_SEAT_MS = 800UL; // time to push motor after reed closes
   static constexpr int FULL_ROTATION = 7400; // measured on the assembled bridge (2026-06-02)
 
   // -------------------------------------------------------------------------
@@ -111,8 +112,9 @@ private:
   FaultReason _faultReason = FaultReason::InvalidStartupState;
   unsigned long _stateTimer = 0;
 
-  bool _reedTriggerPosSet = false;
-  int _reedTriggerPos = 0;
+  bool _homingSeatActive = false;
+  unsigned long _homingSeatTimer = 0;
+  unsigned long _logTimer = 0; // shared throttle for periodic debug prints
 
   bool _boatDetected = false;
   bool _obstacleDetected = false;

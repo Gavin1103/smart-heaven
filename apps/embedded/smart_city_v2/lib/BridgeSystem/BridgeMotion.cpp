@@ -70,8 +70,10 @@ void BridgeMotion::update() {
   if (_stepperRemaining <= 0)
     return;
 
-  if (now - _stepperLastMs >= STEPPER_STEP_MS) {
-    _stepperLastMs = now;
+  // Catch-up loop: take as many steps as the elapsed time warrants so the
+  // stepper runs at STEPPER_STEP_MS rate regardless of update() call frequency.
+  while (_stepperRemaining > 0 && (now - _stepperLastMs) >= STEPPER_STEP_MS) {
+    _stepperLastMs += STEPPER_STEP_MS; // advance by fixed interval to avoid drift
 
     if (_stepperDir > 0)
       _stepperIdx = (_stepperIdx + 1) % 8;
@@ -80,10 +82,10 @@ void BridgeMotion::update() {
 
     _applyStepperPattern(_stepperIdx);
     _stepperRemaining--;
-
-    if (_stepperRemaining == 0)
-      _stopStepper();
   }
+
+  if (_stepperRemaining == 0)
+    _stopStepper();
 }
 
 void BridgeMotion::moveBy(int steps) {

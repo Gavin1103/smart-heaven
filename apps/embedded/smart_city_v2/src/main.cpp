@@ -40,7 +40,7 @@ void bridgeTask(void *pvParameters) {
     }
     for(;;) {
         bridgeNode.update();
-        vTaskDelay(pdMS_TO_TICKS(10)); // 100 Hz logic rate
+        vTaskDelay(pdMS_TO_TICKS(1)); // 1 kHz — needed for HC-SR04 echo edge detection
     }
 }
 
@@ -53,6 +53,7 @@ void railwayTask(void *pvParameters) {
 }
 
 static void connectWiFi() {
+    Serial.printf("[WiFi] MAC: %s\n", WiFi.macAddress().c_str());
     Serial.printf("[WiFi] Connecting to \"%s\"\n", TELEMETRY_WIFI_SSID);
     // Reconnect automatically if the link drops later — otherwise telemetry is
     // lost permanently after the first disconnect.

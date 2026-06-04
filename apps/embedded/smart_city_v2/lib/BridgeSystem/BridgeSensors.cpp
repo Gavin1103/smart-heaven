@@ -61,10 +61,14 @@ void BridgeSensors::_updateSonar(SonarSM &sm, uint8_t portBByte) {
       uint32_t distMm = (pulseUs * 343UL) / 2000UL;
       sm.lastDistMm = distMm;
       if (distMm < BOAT_DETECT_MM) {
+        sm.clearCount = 0;
         if (sm.confirmCount < DEBOUNCE_SAMPLES)
           sm.confirmCount++;
       } else {
-        sm.confirmCount = 0;
+        if (sm.clearCount < DEBOUNCE_SAMPLES)
+          sm.clearCount++;
+        if (sm.clearCount >= DEBOUNCE_SAMPLES)
+          sm.confirmCount = 0;
       }
     }
   }

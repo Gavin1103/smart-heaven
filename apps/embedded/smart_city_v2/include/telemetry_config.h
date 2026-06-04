@@ -27,7 +27,13 @@
 // ── Backend Endpoint ─────────────────────────────────────────────────────────
 // POST <endpoint>  →  expects 2xx on success
 #ifndef TELEMETRY_ENDPOINT
-#define TELEMETRY_ENDPOINT       "https://smart-heaven-production.up.railway.app/api/v1/telemetry"
+#define TELEMETRY_ENDPOINT       "https://smart-heaven-api.gavintjin.nl/telemetry"
+#endif
+
+// ── API Key ───────────────────────────────────────────────────────────────────
+// Sent as X-Api-Key header on every POST. Override via build_flags if needed.
+#ifndef TELEMETRY_API_KEY
+#define TELEMETRY_API_KEY  "bridge-01.871993c084f854d14f86155d06aa23881df4e6873e3013b6f90094956ac54a3d"
 #endif
 
 // ── Connection Timeouts ───────────────────────────────────────────────────────

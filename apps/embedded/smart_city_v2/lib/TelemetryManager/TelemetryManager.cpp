@@ -121,6 +121,7 @@ void TelemetryManager::sendPayload(const TelemetryPayload& p) {
     HTTPClient http;
     http.begin(_endpoint);
     http.addHeader("Content-Type", "application/json");
+    http.addHeader("X-Api-Key", TELEMETRY_API_KEY);
     http.setTimeout(TELEMETRY_HTTP_TIMEOUT_MS);
 
     int httpCode = http.POST(body);
