@@ -59,7 +59,7 @@ The Smart Traffic Light System requires a reliable method for detecting vehicles
 Several sensor technologies are available for vehicle detection. However, not every sensor is equally suitable for a Smart City environment. Factors such as installation complexity, maintenance requirements, reliability, scalability, and cost must all be considered before selecting a sensor technology.
 
 Therefore, it is important to determine which sensor technology is the most suitable choice for the Smart Traffic Light System and which option should be recommended for future implementation within the city.
----
+
 # 2. Main- and Sub-Questions
 
 To determine which sensor should be recommended for the future implementation of the Smart Traffic Light System, a main question and several supporting questions were formulated. The main question of this report is how the most suitable sensor technology for the Smart Traffic Light System can be identified and recommended for future implementation within the city.
