@@ -12,6 +12,18 @@
 #define TELEMETRY_WIFI_PASSWORD  "YOUR_WIFI_PASSWORD"
 #endif
 
+// The same firmware image flashes to two boards on the same SSID but with
+// DIFFERENT passwords (bridge board vs railway board). main.cpp picks the right
+// one at boot by probing I2C for the bridge PCB. Both default to the single
+// TELEMETRY_WIFI_PASSWORD above so non-dual builds keep working.
+#ifndef TELEMETRY_WIFI_PASSWORD_BRIDGE
+#define TELEMETRY_WIFI_PASSWORD_BRIDGE   TELEMETRY_WIFI_PASSWORD
+#endif
+
+#ifndef TELEMETRY_WIFI_PASSWORD_RAILWAY
+#define TELEMETRY_WIFI_PASSWORD_RAILWAY  TELEMETRY_WIFI_PASSWORD
+#endif
+
 // ── Device Identity ───────────────────────────────────────────────────────────
 // Default deviceCode for the shared TelemetryManager (used by payloads that
 // don't set their own). Per-device nodes can override per-payload — see the

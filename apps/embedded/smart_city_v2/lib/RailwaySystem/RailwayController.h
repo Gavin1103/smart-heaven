@@ -44,11 +44,27 @@ private:
     // Timing constants
     // -------------------------------------------------------------------------
     static constexpr unsigned long TRAIN_CONFIRM_MS    = 1000UL;  // debounce before closing
-    static constexpr unsigned long WARNING_DURATION_MS = 3000UL;  // flash before barriers drop
+    static constexpr unsigned long WARNING_DURATION_MS = 10000UL; // flash before barriers drop
     static constexpr unsigned long SERVO_TIMEOUT_MS    = 5000UL;  // barrier sweep watchdog
     static constexpr unsigned long MIN_CLOSED_MS       = 2000UL;  // min barrier-down time
     static constexpr unsigned long FAULT_RECOVER_MS    = 3000UL;  // cooldown before re-open
     static constexpr unsigned long FLASH_INTERVAL_MS   = 500UL;   // warning-light cadence
+
+    // -------------------------------------------------------------------------
+    // Simulation mode — the approach sonars are not yet wired, so without a
+    // real sensor the crossing would sit in Idle forever. While SIMULATE_TRAIN
+    // is true, readTrainSensor() fakes a train passing every SIM_INTERVAL_MS,
+    // present for SIM_PRESENT_MS, so the full close/open cycle plays out for
+    // demos. Set SIMULATE_TRAIN to false once the sonars are connected.
+    // Disabled under native unit tests so the FSM reads the injected sonar
+    // instead of the time-based fake (which would make tests non-deterministic).
+#ifdef PIO_UNIT_TESTING
+    static constexpr bool          SIMULATE_TRAIN   = false;
+#else
+    static constexpr bool          SIMULATE_TRAIN   = true;
+#endif
+    static constexpr unsigned long SIM_INTERVAL_MS  = 180000UL; // a "train" every 3 min
+    static constexpr unsigned long SIM_PRESENT_MS   = 8000UL;   // train "present" window
 
     // -------------------------------------------------------------------------
     // Fault reasons

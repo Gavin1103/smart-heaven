@@ -73,6 +73,10 @@ private:
   static constexpr unsigned long BRIDGE_TIMEOUT_MS = 40000UL;
   static constexpr unsigned long CLEARANCE_CHECK_MS = 2000UL;
   static constexpr unsigned long BRIDGE_WAIT_MS = 30000UL;
+  // After a full open/close cycle the bridge must stay closed for this long
+  // before a new boat can trigger another opening — prevents back-to-back
+  // cycles when boats queue up at the waterway.
+  static constexpr unsigned long REOPEN_COOLDOWN_MS = 300000UL; // 5 minutes
   static constexpr unsigned long HOMING_SEAT_MS = 800UL; // time to push motor after reed closes
   static constexpr int FULL_ROTATION = 7400; // measured on the assembled bridge (2026-06-02)
 
@@ -115,6 +119,11 @@ private:
   bool _homingSeatActive = false;
   unsigned long _homingSeatTimer = 0;
   unsigned long _logTimer = 0; // shared throttle for periodic debug prints
+
+  // Re-open cooldown: armed when a cycle finishes closing. Not armed at boot,
+  // so the first boat after power-up opens the bridge immediately.
+  bool _cooldownActive = false;
+  unsigned long _lastCycleEndMs = 0;
 
   bool _boatDetected = false;
   bool _obstacleDetected = false;

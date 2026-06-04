@@ -18,7 +18,7 @@ void setUp() {
     custom_mock_millis = 0;
     custom_mock_micros = 0;
     mock_gpio::reset();
-    mock_servo::reset();
+    mock_ledc::reset();
 }
 
 void tearDown() {}
@@ -143,7 +143,7 @@ void test_full_close_open_cycle() {
     feed_train(c, true);          // → TrainApproaching
     custom_mock_millis += 1000;
     c->update();                  // → Warning
-    custom_mock_millis += 3000;
+    custom_mock_millis += 10000;  // WARNING_DURATION_MS
     c->update();                  // → Closing (barriers start lowering)
 
     TEST_ASSERT_TRUE(pump_until_state(c, t, "Closed"));  // servo sweep completes
@@ -165,7 +165,7 @@ void test_servo_close_timeout_faults_and_recovers() {
     feed_train(c, true);
     custom_mock_millis += 1000;
     c->update();                  // → Warning
-    custom_mock_millis += 3000;
+    custom_mock_millis += 10000;  // WARNING_DURATION_MS
     c->update();                  // → Closing
 
     // Jump past SERVO_TIMEOUT_MS in a single tick: motion can't finish in one

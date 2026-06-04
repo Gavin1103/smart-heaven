@@ -2,7 +2,6 @@
 #define RAILWAY_MOTION_H
 
 #include <Arduino.h>
-#include <ESP32Servo.h>
 #include "city_config.h"
 
 namespace railway {
@@ -32,30 +31,56 @@ public:
     bool isMoving() const { return _phase != Phase::Idle; }
     BarrierPosition position() const { return _position; }
 
-    // Calibration — open = arm raised (road clear), closed = arm lowered.
-    static constexpr int BARRIER_OPEN_ANGLE   = 0;
-    static constexpr int BARRIER_CLOSED_ANGLE = 90;
+    // Per-arm calibration (found by eye via the railcal sketch). Both arms
+    // raise to 180° (road clear), but they close to DIFFERENT angles: the left
+    // horn seats so the arm lies flat across the road at 0°, while the right
+    // arm reaches its mechanical stop at 40° — driving the right to 0° pushes
+    // it past that stop, stalling the servo against it (it can't recover and
+    // won't re-open). Each arm therefore needs its own closed angle.
+    static constexpr int BARRIER_OPEN_ANGLE  = 180;  // both arms: raised/open
+    static constexpr int LEFT_CLOSED_ANGLE   = 0;    // left arm lowered/closed
+    static constexpr int RIGHT_CLOSED_ANGLE  = 40;   // right arm lowered/closed
 
-    // One degree every SERVO_STEP_MS → a full 0–90° sweep takes ~0.9 s.
+    // One degree every SERVO_STEP_MS → a full 0–180° sweep takes ~1.8 s per arm.
+    // Arms move one at a time (power budget), so a full cycle takes ~3.6 s.
     static constexpr unsigned long SERVO_STEP_MS = 10UL;
 
     // Test-only: read the current commanded angle (degrees).
     int commandedAngle() const { return _angle; }
 
 private:
-    Servo _left;
-    Servo _right;
+    // Native LEDC PWM — one channel per arm, both on a shared 50 Hz timer.
+    // We drive the SG90s directly instead of via ESP32Servo, whose timer
+    // allocator hangs in a while(1) on this ESP32-S3 + core 2.0.x combo.
+    static constexpr int      LEDC_CH_LEFT   = 0;
+    static constexpr int      LEDC_CH_RIGHT  = 1;
+    static constexpr int      LEDC_FREQ_HZ   = 50;     // standard servo frame
+    static constexpr int      LEDC_RES_BITS  = 14;     // ESP32-S3 LEDC max is 14-bit
+    static constexpr uint32_t FRAME_US       = 20000;  // 1 / 50 Hz
+    static constexpr float    PULSE_MIN_US   = 500.0f; // 0°
+    static constexpr float    PULSE_MAX_US   = 2500.0f;// 180°
 
-    enum class Phase : uint8_t { Idle, Sweeping };
+    // Power budget allows only ONE servo energized at a time, so a sweep first
+    // drives the LEFT arm to target (right detached), then the RIGHT arm.
+    enum class Phase : uint8_t { Idle, SweepLeft, SweepRight };
 
     Phase           _phase    = Phase::Idle;
     BarrierPosition _position = BarrierPosition::Unknown;
-    int             _angle    = BARRIER_OPEN_ANGLE;  // current commanded angle
-    int             _target   = BARRIER_OPEN_ANGLE;
+    int             _angle    = BARRIER_OPEN_ANGLE;  // angle of the arm currently sweeping
+    int             _target   = BARRIER_OPEN_ANGLE;  // target for the arm currently sweeping
+    int             _leftRest  = BARRIER_OPEN_ANGLE; // where the left arm last settled
+    int             _rightRest = BARRIER_OPEN_ANGLE; // where the right arm last settled
+    bool            _targetOpen = true;              // intent carried across both sweep phases
     unsigned long   _lastStepMs = 0;
+    bool            _leftAttached  = false;
+    bool            _rightAttached = false;
 
-    void _attach();
-    void _writeBoth(int deg);
+    void _attachLeft();   void _detachLeft();
+    void _attachRight();  void _detachRight();
+    void _writeLeft(int deg);
+    void _writeRight(int deg);
+    void _parkArm(int channel, int pin, int deg);  // blocking, startup-only
+    static uint32_t _angleToDuty(int deg);
 };
 
 } // namespace railway

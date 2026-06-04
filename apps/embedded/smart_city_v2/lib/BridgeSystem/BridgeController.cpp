@@ -241,7 +241,18 @@ void BridgeController::update() {
                     (int)_boatDetected);
     }
     if (_boatDetected) {
-      transitionTo(State::BoatDetected);
+      unsigned long sinceCycle = millis() - _lastCycleEndMs;
+      if (_cooldownActive && sinceCycle < REOPEN_COOLDOWN_MS) {
+        // Still cooling down after the last cycle — ignore the boat for now.
+        if (millis() - _logTimer >= 3000UL) {
+          _logTimer = millis();
+          Serial.printf("[Bridge] Boat seen but in cooldown — %lu ms remaining\n",
+                        REOPEN_COOLDOWN_MS - sinceCycle);
+        }
+      } else {
+        _cooldownActive = false;
+        transitionTo(State::BoatDetected);
+      }
     } else if (!_reedClosed) {
       // Reed opened unexpectedly (e.g. vibration) — re-home
       transitionTo(State::Homing);
@@ -372,6 +383,10 @@ void BridgeController::update() {
       transitionTo(State::Fault);
     } else if (_reedClosed) {
       stopMotor();
+      // Cycle complete — arm the re-open cooldown so boats can't immediately
+      // trigger another opening.
+      _lastCycleEndMs = millis();
+      _cooldownActive = true;
       transitionTo(State::RaiseBarriers);
     }
     break;

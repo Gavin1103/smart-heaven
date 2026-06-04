@@ -208,6 +208,11 @@ void RailwayController::update() {
 // =============================================================================
 
 bool RailwayController::readTrainSensor() {
+    if (SIMULATE_TRAIN) {
+        // Fake a train at the start of every SIM_INTERVAL_MS window. The FSM
+        // sees this exactly like a real detection and runs the full sequence.
+        return (millis() % SIM_INTERVAL_MS) < SIM_PRESENT_MS;
+    }
     return _sensors.isTrainDetected();
 }
 

@@ -52,13 +52,28 @@ void railwayTask(void *pvParameters) {
     }
 }
 
+// The bridge and railway boards run this identical image but join the same SSID
+// with different passwords. The bridge board is the only one carrying the PCB's
+// MCP23017 (ADDR_BRIDGE_MCP_BASE = 0x20), so a positive I2C probe there means
+// "bridge board"; anything else is the railway board. Call after i2c.begin().
+static const char* selectWiFiPassword() {
+    for (uint8_t addr : i2c.scan()) {
+        if (addr == ADDR_BRIDGE_MCP_BASE) {
+            Serial.println("[WiFi] Bridge PCB detected (MCP23017 @ 0x20) — bridge board");
+            return TELEMETRY_WIFI_PASSWORD_BRIDGE;
+        }
+    }
+    Serial.println("[WiFi] No bridge PCB on I2C — railway board");
+    return TELEMETRY_WIFI_PASSWORD_RAILWAY;
+}
+
 static void connectWiFi() {
     Serial.printf("[WiFi] MAC: %s\n", WiFi.macAddress().c_str());
     Serial.printf("[WiFi] Connecting to \"%s\"\n", TELEMETRY_WIFI_SSID);
     // Reconnect automatically if the link drops later — otherwise telemetry is
     // lost permanently after the first disconnect.
     WiFi.setAutoReconnect(true);
-    WiFi.begin(TELEMETRY_WIFI_SSID, TELEMETRY_WIFI_PASSWORD);
+    WiFi.begin(TELEMETRY_WIFI_SSID, selectWiFiPassword());
 
     unsigned long start = millis();
     while (WiFi.status() != WL_CONNECTED &&
