@@ -38,17 +38,20 @@ export class ResponseInterceptor<T> implements NestInterceptor<
     const res = http.getResponse<Response>();
 
     return next.handle().pipe(
-      map((response: T | ApiControllerResponse<T>) => {
+      map((response: unknown): ApiResponseDto<T> => {
         const timestamp = new Date().toISOString();
         const status = res.statusCode;
 
-        /**
-         * If the controller returned an ApiControllerResponse<T>, unwrap it.
-         * This allows controllers to pass a custom message alongside the data.
-         */
-        if (response && typeof response === 'object' && 'data' in response) {
-          const typedResponse = response;
+        const WRAPPER_KEYS = new Set(['data', 'message', 'pagination']);
+        const isControllerWrapper =
+          response !== null &&
+          typeof response === 'object' &&
+          !Array.isArray(response) &&
+          'data' in response &&
+          Object.keys(response).every((k) => WRAPPER_KEYS.has(k));
 
+        if (isControllerWrapper) {
+          const typedResponse = response as ApiControllerResponse<T>;
           return {
             timestamp,
             status,
@@ -58,13 +61,12 @@ export class ResponseInterceptor<T> implements NestInterceptor<
           };
         }
 
-        /** Fallback: wrap the raw response value directly as data. */
         return {
           timestamp,
           status,
           success: true,
           message: 'Request successful',
-          data: response,
+          data: response as T,
         };
       }),
     );

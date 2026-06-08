@@ -1,5 +1,6 @@
 import {Body, Controller, Get, Post, Query, UseGuards} from '@nestjs/common';
 import {ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiTags} from "@nestjs/swagger";
+import {SkipThrottle} from "@nestjs/throttler";
 import {LogService} from './log.service';
 import {CreateLogDto} from './dto/create-log.dto';
 import {LogDto} from "./dto/log.dto";
@@ -31,6 +32,7 @@ export class LogController {
     }
 
     @Get()
+    @SkipThrottle()
     @ApiOperation({summary: 'Fetch paginated logs'})
     @ApiQuery({name: 'page', required: false, example: 1, description: 'Page number'})
     @ApiQuery({name: 'limit', required: false, example: 25, description: 'Amount of logs per page'})

@@ -16,13 +16,13 @@ export class DeviceService {
     }
 
     async findAll() {
-        return this.deviceRepository.findAll();
+        return (await this.deviceRepository.findAll()).map(this.toDto);
     }
 
     async findById(id: number) {
         const device = await this.deviceRepository.findById(id);
         if (!device) throw new NotFoundException(`Device with id: ${id} not found`);
-        return device;
+        return this.toDto(device);
     }
 
     async createDevice(dto: CreateDeviceDto) {
@@ -37,13 +37,18 @@ export class DeviceService {
             throw new ConflictException(`Device with code: ${dto.code} already exists`);
         }
 
-        return this.deviceRepository.createDevice(dto, hardwareType.id);
+        return this.toDto(await this.deviceRepository.createDevice(dto, hardwareType.id));
     }
 
     async updateDevice(id: number, dto: UpdateDeviceDto) {
         const device = await this.deviceRepository.findById(id);
         if (!device) throw new NotFoundException(`Device with id: ${id} not found`);
-        return this.deviceRepository.updateDevice(id, dto);
+        return this.toDto(await this.deviceRepository.updateDevice(id, dto));
+    }
+
+    private toDto<T extends { apiKeyHash?: string | null }>(device: T): Omit<T, 'apiKeyHash'> & { hasApiKey: boolean } {
+        const { apiKeyHash, ...rest } = device as T & { apiKeyHash?: string | null };
+        return { ...rest, hasApiKey: apiKeyHash !== null && apiKeyHash !== undefined };
     }
 
     async deleteDevice(id: number): Promise<void> {

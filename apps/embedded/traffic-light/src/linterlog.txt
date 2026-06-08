@@ -1,0 +1,14 @@
+main.cpp:1:2: information: Include file: <esp32-hal.h> not found. Please note: Standard library headers do not need to be provided to get proper results. [missingIncludeSystem]
+#include <esp32-hal.h>
+ ^
+main.cpp:2:2: information: Include file: <Arduino.h> not found. Please note: Standard library headers do not need to be provided to get proper results. [missingIncludeSystem]
+#include <Arduino.h>
+ ^
+main.cpp:42:6: style: The function 'setup' is never used. [unusedFunction]
+void setup() {
+     ^
+main.cpp:59:6: style: The function 'loop' is never used. [unusedFunction]
+void loop() {
+     ^
+nofile:0:0: information: Active checkers: 183/186 (use --checkers-report=<filename> to see details) [checkersReport]
+

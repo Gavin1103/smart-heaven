@@ -17,12 +17,23 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:${DB_PORT}/${POSTGRES_DB}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}
     ports:
-      - "3000:3000"
+      - "${API_PORT}:3000"
     depends_on:
       - db
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    container_name: smart-heaven-web
+    ports:
+      - "${WEB_PORT}:80"
+    depends_on:
+      - api
 
 volumes:
   pgdata:

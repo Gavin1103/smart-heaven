@@ -2,7 +2,7 @@
 
 | Information | Details |
 |---|---|
-| Made by | juniar developer enbaded and robitcs engeneer |
+| Made by | junior developer embedded and robotics engineer |
 | Date | 07-05-2026 |
 | Version | 1.1 |
 | Classification | public |

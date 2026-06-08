@@ -1,4 +1,5 @@
 import { Body, Controller, Post } from '@nestjs/common';
+import { Public } from '../../common/decorators/public.decorator';
 import {
   ApiBody,
   ApiExtraModels,
@@ -13,6 +14,7 @@ import { LoginRequestDto } from './dto/login-request.dto';
 import { JwtResponseDto } from './dto/jwt-response.dto';
 import {Throttle} from "@nestjs/throttler";
 
+@Public()
 @ApiTags('AuthController')
 @Controller('auth')
 export class AuthController {

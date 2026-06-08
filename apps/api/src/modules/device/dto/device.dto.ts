@@ -56,4 +56,7 @@ export class DeviceDto {
         type: () => HardwareTypeDto,
     })
     hardwareType: HardwareTypeDto;
+
+    @ApiProperty({ example: true })
+    hasApiKey: boolean;
 }
