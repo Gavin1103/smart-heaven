@@ -2,7 +2,7 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#include <WiFi.h>
+
 
 // --- Config --- 
 // Sign
@@ -12,43 +12,31 @@ const int SCREEN_WIDTH = 128;
 const int SCREEN_HEIGHT = 64;
 const int SCREEN_ADDRESS = 0x3C;
 
-// Acoustic sensor 1
-const int trigPin1 = 5;
-const int echoPin1 = 4;
-const int sensitivity1 = 5;
 // LED 1
 const int redpin1 = 38; 
 const int greenpin1 = 36; 
 
-// Acoustic sensor 2
-const int trigPin2 = 99;
-const int echoPin2 = 99;
-const int sensitivity2 = 99;
-// LED 2
-const int redpin2 = 99; 
-const int greenpin2 = 99; 
+// LED 2 
+const int redpin2 = 35; 
+const int greenpin2 = 37; 
 
-// WiFi
-const char* WIFI_SSID = "iotroam";
-const char* WIFI_PASS = "x";
+// Acoustic sensor 1
+const int trigPin1 = 5;
+const int echoPin1 = 4;
+const int sensitivity1 = 15; 
 
+// Acoustic sensor 2 
+const int trigPin2 = 6;
+const int echoPin2 = 7;
+const int sensitivity2 = 15;
 
+// Parking tracking
+const int TOTAL_SPOTS = 2;
+bool spot1Occupied = false;
+bool spot2Occupied = false;
 
-// Parking counter
-int parkingcount;
-// necessary for the LED's
-int val;
-// measured distance from sensor
-float duration, distance;
-// todo
 void renderParkingStatus(int count);
-// todo
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
-
-void initwebsocket() {
-
-}
-
 
 void initLED1() {
   pinMode(redpin1, OUTPUT);
@@ -70,11 +58,6 @@ void initAcousticSensor2() {
   pinMode(echoPin2, INPUT);
 }
 
-void initparkingcount() {
-  parkingcount = 2;
-}
-
-
 void initSign() {
   if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) { 
     Serial.println(F("SSD1306 allocation failed! Check wiring or address."));
@@ -85,70 +68,91 @@ void initSign() {
   display.display(); 
 }
 
-void initWiFi() {
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  Serial.print("Connecting to WiFi...");
-  while (WiFi.status() != WL_CONNECTED) {
-    Serial.print('.');
-    delay(1000);
-  }
-  Serial.println(WiFi.localIP());
-}
-
 void setup() {
   Serial.begin(115200);
   delay(1000); 
-  Serial.println("System Initializing...");
+  Serial.println("--- System Initializing ---");
 
   Wire.begin(SDA_PIN, SCL_PIN);
   Serial.println("I2C Bus Started.");
 
   initLED1();
+  initLED2();
   initAcousticSensor1();
+  initAcousticSensor2();
   initSign();
-  initWiFi();
+  Serial.println("--- Initialization Complete ---\n");
+}
 
+// Helper function to read distance from an ultrasonic sensor
+float getDistance(int trigPin, int echoPin) {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW); 
+  
+  long duration = pulseIn(echoPin, HIGH, 30000); 
+  if (duration == 0) return 999; 
+  return duration * 0.034 / 2;
 }
 
 void loop() {
-  // updates the display TODO connect with websocket to db
-  int freeParkingSpots = 12; 
+  Serial.println("=====================================");
+  
+  // 1. Read Sensor 1 & Update LED 1
+  float distance1 = getDistance(trigPin1, echoPin1);
+  Serial.print("Spot 1 Distance: ");
+  Serial.print(distance1);
+  Serial.println(" cm");
 
+  if (distance1 < sensitivity1) {
+    digitalWrite(redpin1, HIGH);   
+    digitalWrite(greenpin1, LOW);  
+    spot1Occupied = true;
+    Serial.println("Spot 1 Status: [ OCCUPIED ] -> LEDs: RED = HIGH, GREEN = LOW");
+  } else {
+    digitalWrite(redpin1, LOW);    
+    digitalWrite(greenpin1, HIGH); 
+    spot1Occupied = false;
+    Serial.println("Spot 1 Status: [ EMPTY ]    -> LEDs: RED = LOW,  GREEN = HIGH");
+  }
 
+  Serial.println("-------------------------------------");
 
-  Serial.print("Updating display with: ");
+  // 2. Read Sensor 2 & Update LED 2
+  float distance2 = getDistance(trigPin2, echoPin2);
+  Serial.print("Spot 2 Distance: ");
+  Serial.print(distance2);
+  Serial.println(" cm");
+
+  if (distance2 < sensitivity2) {
+    digitalWrite(redpin2, HIGH);   
+    digitalWrite(greenpin2, LOW);  
+    spot2Occupied = true;
+    Serial.println("Spot 2 Status: [ OCCUPIED ] -> LEDs: RED = HIGH, GREEN = LOW");
+  } else {
+    digitalWrite(redpin2, LOW);    
+    digitalWrite(greenpin2, HIGH); 
+    spot2Occupied = false;
+    Serial.println("Spot 2 Status: [ EMPTY ]    -> LEDs: RED = LOW,  GREEN = HIGH");
+  }
+
+  Serial.println("-------------------------------------");
+
+  // 3. Calculate and update display
+  int occupiedCount = (spot1Occupied ? 1 : 0) + (spot2Occupied ? 1 : 0);
+  int freeParkingSpots = TOTAL_SPOTS - occupiedCount;
+
+  Serial.print("Total Free Spots Remaining: ");
   Serial.println(freeParkingSpots);
   renderParkingStatus(freeParkingSpots);
 
-  // pulse for the acoustic sensor
-  digitalWrite(trigPin1, LOW);
-  delayMicroseconds(2); // no magic numbers todo
-  digitalWrite(trigPin1, HIGH);
-  delayMicroseconds(10); // no magic numbers todo
-  digitalWrite(trigPin1, LOW); 
-
-  // calculates distance based on time delay in the pulse
-  duration = pulseIn(echoPin1, HIGH);
-  distance = duration * 0.034 / 2; // no magic numbers todo
-  Serial.print("Distance: ");
-  Serial.println(distance); 
-
-  // occupied and free light
-  if (distance < sensitivity1) {
-  	analogWrite(redpin1, 255 - val); 
-    analogWrite(greenpin1, val); 
-    Serial.print("Vehicle in parkingspot");
-  }
-  else {
-    analogWrite(redpin1, val); 
-  	analogWrite(greenpin1, 255 - val); 
-    Serial.print("Parkingspot empty");
-    
-  }
+  Serial.println("=====================================\n");
+  
+  delay(1000); // Increased to 1 second so the Serial Monitor remains easy to read
 }
 
-// handles what text and where it should be displayed.
 void renderParkingStatus(int count) {
   display.clearDisplay(); 
   
@@ -158,7 +162,7 @@ void renderParkingStatus(int count) {
   display.print("FREE PARKING:");
   
   display.setTextSize(4);
-  display.setCursor(35, 20);
+  display.setCursor(50, 20); 
   display.print(count);
   
   display.display(); 
