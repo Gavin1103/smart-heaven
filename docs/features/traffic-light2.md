@@ -1,4 +1,4 @@
-# Smart Traffic Light
+# what are Smart Traffic Light systems?
 
 ## Table of Contents
 - [Introduction](#introduction)
